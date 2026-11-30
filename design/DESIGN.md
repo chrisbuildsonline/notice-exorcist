@@ -368,6 +368,10 @@ Reduced motion: no ritual: approval goes straight to settled (no ghost) and the 
   - Line level: Disagrees, Unverified, Verified, Confirm, Not checked.
   - Notice level: `! Haunted · 2`, `? Unverified`, `✓ At peace`.
   - Draft level: Draft, `✓ Approved`.
+- **Source chip** (F26, line panel): says where the HTS candidates and CROSS rulings came from. One sits beside the `Candidate HTS codes` label and one beside `CROSS rulings`, once a lookup ran. Height 20, px 8, `rounded-full`, 11/16 600, no icon and no number. It is not a control, so it has no hover and no target size.
+  - `via tariff-mcp`: `accent-50` fill and `accent` text (5.4:1); in the séance `seance-accent-50` and `seance-accent` (6.7:1). It is a citation-style chip, so it stays within the accent's "citation chips" use: it names the source of the cited lines.
+  - `in-process`: `surface-muted` fill and `text-secondary` text (7.5:1); in the séance `seance-surface-muted` (10.3:1). It shows when the web server read the index itself because the tariff-mcp server did not answer. The chip says `tariff-mcp` only when the server answered and its result passed the check, so a fallback never wears the accent.
+  - Never shown when the index is not built. Screen readers hear the whole sentence once ("HTS candidates looked up via tariff-mcp"); the visible label is `aria-hidden`.
 - **Inbox list row**
   - Layout: 40px kind icon in a `surface-muted` circle; title `body` 500 (e.g. "CBP Form 29 · Notice of Action"); a short line in `caption`; right-aligned `<Figure>` amount at stake; status pill; time in `caption`.
   - Height 72. Rows are separated by `line` hairlines inside **one** surface, never separate bordered boxes. Hover: `surface-muted`, radius `sm`.
@@ -563,6 +567,7 @@ Use this checklist against screenshots.
 
 **Status**
 - [ ] Any status is shown by colour alone, with no word or icon.
+- [ ] A source chip says `tariff-mcp` after a fallback, or shows when the index is not built (F26).
 
 **Figures**
 - [ ] Any figure lacks a `stated` / `computed` / `tariff` tag.
