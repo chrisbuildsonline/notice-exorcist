@@ -4,6 +4,32 @@ import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import type { Flag } from '../lib/assess';
 
+type Post = (url: string, init: RequestInit) => Promise<Response>;
+type Value = { path: string; value: string };
+
+/**
+ * Confirms the values on the server, all or none. A 409 `not_flagged` means a value was confirmed already (another tab,
+ * a double submit): it is on the server, so this counts as saved and the page refreshes to what is still flagged.
+ */
+export async function sendConfirmation(noticeId: string, values: Value[], flags: Flag[], post: Post = fetch): Promise<{ ok: true } | { ok: false; error: string }> {
+  let res: Response;
+  try {
+    res = await post(`/api/notices/${noticeId}/confirm`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ values }),
+    });
+  } catch {
+    return { ok: false, error: 'Could not be saved. Check your connection and try again.' };
+  }
+  if (res.ok) return { ok: true };
+  const body = (await res.json().catch(() => ({}))) as { error?: string; path?: string };
+  if (res.status === 409 && body.error === 'not_flagged') return { ok: true };
+  const label = flags.find((f) => f.path === body.path)?.label;
+  const msg = body.error ?? 'Could not be saved.';
+  return { ok: false, error: label ? `${label}: ${msg}` : msg };
+}
+
 /**
  * Flagged fields with what the reader saw, editable. Submitting confirms each value (as typed) on the server,
  * which re-checks the notice with duty-engine. Nothing is calculated from a flagged value before this.
@@ -19,19 +45,13 @@ export function ConfirmForm({ noticeId, flags, title = 'Confirm values' }: { not
     setError(null);
     const data = new FormData(form);
     // All or none: one bad value saves nothing.
-    const res = await fetch(`/api/notices/${noticeId}/confirm`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ values: flags.map((f) => ({ path: f.path, value: String(data.get(f.path) ?? '') })) }),
-    });
+    const r = await sendConfirmation(
+      noticeId,
+      flags.map((f) => ({ path: f.path, value: String(data.get(f.path) ?? '') })),
+      flags,
+    );
     setBusy(false);
-    if (!res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { error?: string; path?: string };
-      const label = flags.find((f) => f.path === body.path)?.label;
-      const msg = body.error === 'not_flagged' ? 'This was already confirmed. Reload the page.' : (body.error ?? 'Could not be saved.');
-      setError(label ? `${label}: ${msg}` : msg);
-      return;
-    }
+    if (!r.ok) return setError(r.error);
     router.refresh();
   }
 

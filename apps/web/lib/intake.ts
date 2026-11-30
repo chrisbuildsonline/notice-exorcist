@@ -95,6 +95,16 @@ export function fileSpecimen(id = SPECIMENS[0]!.id) {
   return fileNotice({ bytes: new Uint8Array(readFileSync(s.path)), filename: s.filename, source: 'specimen' });
 }
 
+/** The newest notice filed from this bundled specimen (not an upload of the same file) that did not fail, or null. */
+export function filedSpecimen(id = SPECIMENS[0]!.id): string | null {
+  const s = SPECIMENS.find((x) => x.id === id);
+  if (!s) return null;
+  const row = getDb()
+    .prepare("SELECT id FROM notices WHERE source = 'specimen' AND filename = ? AND status != 'failed' ORDER BY created_at DESC, rowid DESC LIMIT 1")
+    .get(s.filename) as { id: string } | undefined;
+  return row?.id ?? null;
+}
+
 /** Seed: files every bundled specimen. */
 export function seedSpecimens() {
   return SPECIMENS.map((s) => fileSpecimen(s.id)!);
