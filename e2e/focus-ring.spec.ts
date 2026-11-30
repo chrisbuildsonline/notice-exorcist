@@ -38,10 +38,9 @@ async function ringProblems(page: Page, scope = 'body') {
       const s = getComputedStyle(el);
       if (s.borderRadius === '0px' || s.borderTopLeftRadius === '0px') problems.push(`${name}: border-radius ${s.borderRadius}`);
       const outline = `${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}`;
-      // DESIGN.md 3.2: in a séance a ring drawn on the dark canvas is the séance accent; inside a surface it is the accent
+      // DESIGN.md 3.2: in a séance every ring is the séance accent, on the canvas and inside an ink surface (F18)
       const seance = document.documentElement.matches(':has(.haunt:not([data-exorcised]))');
-      const onCanvas = !el.parentElement?.closest('.bg-surface, .bg-ink, [popover]');
-      const want = seance && onCanvas ? '2px solid rgb(179, 166, 255)' : '2px solid rgb(91, 61, 245)';
+      const want = seance ? '2px solid rgb(179, 166, 255)' : '2px solid rgb(91, 61, 245)';
       if (outline !== want) problems.push(`${name}: outline ${outline}, want ${want}`);
       // the ring's outer edge, then every ancestor that clips its overflow
       const grow = parseFloat(s.outlineWidth) + Math.max(0, parseFloat(s.outlineOffset));

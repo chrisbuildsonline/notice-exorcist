@@ -56,8 +56,8 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
   expect(await chips.count()).toBeGreaterThanOrEqual(3);
   const chip = (await chips.all())[0]!;
   const n = (await chip.textContent())!.replace(/\D/g, '');
-  // a chip is accent-50 with accent text, and links to its source
-  expect(await chip.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(241, 238, 255)', 'rgb(91, 61, 245)']);
+  // a chip is accent-50 with accent text (their séance values while the draft is haunted, F18), and links to its source
+  expect(await chip.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(43, 35, 80)', 'rgb(179, 166, 255)']);
   await chip.click();
   await expect(page).toHaveURL(/#source-c\d+$/);
   const source = page.locator(new URL(page.url()).hash);
@@ -70,11 +70,11 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
   await expect(page.locator('[id^="source-"]').filter({ hasText: /^\[\d+\]CROSS [NH]\d+/ }).first().getByRole('link')).toHaveAttribute('href', /rulings\.cbp\.gov/);
   await expect(page.getByText('Not legal advice. Draft only, never filed.')).toBeVisible();
 
-  // design: the draft is still haunted, so a séance canvas (DESIGN.md 3.2), white float surfaces at radius 18,
+  // design: the draft is still haunted, so a séance canvas (DESIGN.md 3.2) with ink float surfaces at radius 18 (F18),
   // no near-black pill on this screen yet
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(13, 11, 24)');
   const paper = page.getByRole('region', { name: 'Reply draft' });
-  expect(await paper.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderRadius])).toEqual(['rgb(255, 255, 255)', '18px']);
+  expect(await paper.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderRadius])).toEqual(['rgb(23, 19, 43)', '18px']);
   expect((await inkPills(page)).length).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, 'draft-1440');

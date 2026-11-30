@@ -70,17 +70,69 @@ describe('the séance (DESIGN.md 3.2)', () => {
     expect(designTokens.has(dark)).toBe(true);
   });
 
-  it('keeps every surface and ink fill on the light tokens', () => {
-    const body = declarations(ruleBody(`${SCOPE} :is(.bg-surface, .bg-ink, [popover])`));
-    for (const t of ['--color-ink', '--color-text-secondary', '--color-text-muted', '--color-accent', '--color-accent-700', '--color-surface-muted', '--color-line', '--color-disabled-bg', '--color-disabled-fg'])
-      expect([t, body.get(t)]).toEqual([t, designTokens.get(t)]);
+  // F18: the surfaces go dark with the canvas, and their status tints, chips, fog and dropzone edge with them.
+  it.each([
+    ['--color-surface', '--seance-surface'],
+    ['--color-accent-50', '--seance-accent-50'],
+    ['--color-dropzone-edge', '--seance-dropzone-edge'],
+    ...['haunt', 'unverified', 'calm', 'confirm', 'unsupported'].flatMap((s) => [
+      [`--color-${s}-fg`, `--seance-${s}-fg`],
+      [`--color-${s}-bg`, `--seance-${s}-bg`],
+    ]),
+  ])('swaps %s for %s inside the surfaces too (F18)', (light, dark) => {
+    expect(declarations(ruleBody(SCOPE)).get(light)).toBe(`var(${dark})`);
+    expect(designTokens.has(dark)).toBe(true);
   });
 
-  it('gives a surface ink text in the base layer only, so a text utility (white on the ink pill) still wins', () => {
-    // An unlayered `color` here beat `text-white` and blanked the primary pill's label.
-    expect(ruleBody(`${SCOPE} :is(.bg-surface, .bg-ink, [popover])`)).not.toMatch(/(^|;)\s*color\s*:/);
-    const base = /@layer base\s*\{([\s\S]*?\})\s*\}/.exec(seanceCss)?.[1] ?? '';
-    expect(base).toMatch(/:is\(\.bg-surface, \[popover\]\)\s*\{\s*color\s*:\s*var\(--color-ink\)/);
-    expect(base).not.toContain('.bg-ink');
+  it('no longer keeps the surfaces on the light tokens (F18)', () => {
+    expect(seanceCss).not.toMatch(/\.bg-surface/);
+    expect(seanceCss).not.toMatch(/\[popover\]/);
+  });
+
+  it.each([
+    ['.shadow-float', '--seance-shadow-float'],
+    ['.shadow-raised', '--seance-shadow-raised'],
+    ['.shadow-overlay', '--seance-shadow-overlay'],
+  ])('gives every %s surface a violet glow edge (%s)', (cls, token) => {
+    const rule = [...seanceCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) => m[1]!.includes(SCOPE) && m[1]!.includes(cls));
+    expect(rule, cls).toBeDefined();
+    // Tailwind's shadow utilities inline their colours, so the séance swaps the utility's own --tw-shadow.
+    expect(declarations(rule![2]!).get('--tw-shadow')).toBe(`var(${token})`);
+    expect(designTokens.get(token)).toContain('var(--seance-surface-edge)');
+  });
+});
+
+describe('ink fills stay ink (DESIGN.md 3.2, F18)', () => {
+  it('pins ink on the primary pill, the toast and a ticked box, outside the séance block too', () => {
+    const rule = [...globalsCss.replace(SEANCE, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) => /\.bg-ink\b/.test(m[1]!) && /input\[type=checkbox\]:checked/.test(m[1]!));
+    expect(rule).toBeDefined();
+    expect(declarations(rule![2]!).get('--color-ink')).toBe(designTokens.get('--color-ink'));
+  });
+});
+
+describe('the room lights up on approval (DESIGN.md 3.2, F18)', () => {
+  const css = globalsCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  const SWAPPED = [...declarations(seanceCss.split('}')[0]!.split('{')[1] ?? '').keys()].filter((n) => n.startsWith('--color-') || n === '--mist-veil' || n === '--canvas-glow');
+  const registered = new Map([...css.matchAll(/@property\s+(--[\w-]+)\s*\{([^}]*)\}/g)].map((m) => [m[1]!, m[2]!.replace(/\s+/g, '')]));
+  const rootRule = [...css.matchAll(/(?:^|\})\s*:root\s*\{([^{}]*)\}/g)].map((m) => m[1]!).find((b) => /transition/.test(b)) ?? '';
+
+  it('swaps the canvas glow as a colour, so it can fade', () => {
+    expect(SWAPPED).toContain('--canvas-glow');
+    expect(SWAPPED).toContain('--color-surface');
+    expect(SWAPPED.length).toBeGreaterThan(20);
+  });
+
+  it('registers every swapped colour, so a transition on the root carries every element', () => {
+    for (const name of SWAPPED) {
+      expect([name, registered.get(name)?.includes('syntax:"<color>"')]).toEqual([name, true]);
+      expect([name, registered.get(name)?.includes('inherits:true')]).toEqual([name, true]);
+    }
+  });
+
+  it('fades them over calm 900ms ease-out on the root', () => {
+    const property = /transition-property\s*:\s*([^;]+)/.exec(rootRule)?.[1]?.split(',').map((s) => s.trim()) ?? [];
+    expect([...property].sort()).toEqual([...SWAPPED].sort());
+    expect(rootRule).toMatch(/transition-duration\s*:\s*900ms/);
+    expect(rootRule).toMatch(/transition-timing-function\s*:\s*var\(--ease-out\)/);
   });
 });

@@ -135,6 +135,62 @@ describe('contrast of the séance pairs (DESIGN.md 2.1, 3.2)', () => {
   });
 });
 
+// F18: the surfaces go dark in the séance. The worst case behind text on the paper is the fogged surface: both fog
+// gradients (seance-fog) where they meet, over seance-surface.
+describe('contrast on séance ink surfaces (DESIGN.md 2.1, 3.2, F18)', () => {
+  const surface = () => rgbOf(seanceValue('surface'));
+  const foggedSurface = () => over(rgba('fog'), over(rgba('fog'), surface()));
+  const statusRow = (s: string) => row(`seance-${s}`);
+
+  it('a surface is lifted off the canvas, still dark, and violet rather than grey', () => {
+    const [r, g, b] = surface();
+    expect(lumRgb(surface())).toBeGreaterThan(lumRgb(seanceCanvas()));
+    expect(lumRgb(surface())).toBeLessThan(0.02);
+    expect(b).toBeGreaterThan(r);
+    expect(b).toBeGreaterThan(g);
+  });
+
+  it.each(['ink', 'text-secondary', 'text-muted', 'accent'])('seance-%s is as documented and at least 4.5 on a surface and the fogged surface', (t) => {
+    const fg = rgbOf(seanceValue(t));
+    const onSurface = ratio(fg, surface());
+    const onFog = ratio(fg, foggedSurface());
+    expect(Math.round(onSurface * 10) / 10).toBe(documented(seanceCol(t), /([\d.]+) surface/));
+    expect(Math.round(onFog * 10) / 10).toBe(documented(seanceCol(t), /([\d.]+) fogged surface/));
+    expect(onFog).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('a citation chip keeps seance-accent at the documented ratio on seance-accent-50', () => {
+    const r = ratio(rgbOf(seanceValue('accent')), rgbOf(seanceValue('accent-50')));
+    expect(Math.round(r * 10) / 10).toBe(documented(seanceCol('accent-50'), /seance-accent ([\d.]+) on it/));
+    expect(r).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('the séance focus ring is at least 3:1 on a surface and the fogged surface', () => {
+    expect(ratio(rgbOf(seanceValue('accent')), surface())).toBeGreaterThanOrEqual(3);
+    expect(ratio(rgbOf(seanceValue('accent')), foggedSurface())).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(statuses)('seance-%s: its word on its tint, seance-ink on the tint and its edge on a surface are as documented', (s) => {
+    const fg = rgbOf(seanceValue(`${s}-fg`));
+    const bg = rgbOf(seanceValue(`${s}-bg`));
+    const edge = rgbOf(hex(`${s}-edge`));
+    const cells = statusRow(s);
+    const pairs: [number, string, number][] = [
+      [ratio(fg, bg), cells[4]!, 4.5],
+      [ratio(rgbOf(seanceValue('ink')), bg), cells[5]!, 4.5],
+      [ratio(edge, surface()), cells[6]!, 3],
+    ];
+    for (const [r, cell, min] of pairs) {
+      expect(Math.round(r * 10) / 10).toBe(documented(cell, /^([\d.]+)$/));
+      expect(r).toBeGreaterThanOrEqual(min);
+    }
+    // the edge still reads on its own tint, where the 3px bar is drawn
+    expect(ratio(edge, bg)).toBeGreaterThanOrEqual(3);
+    // the muted meta line (HTS code, rate) stays readable inside a tinted row
+    expect(ratio(rgbOf(seanceValue('text-muted')), bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe('contrast of the DESIGN.md pairs', () => {
   it('computes the WCAG ratio of black on white as 21', () => {
     tokens.set('test-black', '#000000');

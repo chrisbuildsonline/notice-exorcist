@@ -4,7 +4,7 @@
 @theme static {
   --color-canvas:#eef0f4; --color-surface:#fff; --color-surface-muted:#f6f7f9; --color-line:#e6e8ee;
   --color-ink:#14161c; --color-ink-hover:#2a2d36; --color-text-secondary:#4a5060; --color-text-muted:#646a79;
-  --color-disabled-bg:#e6e8ee; --color-disabled-fg:#8a90a0;
+  --color-disabled-bg:#e6e8ee; --color-disabled-fg:#8a90a0; --color-dropzone-edge:#c9cdd6;
   --color-accent:#5b3df5; --color-accent-700:#4527d6; --color-accent-200:#cfc6ff; --color-accent-50:#f1eeff;
   --color-haunt-fg:#b4350a; --color-haunt-bg:#fff1ea; --color-haunt-edge:#e8590c;
   --color-unverified-fg:#8a5300; --color-unverified-bg:#fff6e0; --color-unverified-edge:#b87d00;
@@ -47,11 +47,60 @@
   --seance-glow:rgba(91,61,245,.20); --seance-mist:rgba(124,112,196,.18); --seance-veil:rgba(13,11,24,.94);
   --seance-aura-haunt:rgba(232,89,12,.32); --seance-glow-haunt:rgba(232,89,12,.42);
   --seance-halo:rgba(91,61,245,.55); --seance-edge:rgba(179,166,255,.34);
+  /* F18: the surfaces go dark too, with a violet glow edge and dark status tints. */
+  --seance-surface:#17132b; --seance-accent-50:#2b2350; --seance-dropzone-edge:#4d4670; --seance-fog:rgba(124,112,196,.16);
+  --seance-surface-edge:rgba(179,166,255,.16); --seance-surface-glow:rgba(91,61,245,.24);
+  --seance-shadow-float:inset 0 1px 0 rgba(255,255,255,.04),0 0 0 1px var(--seance-surface-edge),0 0 40px -12px var(--seance-surface-glow),0 16px 32px -16px rgba(4,3,12,.8);
+  --seance-shadow-raised:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 1px var(--seance-surface-edge),0 0 56px -12px var(--seance-surface-glow),0 24px 48px -20px rgba(4,3,12,.85);
+  --seance-shadow-overlay:0 0 0 1px var(--seance-surface-edge),0 0 64px -8px var(--seance-surface-glow),0 32px 80px -16px rgba(4,3,12,.9);
+  --seance-haunt-fg:#ffb18f; --seance-haunt-bg:#3a1d24; --seance-unverified-fg:#f5c86b; --seance-unverified-bg:#33281c;
+  --seance-calm-fg:#7fd8a6; --seance-calm-bg:#15291f; --seance-confirm-fg:#a3c4ff; --seance-confirm-bg:#172540;
+  --seance-unsupported-fg:#c9c4de; --seance-unsupported-bg:#241f38;
+  /* The canvas glow: transparent while lit, so the séance can fade in and out of it (DESIGN.md 3.2). */
+  --canvas-glow:transparent;
   /* Stitched fractal noise, used as a mask so the wisps take the --mist-veil colour. */
   --noise-a:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='720'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0042 .0085' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --noise-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0065 .013' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -1.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @property --veil-clear { syntax:"<percentage>"; inherits:false; initial-value:-40%; }
+
+/* The exorcism lights the room (DESIGN.md 3.2, F18): every colour the séance swaps is a registered colour, so one
+   transition on the root fades every element from the dark room back to the lit page over `calm` 900ms (and back on
+   untick). Reduced motion makes it instant: transitions are 0ms there. */
+@property --color-canvas { syntax:"<color>"; inherits:true; initial-value:#eef0f4; }
+@property --color-surface { syntax:"<color>"; inherits:true; initial-value:#fff; }
+@property --color-surface-muted { syntax:"<color>"; inherits:true; initial-value:#f6f7f9; }
+@property --color-line { syntax:"<color>"; inherits:true; initial-value:#e6e8ee; }
+@property --color-ink { syntax:"<color>"; inherits:true; initial-value:#14161c; }
+@property --color-text-secondary { syntax:"<color>"; inherits:true; initial-value:#4a5060; }
+@property --color-text-muted { syntax:"<color>"; inherits:true; initial-value:#646a79; }
+@property --color-accent { syntax:"<color>"; inherits:true; initial-value:#5b3df5; }
+@property --color-accent-700 { syntax:"<color>"; inherits:true; initial-value:#4527d6; }
+@property --color-accent-50 { syntax:"<color>"; inherits:true; initial-value:#f1eeff; }
+@property --color-disabled-bg { syntax:"<color>"; inherits:true; initial-value:#e6e8ee; }
+@property --color-disabled-fg { syntax:"<color>"; inherits:true; initial-value:#8a90a0; }
+@property --color-dropzone-edge { syntax:"<color>"; inherits:true; initial-value:#c9cdd6; }
+@property --color-haunt-fg { syntax:"<color>"; inherits:true; initial-value:#b4350a; }
+@property --color-haunt-bg { syntax:"<color>"; inherits:true; initial-value:#fff1ea; }
+@property --color-unverified-fg { syntax:"<color>"; inherits:true; initial-value:#8a5300; }
+@property --color-unverified-bg { syntax:"<color>"; inherits:true; initial-value:#fff6e0; }
+@property --color-calm-fg { syntax:"<color>"; inherits:true; initial-value:#15693d; }
+@property --color-calm-bg { syntax:"<color>"; inherits:true; initial-value:#e8f6ee; }
+@property --color-confirm-fg { syntax:"<color>"; inherits:true; initial-value:#1f5296; }
+@property --color-confirm-bg { syntax:"<color>"; inherits:true; initial-value:#e8f0fc; }
+@property --color-unsupported-fg { syntax:"<color>"; inherits:true; initial-value:#4a5060; }
+@property --color-unsupported-bg { syntax:"<color>"; inherits:true; initial-value:#eceef3; }
+@property --mist-veil { syntax:"<color>"; inherits:true; initial-value:rgba(255,255,255,.78); }
+@property --canvas-glow { syntax:"<color>"; inherits:true; initial-value:transparent; }
+:root {
+  transition-property:--color-canvas, --color-surface, --color-surface-muted, --color-line, --color-ink, --color-text-secondary,
+    --color-text-muted, --color-accent, --color-accent-700, --color-accent-50, --color-disabled-bg, --color-disabled-fg,
+    --color-dropzone-edge, --color-haunt-fg, --color-haunt-bg, --color-unverified-fg, --color-unverified-bg, --color-calm-fg,
+    --color-calm-bg, --color-confirm-fg, --color-confirm-bg, --color-unsupported-fg, --color-unsupported-bg, --mist-veil, --canvas-glow;
+  transition-duration:900ms; transition-timing-function:var(--ease-out);
+}
+/* Ink fills stay ink, in the séance and while the room lights: the one pill never fades in from light. */
+.bg-ink, input[type=checkbox]:checked { --color-ink:#14161c; }
 
 /* Phone (<768px) sizes from DESIGN.md 2.3 */
 @media (max-width: 767px) {
@@ -200,37 +249,41 @@ html:has(.calc-drawer[open]) { overflow:hidden; }
 }
 @keyframes fog-drift { from { background-position:0% 0%; } to { background-position:100% 100%; } }
 
-body { background:var(--color-canvas); color:var(--color-ink); font-family:var(--font-sans); }
+/* The canvas glows are always drawn, transparent while lit, so the séance fades in and out of them. They are fixed
+   to the viewport, so a scrolled tall page keeps them at every scroll position (DESIGN.md 3.2). */
+body {
+  background:radial-gradient(80% 55% at 50% 0%, var(--canvas-glow), transparent 70%), radial-gradient(50% 40% at 100% 100%, var(--canvas-glow), transparent 70%), var(--color-canvas);
+  background-attachment:fixed;
+  color:var(--color-ink); font-family:var(--font-sans);
+}
 
 /* séance */
-/* DESIGN.md 3.2: while the page mist is drawn and not exorcised, the room goes dark around the lit document. */
+/* DESIGN.md 3.2: while the page mist is drawn and not exorcised, the room goes dark, and since F18 the surfaces with it:
+   ink surfaces with light text, dark status tints and a violet glow edge. Only ink fills keep ink (pinned above). */
 :root:has(.haunt:not([data-exorcised])) {
-  --color-canvas:var(--seance-canvas); --color-ink:var(--seance-ink);
+  --color-canvas:var(--seance-canvas); --color-surface:var(--seance-surface); --color-ink:var(--seance-ink);
   --color-text-secondary:var(--seance-text-secondary); --color-text-muted:var(--seance-text-muted);
-  --color-accent:var(--seance-accent); --color-accent-700:var(--seance-accent-hover);
+  --color-accent:var(--seance-accent); --color-accent-700:var(--seance-accent-hover); --color-accent-50:var(--seance-accent-50);
   --color-surface-muted:var(--seance-surface-muted); --color-line:var(--seance-line);
-  --color-disabled-bg:var(--seance-disabled-bg); --color-disabled-fg:var(--seance-disabled-fg);
+  --color-disabled-bg:var(--seance-disabled-bg); --color-disabled-fg:var(--seance-disabled-fg); --color-dropzone-edge:var(--seance-dropzone-edge);
+  --color-haunt-fg:var(--seance-haunt-fg); --color-haunt-bg:var(--seance-haunt-bg);
+  --color-unverified-fg:var(--seance-unverified-fg); --color-unverified-bg:var(--seance-unverified-bg);
+  --color-calm-fg:var(--seance-calm-fg); --color-calm-bg:var(--seance-calm-bg);
+  --color-confirm-fg:var(--seance-confirm-fg); --color-confirm-bg:var(--seance-confirm-bg);
+  --color-unsupported-fg:var(--seance-unsupported-fg); --color-unsupported-bg:var(--seance-unsupported-bg);
   --mist-veil:var(--seance-mist); --aura-haunt:var(--seance-aura-haunt); --glow-haunt:var(--seance-glow-haunt);
-  --veil:var(--seance-veil); --ring:var(--seance-accent);
+  --veil:var(--seance-veil); --canvas-glow:var(--seance-glow);
   color-scheme:dark;
 }
-:root:has(.haunt:not([data-exorcised])) body {
-  background:radial-gradient(80% 55% at 50% 0%, var(--seance-glow), transparent 70%), radial-gradient(50% 40% at 100% 100%, var(--seance-glow), transparent 70%), var(--color-canvas);
-  background-attachment:fixed;
+/* Ink surfaces: Tailwind inlines its shadow colours, so the séance swaps each utility's own --tw-shadow for a violet
+   glow edge. The paper's aura (a box-shadow of its own) still takes its place when it burns. */
+:root:has(.haunt:not([data-exorcised])) .shadow-float { --tw-shadow:var(--seance-shadow-float); }
+:root:has(.haunt:not([data-exorcised])) .shadow-raised:not(.side-panel > *) { --tw-shadow:var(--seance-shadow-raised); }
+:root:has(.haunt:not([data-exorcised])) .shadow-overlay { --tw-shadow:var(--seance-shadow-overlay); }
+/* The fog over the paper goes violet, never the accent. */
+:root:has(.haunt:not([data-exorcised])) .fog {
+  background-image:radial-gradient(70% 50% at 20% 0%, var(--seance-fog), transparent 70%), radial-gradient(60% 40% at 90% 100%, var(--seance-fog), transparent 70%);
 }
-/* Every surface and ink fill stays lit: the light tokens of DESIGN.md 2.1. */
-:root:has(.haunt:not([data-exorcised])) :is(.bg-surface, .bg-ink, [popover]) {
-  --color-ink:#14161c; --color-text-secondary:#4a5060; --color-text-muted:#646a79;
-  --color-accent:#5b3df5; --color-accent-700:#4527d6; --color-surface-muted:#f6f7f9; --color-line:#e6e8ee;
-  --color-disabled-bg:#e6e8ee; --color-disabled-fg:#8a90a0;
-  color-scheme:light;
-}
-/* Ink text inside a surface, in the base layer so a text utility (white on the ink pill, text-secondary) still wins. */
-@layer base {
-  :root:has(.haunt:not([data-exorcised])) :is(.bg-surface, [popover]) { color:var(--color-ink); }
-}
-/* A ring drawn inside a surface is the accent; one drawn on the dark canvas is the séance accent. */
-:root:has(.haunt:not([data-exorcised])) :is(.bg-surface, .bg-ink, [popover]) * { --ring:var(--color-accent); }
 /* The one near-black pill reads on the dark: a violet edge and halo, never a violet fill. */
 :root:has(.haunt:not([data-exorcised])) .bg-ink.shadow-pill { box-shadow:0 0 0 1px var(--seance-edge), 0 0 28px -4px var(--seance-halo), var(--shadow-pill); }
 :root:has(.haunt:not([data-exorcised])) .seance-hero .ghost-glyph { filter:drop-shadow(0 0 14px var(--seance-halo)); }

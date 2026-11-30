@@ -62,23 +62,24 @@ for (const [vp, size] of [
     await page.goto('/');
     const style = (selector: string, prop: string) => page.locator(selector).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(13, 11, 24)');
-    // the hero sits straight on the canvas; Add a notice stays a lit card
+    // the hero sits straight on the canvas; Add a notice is an ink surface with a violet edge (F18)
     expect(await style('[aria-labelledby=notices-label]', 'background-color')).toBe('rgba(0, 0, 0, 0)');
-    expect(await style('[aria-labelledby=add-label]', 'background-color')).toBe('rgb(255, 255, 255)');
+    expect(await style('[aria-labelledby=add-label]', 'background-color')).toBe('rgb(23, 19, 43)');
+    expect(await style('[aria-labelledby=add-label]', 'box-shadow')).toContain('rgba(179, 166, 255, 0.16) 0px 0px 0px 1px');
     expect(await page.getByRole('heading', { name: 'Exorcise your customs notice' }).evaluate((el) => getComputedStyle(el).color)).toBe('rgb(243, 240, 255)');
     expect(await style('main .ghost-glyph', 'filter')).toContain('drop-shadow');
-    // the specimen paper stays white and burns on the dark; its possessed line pulses
-    expect(await style('[data-testid=specimen-card]', 'background-color')).toBe('rgb(255, 255, 255)');
+    // the specimen paper is an ink surface and burns on the dark; its possessed line pulses
+    expect(await style('[data-testid=specimen-card]', 'background-color')).toBe('rgb(23, 19, 43)');
     await expect.poll(() => style('[data-testid=specimen-card]', 'box-shadow')).toContain('rgba(232, 89, 12, 0.32)');
     await expect(page.getByTestId('specimen-card').locator('[data-state=disagrees].glow-haunt')).toHaveCount(1);
     // the one ink pill keeps its fill and gets a violet edge
     expect(await inkPills(page)).toEqual(['Try a specimen']);
     const pill = page.getByRole('button', { name: 'Try a specimen' });
     expect(await pill.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('rgba(179, 166, 255, 0.34)');
-    // the labels keep their own colours: white on the ink pill, text-secondary on the white pill
+    // the labels keep their own colours: white on the ink pill, séance text-secondary on the ink-surface secondary pill
     expect(await pill.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(20, 22, 28)', 'rgb(255, 255, 255)']);
     const upload = page.getByRole('button', { name: 'Upload a notice' }).filter({ visible: true });
-    expect(await upload.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(255, 255, 255)', 'rgb(74, 80, 96)']);
+    expect(await upload.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(23, 19, 43)', 'rgb(207, 202, 230)']);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     await page.screenshot({ path: `test-results/f17/inbox-empty-${vp}.png`, fullPage: true, animations: 'disabled' });

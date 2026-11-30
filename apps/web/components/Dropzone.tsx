@@ -42,7 +42,7 @@ type Handlers = {
 /** The dropzone markup. While an error shows, both inputs are `aria-invalid` and described by the alert. */
 export function DropzoneView({ busy, over, error, handlers }: { busy: boolean; over: boolean; error: string | null; handlers: Handlers }) {
   const invalid = error ? { 'aria-invalid': true, 'aria-describedby': ERROR_ID } : {};
-  const edge = over ? 'border-solid border-accent bg-accent-50' : error ? 'border-dashed border-haunt-edge bg-surface-muted' : 'border-dashed border-[#c9cdd6] bg-surface-muted';
+  const edge = over ? 'border-solid border-accent bg-accent-50' : error ? 'border-dashed border-haunt-edge bg-surface-muted' : 'border-dashed border-dropzone-edge bg-surface-muted';
   return (
     <div>
       <label
