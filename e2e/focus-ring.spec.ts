@@ -152,7 +152,9 @@ for (const [vp, size, name] of [
     await page.goto('/');
     await tabTo(page, input);
     const { ring, offset, radius } = await labelRing(input);
-    expect(ring).toBe(RING);
+    // in a séance the Add a notice card is an ink surface, so its ring is the séance accent (DESIGN.md 3.2, F18)
+    const seance = await page.evaluate(() => document.documentElement.matches(':has(.haunt:not([data-exorcised]))'));
+    expect(ring).toBe(seance ? '2px solid rgb(179, 166, 255)' : RING);
     expect(offset).toBe('2px');
     expect(radius).not.toBe('0px');
     await shot(page, `../a11y/label-ring-${name}-${vp}`, false);

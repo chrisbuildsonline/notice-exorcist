@@ -43,16 +43,16 @@ The séance is applied per screen while the notice is haunted (`:root:has(.haunt
 
 Tasks 1 to 13 are F17 and stay as they are. Tasks 14 to 20 are F18. Where an F18 task changes an F17 assertion (the paper and surfaces stay lit in tasks 4 and 5), it says so (R10.1).
 
-- [ ] 14. [css] Ink surfaces: tokens, shadows and status hues.
+- [x] 14. [css] Ink surfaces: tokens, shadows and status hues.
   - Add the F18 `--seance-*` properties from `design/DESIGN.md` 2.4 (`surface`, `accent-50`, `dropzone-edge`, `fog`, `surface-edge`, `surface-glow`, the three `shadow-*`, the five status `-fg`/`-bg` pairs). In the séance block, every surface (paper, summary, side panel, drawer, popovers, inputs, approval card, reply draft, `Add a notice` card, specimen card) takes `seance-surface`, the séance text tokens and `seance-shadow-float` / `-raised` / `-overlay`. Rows, pills and callouts take the séance status hues; citation chips take `seance-accent-50`; the fog takes `seance-fog`; the dropzone takes `seance-dropzone-edge`. Edges and glows keep their light values.
   - Test: `apps/web/app/tokens.test.ts` (new cases in `the séance (DESIGN.md 3.2)`: values equal DESIGN.md, each surface resolves to `seance-surface` and a `seance-shadow-*` in the block, status pairs, edges and glows unchanged). Covers R4.1, R4.2, R6.2, R6.3, R6.5.
-- [ ] 15. [css] Ink fills stay ink, and the ring is `seance-accent` everywhere.
+- [x] 15. [css] Ink fills stay ink, and the ring is `seance-accent` everywhere.
   - The primary pill, the toast and a ticked approval box are pinned to `ink` with white text in the séance. One focus-ring rule gives `seance-accent` on the canvas and inside surfaces.
   - Test: `apps/web/app/tokens.test.ts` (the ink fills are outside the swap; the ring rule is `seance-accent` with no `accent` exception inside a surface). Covers R4.3, R4.4, R4.5.
-- [ ] 16. [css] Registered tokens and the 900ms transition.
+- [x] 16. [css] Registered tokens and the 900ms transition.
   - Register every swapped colour token with `@property` (`<color>`, inherited, light initial value). One transition on the root, `calm` 900ms ease-out, carries the swap. It is off under `prefers-reduced-motion: reduce`. No new dependency.
   - Test: `apps/web/app/tokens.test.ts` (every swapped colour is registered with a light initial value; the root transition is 900ms ease-out; it is `none` or 0ms under reduced motion). Covers R2.5, R7.2, R10.4.
-- [ ] 17. [unit] Contrast on séance surfaces.
+- [x] 17. [unit] Contrast on séance surfaces.
   - Test: `apps/web/app/a11y-contrast.test.ts` checks each séance text token on `seance-surface` and on the fogged surface (4.5:1), alongside the existing canvas cases; each status `-fg` on its `-bg` (4.5:1); `seance-ink` on each status `-bg` (4.5:1); `seance-accent` on `seance-accent-50` and `seance-text-secondary` on `seance-surface-muted` (4.5:1); each status edge on `seance-surface` (3:1); the ring on the surface and the fogged surface (3:1). Light cases unchanged. Covers R3.4, R4.3, R9.4.
 - [ ] 18. [e2e] Ink surfaces on notice, Inbox and Exorcise.
   - At 1440 and 390, the haunted Notice view, the Inbox with haunted notices and the Exorcise draft resolve `seance-surface` on every surface, the séance text tokens inside it, and a violet glow edge. The possessed line still burns. The `Add a notice` card and the specimen card are ink surfaces.
