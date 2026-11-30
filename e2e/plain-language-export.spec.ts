@@ -33,13 +33,12 @@ for (const [vp, size] of [
 
     await test.step('the confirm form names each value as it reads on the paper', async () => {
       const form = page.getByRole('form', { name: 'Confirm fields' });
+      // F21: the repeated total line is asked once, as its printed number; its printed name is the description
       const printed = form.getByRole('textbox', { name: 'Printed total', exact: true });
-      const mpf = form.getByRole('textbox', { name: 'MPF amount', exact: true });
-      await expect(printed).toHaveValue('Merchandise Processing Fee');
-      await expect(mpf).toHaveValue('44.50');
+      await expect(form.getByRole('textbox')).toHaveCount(1);
+      await expect(printed).toHaveValue('44.50');
       // where it was read is the description, not part of the name
-      await expect(printed).toHaveAccessibleDescription('Read from page 1');
-      await expect(mpf).toHaveAccessibleDescription('Read from page 1');
+      await expect(printed).toHaveAccessibleDescription('Printed as “Merchandise Processing Fee” · read from page 1');
       await expect(form.getByText('Name of printed total')).toHaveCount(0);
       for (const label of await form.locator('label').all()) expect(await label.evaluate((el) => getComputedStyle(el).textTransform)).toBe('none');
       // the submit is a secondary pill: no near-black pill while the Exorcise pill waits for the confirm

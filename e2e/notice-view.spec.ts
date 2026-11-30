@@ -155,7 +155,9 @@ test('a low-confidence line must be confirmed before it is calculated', async ({
   // a malformed correction is refused in plain words and nothing is calculated
   await form.getByLabel('Duty amount', { exact: true }).fill('about 385');
   await form.getByRole('button', { name: 'Confirm values' }).click();
-  await expect(form.getByRole('alert')).toContainText('does not look right');
+  // F21: checked in the browser, named on its own field, nothing sent
+  await expect(form.getByLabel('Duty amount', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.getByTestId('field-error')).toContainText('Enter an amount like 44.50');
   await expect(line1).toHaveAttribute('data-state', 'confirm');
 
   await form.getByLabel('Duty amount', { exact: true }).fill('385.02');
