@@ -21,7 +21,7 @@ export { parseRateText, type AdValorem, type Compound, type Free, type ParsedRat
 export { computeLineDuty, type DutyResult, type LineInput } from './line-duty';
 export { loadFeeTable, type FeeEntry, type FeeKind, type FeeTable } from './fee-table';
 export { computeHmf, computeMpf, type FeeInput, type FeeResult } from './fees';
-export { compareFigures, computeTotal, type Comparison, type TotalResult } from './compare';
+export { compareFigures, computeTotal, type Comparison, type Direction, type TotalResult } from './compare';
 
 /** The sourced fee table shipped in data/fees.json, validated when the module loads. */
 export const FEE_TABLE = loadFeeTable(feesJson);

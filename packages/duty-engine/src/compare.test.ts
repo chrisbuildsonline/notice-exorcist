@@ -92,6 +92,13 @@ describe('compareFigures', () => {
     expect(r.state === 'disagrees' && r.difference.value.toFixed(2)).toBe('0.45');
   });
 
+  it('says which way the notice is off: "over" when it states more than the engine, "under" when less (F22)', () => {
+    const over = compareFigures(makeFig('160.50', at('box 37')), computed());
+    const under = compareFigures(makeFig('160.00', at('box 37')), computed());
+    expect(over.state === 'disagrees' && over.direction).toBe('over');
+    expect(under.state === 'disagrees' && under.direction).toBe('under');
+  });
+
   it('returns unsupported when the computed side is unsupported, leaving the stated figure alone', () => {
     const stated: Fig = makeFig('12.00', at('7501 line 003 box 33'));
     const snapshot = JSON.stringify(stated);

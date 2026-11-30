@@ -5,9 +5,12 @@ import { assertFig, type Fig } from './provenance';
 
 export type TotalResult = { status: 'ok'; total: Fig } | { status: 'unsupported' };
 
+/** Which way the notice is off: it states more than the engine computes ("over") or less ("under"). */
+export type Direction = 'over' | 'under';
+
 export type Comparison =
   | { state: 'verified'; stated: Fig; computed: Fig }
-  | { state: 'disagrees'; stated: Fig; computed: Fig; difference: Fig }
+  | { state: 'disagrees'; stated: Fig; computed: Fig; difference: Fig; direction: Direction }
   | { state: 'unsupported'; stated: Fig };
 
 type Computed = Fig | DutyResult | FeeResult | TotalResult;
@@ -46,5 +49,5 @@ export function compareFigures(stated: Fig, computed: Computed): Comparison {
     value: new D(stated.value).minus(c.value).abs(),
     prov: { kind: 'computed', formulaId: 'compare.difference', inputs: { stated, computed: c }, rounding: 'none' },
   };
-  return { state: 'disagrees', stated, computed: c, difference };
+  return { state: 'disagrees', stated, computed: c, difference, direction: new D(stated.value).greaterThan(c.value) ? 'over' : 'under' };
 }
