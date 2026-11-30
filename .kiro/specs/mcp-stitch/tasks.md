@@ -8,11 +8,11 @@ All tasks are open. The order matters: the shared module comes first, then the t
 
 ---
 
-- [ ] 1. [bun] Shared selection module in `packages/tariff-data`.
+- [x] 1. [bun] Shared selection module in `packages/tariff-data`.
   - Test first: `packages/tariff-data/src/query/line.bun.test.ts`. Run `htsCandidates`, `rulingsFor`, `goodsWords` and `aboutTheGoods` from `./line` against the real index and against a tmp index built from `src/build/schema.sql` with the same rows as `apps/web/lib/tariff.test.ts` (printed code first; a 10-digit statistical line cites its 8-digit rate; towels do not cite an exfoliating cloth). Pass database objects whose `get` returns `null` and `undefined` for a missing row and expect equal output. A source scan fails on `bun:sqlite`, `node:sqlite`, any `node:` import, `Bun`, `process` or `import.meta` in `line.ts`.
   - Then move the four functions, their helpers and the two types out of `apps/web/lib/tariff.ts` into `packages/tariff-data/src/query/line.ts`, typed against `LineDb` (design 1). Check `src/config.ts`: if it is driver- and runtime-free, import `normalizeHts` from `../codes`; otherwise keep the private `normalize` and add a case that it agrees with `normalizeHts` on a table of inputs.
   - Covers R1.1, R1.2, R1.3, R1.6.
-- [ ] 2. [unit] Subpath export and the web re-export.
+- [x] 2. [unit] Subpath export and the web re-export.
   - Test first: `apps/web/lib/tariff-shared.test.ts` (Vitest, Node). `@notice-exorcist/tariff-data/line` loads under Node and exports the four functions. `apps/web/lib/tariff.ts` re-exports the same function objects (`===`) and still exports `openTariff` and `tariffIndexPath`. A source scan of `apps/web/**/*.{ts,tsx}` (non-test) fails on any import of `@notice-exorcist/tariff-data` without `/line`, on `bun:sqlite` and on `@notice-exorcist/tariff-mcp`. `apps/web/lib/tariff.test.ts` is not edited and stays green.
   - Then set `exports` in `packages/tariff-data/package.json` to `{ ".": ..., "./line": ... }`, add `@notice-exorcist/tariff-data` to `transpilePackages` in `apps/web/next.config.ts`, and turn `tariff.ts` into `openTariff` plus the re-exports. `bun run typecheck` must pass for both `tsc -p packages/tariff-data` and the web app.
   - Covers R1.4, R1.5, R10.1, R10.3.

@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/query/index.ts",
+  "exports": {
+    ".": "./src/query/index.ts",
+    "./line": "./src/query/line.ts"
+  },
   "scripts": {
     "data:fetch": "bun src/fetch/run.ts",
     "data:build": "bun src/build/run.ts",
