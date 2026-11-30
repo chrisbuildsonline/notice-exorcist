@@ -113,6 +113,38 @@ export function filedSpecimen(id = SPECIMENS[0]!.id): string | null {
   return row?.id ?? null;
 }
 
+/**
+ * F23: the newest copy of this bundled specimen whose values were confirmed, reset to the confirm step (its
+ * confirmations, reply draft, approval and export removed), or null when there is none. Specimens are sample data, so
+ * pressing Try a specimen again restarts the walk on that copy instead of filing another: copies never pile up.
+ * Uploaded and forwarded notices are never touched.
+ */
+export function restartSpecimen(id = SPECIMENS[0]!.id): string | null {
+  const s = SPECIMENS.find((x) => x.id === id);
+  if (!s) return null;
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT id FROM notices WHERE source = 'specimen' AND filename = ? AND status != 'failed'
+       ORDER BY created_at DESC, rowid DESC LIMIT 1`,
+    )
+    .get(s.filename) as { id: string } | undefined;
+  if (!row) return null;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const drafts = 'SELECT id FROM drafts WHERE notice_id = ?';
+    db.prepare(`DELETE FROM exports WHERE draft_id IN (${drafts})`).run(row.id);
+    db.prepare(`DELETE FROM approvals WHERE draft_id IN (${drafts})`).run(row.id);
+    db.prepare('DELETE FROM drafts WHERE notice_id = ?').run(row.id);
+    db.prepare('DELETE FROM confirmations WHERE notice_id = ?').run(row.id);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  return row.id;
+}
+
 /** Seed: files every bundled specimen. */
 export function seedSpecimens() {
   return SPECIMENS.map((s) => fileSpecimen(s.id)!);

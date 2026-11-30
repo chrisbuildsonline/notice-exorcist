@@ -90,22 +90,38 @@ describe('POST /api/specimens', () => {
     expect(flagsOf(second)).toEqual(flags);
   });
 
-  it('F19: the button never reopens a copy whose values were confirmed; it files a fresh copy that starts at the confirm step', async () => {
+  it('F23: pressed again after the review, the button restarts that copy at its confirm step instead of filing another', async () => {
     await post({ reuse: '1' });
     const first = newest();
     confirmAll(first);
+    const { ensureDraft, getDraftRow } = await import('../../../lib/drafts');
+    const { recordApproval, recordExport } = await import('../../../lib/approval');
+    const { contentOf } = await import('../../../lib/drafts');
+    const { draftHash } = await import('../../../lib/hash');
+    const draft = (await ensureDraft(first))!;
+    const hash = await draftHash(contentOf(draft));
+    expect((await recordApproval(draft, hash)).ok).toBe(true);
+    recordExport(draft.id, hash, 'notice-reply-x.pdf');
 
-    // pressed again after the review: a new copy, back to the inbox, still flagged
+    // pressed again: the same copy, back at the confirm step, with nothing left of the last walk; no second row
     const again = await post({ reuse: '1' });
-    expect([again.status, again.headers.get('location')]).toEqual([303, '/']);
-    expect(noticeCount()).toBe(2);
-    const second = newest();
-    expect(second).not.toBe(first);
-    expect(flagsOf(second).length).toBeGreaterThan(0);
+    expect([again.status, again.headers.get('location')]).toEqual([303, `/notices/${first}`]);
+    expect(noticeCount()).toBe(1);
+    expect(confirmationsFor(first)).toEqual([]);
+    expect(flagsOf(first).length).toBeGreaterThan(0);
+    expect(getDraftRow(draft.id)).toBeNull();
 
-    // pressed once more: that untouched copy opens, no third copy
-    const third = await post({ reuse: '1' });
-    expect(third.headers.get('location')).toBe(`/notices/${second}`);
+    // and again: still one copy
+    expect((await post({ reuse: '1' })).headers.get('location')).toBe(`/notices/${first}`);
+    expect(noticeCount()).toBe(1);
+  });
+
+  it('F23: an uploaded notice is never restarted, only specimen copies', async () => {
+    const { id, settled } = fileNotice({ bytes: specimenBytes('specimen-2-form29.pdf'), filename: 'specimen-2-form29.pdf', source: 'upload' });
+    await settled;
+    confirmAll(id);
+    await post({ reuse: '1' });
+    expect(flagsOf(id)).toEqual([]);
     expect(noticeCount()).toBe(2);
   });
 
