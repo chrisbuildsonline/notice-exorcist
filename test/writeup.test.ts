@@ -12,7 +12,8 @@ describe('README and docs/', () => {
   });
 
   it.each(docs)('%s claims no startup (F24: there is no company behind it, so no Best Startup)', (f) => {
-    expect(read(f)).not.toMatch(/best startup|startup|real business|customer discovery/i);
+    // the kiro-cli flag in docs/kiro-runs/README.md is a command, not a claim
+    expect(read(f).replaceAll('--require-mcp-startup', '')).not.toMatch(/best startup|startup|real business|customer discovery/i);
   });
 });
 

@@ -1,0 +1,20 @@
+[tool] Running: @tariff-mcp/lookup_tariff
+[tool] Running: @tariff-mcp/calculate_duty
+[tool] status: Completed
+[tool] status: Completed
+**lookup_tariff (6109.10.00.12)**
+- Description: "Men's (338)". The ancestors are "Other T-shirts:", "Men's or boys':", "Of cotton" and "T-shirts, singlets, tank tops and similar garments, knitted or crocheted:".
+- General rate text: "16.5%"
+- Special and Other: both empty.
+- Units: ["doz.","kg"]
+- The General column is empty on this 10-digit line, so the rate came from the parent 6109.10.00 (`walkedUp: true`).
+- Provenance: kind `tariff`, source "data/hts/ch61.json; 2026 HTS Revision 23", HTS 6109.10.00, edition "2026 HTS Revision 23".
+
+**calculate_duty (enteredValue "1000.00")**
+- Duty: 165.00 (unrounded: 165).
+- Formula: `line.ad_valorem`. The rate is ad valorem, raw "16.5%", percent "16.5".
+- Rounding: `half-up-cents-once`.
+- Provenance: kind `computed`, with two inputs:
+  - enteredValue 1000, provenance `stated`, source "calculate_duty input".
+  - percent 16.5, provenance `tariff`, source "data/hts/ch61.json; 2026 HTS Revision 23", HTS 6109.10.00, edition "2026 HTS Revision 23".
+- Rate source: requested code 6109.10.00.12, rate source code 6109.10.00, `walkedUp: true`.

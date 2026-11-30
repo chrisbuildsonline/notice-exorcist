@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 /home/chris/projects/hackathons/projects/notice-exorcist
+
+
+ Test Files  17 passed (17)
+      Tests  145 passed (145)
+   Start at  20:42:39
+   Duration  4.54s (tests 37%, import 37%, transform 23%, worker 3%)
+

@@ -1,0 +1,24 @@
+[tool] Finding .kiro/specs/{exorcism-moment,tariff-mcp}/* in notice-exorcist
+[tool] status: Completed
+[tool] Reading requirements.md:1-60, design.md:1-60, tasks.md:1-40, requirements.md:1-40, design.md:1-40, tasks.md:1-40
+[tool] status: Completed
+[tool] Running: grep -n "How we used Kiro" /home/chris/projects/hackathons/projects/notice-exorcist/docs/DEVPOST.md | head -3
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Running: grep -n "How we used Kiro" /home/chris/projects/hackathons/projects/notice-exorcist/docs/DEVPOST.md | head -3
+[tool] Creating requirements.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I wrote `requirements.md`, `design.md` and `tasks.md` in `.kiro/specs/kiro-run-evidence/` and ran no commands. I read the first 40 to 60 lines of each file in the `exorcism-moment` and `tariff-mcp` specs and followed their format. All seven tasks are unticked.
+
+- **Requirements:** R1 to R8 cover the MCP run, the spec run, the hook run, raw capture by redirect, the index, the links, the test and scope. I made the sub-points of each R numbered, like `R1.1`.
+- **Design:** the transcripts go in `docs/kiro-runs/` as `01-mcp-lookup-and-duty.txt`, `02-spec-run.txt` and `03-hook-engine-property-tests.txt`, plus the `README.md` index. Each command writes its output straight to its file with `> file 2>&1`, so nothing can edit it. The MCP run looks up `6109.10.00.12` and computes duty on `1000.00`, a case `calculate-duty.bun.test.ts` already covers. That lets you compare the transcript with a known result.
+- **Tasks:** task 1 writes `test/kiro-runs.test.ts` first. Tasks 2 to 4 record the three runs, task 5 writes the index, task 6 adds the links, and task 7 is a full run. Each has a `Test:` line naming the test file and the requirements it covers.
+
+A few points need your attention:
+- The exact `kiro-cli` trust flag syntax in the design is a sketch. The index should record the command you actually ran.
+- The spec-run transcript has to be captured by whoever launches the session, not by the agent inside it. The design says so.
+- I did not read `docs/DEVPOST.md`, so the heading text and the link path for that file are assumed. The test accepts `docs/kiro-runs/` or `kiro-runs/`.
+- Adding these tasks changes the task count that `test/writeup.test.ts` checks against the README. Task 6 covers updating that line.
