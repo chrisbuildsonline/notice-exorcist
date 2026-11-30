@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ApprovalCheck, ExportPill, exportedFile } from './ApprovalCard';
+import { ApprovalCheck, ExportPill, exportedFile, whenExported } from './ApprovalCard';
 import type { DraftView } from '../lib/draft';
 
 const pill = (exporting: boolean) => renderToStaticMarkup(<ExportPill approved exporting={exporting} onExport={() => {}} variant="header" />);
@@ -23,17 +23,19 @@ describe('ExportPill while exporting', () => {
   });
 });
 
-describe('ExportPill after export (F20 R2)', () => {
+describe('ExportPill after export (F20 R2, F23)', () => {
   const FILE = 'notice-reply-9f3c1a2b.pdf';
+  const AT = '2026-11-30T18:42:00.000Z';
   const exported = (approved: boolean, file: string | null) =>
-    renderToStaticMarkup(<ExportPill approved={approved} exporting={false} exported={file} onExport={() => {}} variant="header" />);
+    renderToStaticMarkup(<ExportPill approved={approved} exporting={false} exported={file ? { file, at: AT } : null} onExport={() => {}} variant="header" />);
 
-  it('turns the helper line into a status: a check, "PDF exported" in calm, the file name in mono', () => {
+  it('turns the helper line into a status: "Approved and exported" in calm, its time once hydrated, the file name in mono', () => {
     const html = exported(true, FILE);
     const status = /<p[^>]*role="status"[^>]*>(.*?)<\/p>/.exec(html);
     expect(status).not.toBeNull();
-    expect(status![1]!.replace(/<[^>]+>/g, '')).toBe(`✓ PDF exported · ${FILE}`);
-    expect(status![1]).toMatch(/class="[^"]*text-calm-fg[^"]*">.*PDF exported/);
+    // the time is local to the reader, so the server HTML leaves it out and the browser adds it (no mismatch)
+    expect(status![1]!.replace(/<[^>]+>/g, '')).toBe(`✓ Approved and exported · ${FILE}`);
+    expect(status![1]).toMatch(/class="[^"]*text-calm-fg[^"]*">.*Approved and exported/);
     expect(status![1]).toMatch(new RegExp(`class="[^"]*font-mono[^"]*">${FILE.replace('.', '\\.')}<`));
     expect(html).not.toContain('Exports this exact text');
     // still the one primary pill, still able to export again
@@ -43,19 +45,27 @@ describe('ExportPill after export (F20 R2)', () => {
 
   it('shows the helper, not the status, before any export', () => {
     expect(exported(true, null)).toContain('Exports this exact text, nothing else');
-    expect(exported(true, null)).not.toContain('PDF exported');
+    expect(exported(true, null)).not.toContain('exported');
     expect(exported(false, null)).toContain('Approve the draft to export');
   });
 
   it('keeps the status only for the exact text that was exported, while it is approved', () => {
-    const last = { hash: 'a'.repeat(64), file: FILE };
-    expect(exportedFile(true, 'a'.repeat(64), last)).toBe(FILE);
+    const last = { hash: 'a'.repeat(64), file: FILE, at: AT };
+    expect(exportedFile(true, 'a'.repeat(64), last)).toEqual({ file: FILE, at: AT });
     // an edit makes a new hash; an untick or a refused export leaves it unapproved; a failed export records nothing
     expect(exportedFile(true, 'b'.repeat(64), last)).toBeNull();
     expect(exportedFile(false, 'a'.repeat(64), last)).toBeNull();
     expect(exportedFile(true, 'a'.repeat(64), null)).toBeNull();
     // a second export names its own file
-    expect(exportedFile(true, 'a'.repeat(64), { ...last, file: 'notice-reply-00000000.pdf' })).toBe('notice-reply-00000000.pdf');
+    expect(exportedFile(true, 'a'.repeat(64), { ...last, file: 'notice-reply-00000000.pdf' })?.file).toBe('notice-reply-00000000.pdf');
+  });
+});
+
+describe('whenExported (F23)', () => {
+  it('today shows the time; another day adds the date', () => {
+    const now = new Date('2026-11-30T20:00:00');
+    expect(whenExported(new Date('2026-11-30T18:42:00').toISOString(), now)).toMatch(/^\d{1,2}[:.]\d{2}( ?[AP]M)?$/i);
+    expect(whenExported(new Date('2026-11-28T09:05:00').toISOString(), now)).toMatch(/28.*\d{1,2}[:.]\d{2}/);
   });
 });
 

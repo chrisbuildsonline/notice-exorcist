@@ -16,6 +16,7 @@ const line1 = 'Line 1 (Cotton towels, HTS 6302.91.00): the notice states duty of
 const draft: DraftView = {
   id: 'd1',
   noticeId: 'n1',
+  exported: null,
   state: 'draft',
   hash: 'a'.repeat(64),
   paragraphs: ['Dear Officer,', line1, 'Please review the line above.'],

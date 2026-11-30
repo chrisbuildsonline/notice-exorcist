@@ -80,13 +80,27 @@ function DownloadIcon() {
   );
 }
 
-/** The last file exported, and the hash of the text it holds. */
-export type Exported = { hash: string; file: string };
+/** The last file exported, when, and the hash of the text it holds. */
+export type Exported = { hash: string; file: string; at: string };
 
-/** The file exported for this exact text while it is still approved, or null: an edit or an untick drops it. */
-export const exportedFile = (approved: boolean, hash: string, last: Exported | null) => (approved && last?.hash === hash ? last.file : null);
+/** The export of this exact text while it is still approved, or null: an edit or an untick drops it. */
+export const exportedFile = (approved: boolean, hash: string, last: Exported | null) => (approved && last?.hash === hash ? { file: last.file, at: last.at } : null);
 
-type ExportProps = { approved: boolean; exporting: boolean; exported?: string | null; onExport: () => void; variant: 'header' | 'bar'; className?: string };
+/** "19:42" today, "28 Nov, 09:05" another day, in the reader's own time zone and locale. */
+export function whenExported(at: string, now = new Date()): string {
+  const d = new Date(at);
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? time : `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time}`;
+}
+
+type ExportProps = {
+  approved: boolean;
+  exporting: boolean;
+  exported?: { file: string; at: string } | null;
+  onExport: () => void;
+  variant: 'header' | 'bar';
+  className?: string;
+};
 
 /**
  * The screen's one primary pill. Until the draft is approved it is `aria-disabled` (still focusable, so the
@@ -95,6 +109,8 @@ type ExportProps = { approved: boolean; exporting: boolean; exported?: string | 
  */
 export function ExportPill({ approved, exporting, exported = null, onExport, variant, className = '' }: ExportProps) {
   const helper = useId();
+  // The time is the reader's local time: the server HTML leaves it out, the browser adds it once hydrated.
+  const hydrated = useHydrated();
   const size = variant === 'header' ? 'h-13' : 'h-14 w-full';
   const look = approved
     ? 'bg-ink text-white shadow-pill hover:-translate-y-px hover:bg-ink-hover active:scale-[.98]'
@@ -120,10 +136,16 @@ export function ExportPill({ approved, exporting, exported = null, onExport, var
         {exported ? (
           <>
             <span className="font-semibold text-calm-fg">
-              <span aria-hidden="true">✓</span> PDF exported
+              <span aria-hidden="true">✓</span> Approved and exported
+              {hydrated ? (
+                <>
+                  {' '}
+                  <time dateTime={exported.at}>{whenExported(exported.at)}</time>
+                </>
+              ) : null}
             </span>
             {' · '}
-            <span className="font-mono break-all">{exported}</span>
+            <span className="font-mono break-all">{exported.file}</span>
           </>
         ) : approved ? (
           HELPER_OPEN

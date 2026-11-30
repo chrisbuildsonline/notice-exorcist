@@ -30,11 +30,14 @@ const STATUS_TEXT = { idle: 'Edits save when you leave a paragraph', saving: 'Sa
 export function DraftEditor({
   draft,
   onSaved,
+  onSaving,
   onEdit,
   after,
 }: {
   draft: DraftView;
   onSaved?: (v: DraftView, i: number) => void;
+  /** Called when a save starts, with a promise of the saved draft (null when it failed), settled after `onSaved`. */
+  onSaving?: (saved: Promise<DraftView | null>) => void;
   onEdit?: (i: number) => void;
   after?: { index: number; node: ReactNode };
 }) {
@@ -56,21 +59,27 @@ export function DraftEditor({
     if (refused) return setError(i, refused);
     setError(i, null);
     setStatus({ kind: 'saving' });
-    const res = await fetch(`/api/drafts/${draft.id}`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ paragraphs: paras.map((p, j) => (j === i ? next : p)) }),
-    }).catch(() => null);
-    if (!res?.ok) {
-      const body = (await res?.json().catch(() => null)) as { message?: string } | null;
-      setError(i, body?.message ?? 'The draft could not be saved. Try again.');
-      return setStatus({ kind: 'failed' });
-    }
-    const view = (await res.json()) as DraftView;
-    setParas(view.paragraphs);
-    redraw(i);
-    setStatus({ kind: 'saved' });
-    onSaved?.(view, i);
+    const saved = (async () => {
+      const res = await fetch(`/api/drafts/${draft.id}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ paragraphs: paras.map((p, j) => (j === i ? next : p)) }),
+      }).catch(() => null);
+      if (!res?.ok) {
+        const body = (await res?.json().catch(() => null)) as { message?: string } | null;
+        setError(i, body?.message ?? 'The draft could not be saved. Try again.');
+        setStatus({ kind: 'failed' });
+        return null;
+      }
+      const view = (await res.json()) as DraftView;
+      setParas(view.paragraphs);
+      redraw(i);
+      setStatus({ kind: 'saved' });
+      onSaved?.(view, i);
+      return view;
+    })();
+    onSaving?.(saved);
+    await saved;
   }
 
   function onKey(i: number, e: KeyboardEvent<HTMLDivElement>) {

@@ -13,6 +13,7 @@ const draft = (state: DraftView['state']): DraftView => ({
   noticeId: 'n1',
   hash: 'a'.repeat(64),
   state,
+  exported: null,
   paragraphs: ['Dear Officer,'],
   figures: [],
   citations: [],

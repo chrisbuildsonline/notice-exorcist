@@ -41,7 +41,7 @@ export function DraftWorkspace({
   const [ticking, setTicking] = useState(false);
   const [exporting, setExporting] = useState(false);
   // The last PDF made, bound to the hash of its text: the status shows only while that exact text is approved.
-  const [lastExport, setLastExport] = useState<Exported | null>(null);
+  const [lastExport, setLastExport] = useState<Exported | null>(initial.exported ? { hash: initial.hash, ...initial.exported } : null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   // Bumped when the server accepts an approval: each one sends out the exorcism ring once (DESIGN.md 3.1).
   const [exorcisms, setExorcisms] = useState(0);
@@ -49,6 +49,15 @@ export function DraftWorkspace({
   const [toastAt, setToastAt] = useState<number | null>(null);
   // Bumped by every edit and every untick, so an approval answered after one is not applied.
   const generation = useRef(0);
+  // The save in flight, if any (F23): a tick waits for it instead of racing it.
+  const saving = useRef<Promise<DraftView | null> | null>(null);
+  const waitingForSave = useRef(false);
+  const onSaving = (p: Promise<DraftView | null>) => {
+    saving.current = p;
+    void p.finally(() => {
+      if (saving.current === p) saving.current = null;
+    });
+  };
   const approved = draft.state === 'approved' && !ticking;
   // What the screen shows now, for callbacks that finish after a later render (a save, an approval).
   const shown = useRef({ approvedOrTicking: false });
@@ -94,10 +103,25 @@ export function DraftWorkspace({
   async function approve() {
     const at = ++generation.current;
     setTicking(true);
+    // F23: a tick that lands while an edit is still saving waits for the save, then approves the saved text. Sending
+    // the old hash would race the save (a 409, or an approval the save then clears).
+    let hash = draft.hash;
+    const pending = saving.current;
+    if (pending) {
+      waitingForSave.current = true;
+      const saved = await pending;
+      waitingForSave.current = false;
+      if (at !== generation.current) return;
+      if (!saved) {
+        setTicking(false);
+        return say({ text: 'Not approved', detail: 'The last edit was not saved. Fix it, then approve.', persistent: true });
+      }
+      hash = saved.hash;
+    }
     const res = await fetch(`/api/drafts/${draft.id}/approve`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ hash: draft.hash }),
+      body: JSON.stringify({ hash }),
     }).catch(() => null);
     // Read the body before clearing `ticking`: clearing it first rendered the box unticked until the body arrived.
     const approved = res?.ok ? ((await res.json().catch(() => null)) as DraftView | null) : null;
@@ -106,6 +130,8 @@ export function DraftWorkspace({
     if (approved) {
       setExorcisms((n) => n + 1);
       setDraft(approved);
+      // the approval is what the screen shows now: an older "not approved" or "changed" note is stale
+      setToast(null);
       return startRitual();
     }
     if (res?.status === 409) {
@@ -122,9 +148,12 @@ export function DraftWorkspace({
     say(CLEARED, i);
   }
 
-  /** A save always clears the stored approval (PUT does). If the box was ticked meanwhile, say so. */
+  /**
+   * A save always clears the stored approval (PUT does). If the box was ticked meanwhile, say so, unless that tick is
+   * waiting for this very save to approve the saved text.
+   */
   function onSaved(v: DraftView, i: number) {
-    if (shown.current.approvedOrTicking) {
+    if (shown.current.approvedOrTicking && !waitingForSave.current) {
       generation.current += 1;
       stopRitual();
       setTicking(false);
@@ -133,7 +162,11 @@ export function DraftWorkspace({
     setDraft(v);
   }
 
+  // A double click starts one export, not two (state updates only land on the next render).
+  const exportBusy = useRef(false);
   async function exportPdf() {
+    if (exportBusy.current) return;
+    exportBusy.current = true;
     setExporting(true);
     try {
       const res = await fetch(`/api/drafts/${draft.id}/export`, { method: 'POST' }).catch(() => null);
@@ -148,13 +181,25 @@ export function DraftWorkspace({
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      setLastExport({ hash: draft.hash, file });
+      setLastExport({ hash: draft.hash, file, at: res.headers.get('x-exported-at') ?? new Date().toISOString() });
+      setToast(null);
     } finally {
+      exportBusy.current = false;
       setExporting(false);
     }
   }
 
-  const check = { checked: draft.state === 'approved' || ticking, busy: ticking, ring: exorcisms, onChange: (on: boolean) => (on ? void approve() : withdraw()) };
+  // While a tick is on its way to the server, a second click does nothing (F23: no approve/withdraw race).
+  const check = {
+    checked: draft.state === 'approved' || ticking,
+    busy: ticking,
+    ring: exorcisms,
+    onChange: (on: boolean) => {
+      if (ticking) return;
+      if (on) void approve();
+      else withdraw();
+    },
+  };
   const pill = { approved, exporting, exported: exportedFile(approved, draft.hash, lastExport), onExport: () => void exportPdf() };
   const toastNode = <Toast message={toast} onDismiss={dismiss} />;
 
@@ -175,7 +220,7 @@ export function DraftWorkspace({
           <p className="mt-2 font-mono text-mono text-text-muted">{subtitle}</p>
           <SkippedNote skipped={skipped} />
         </div>
-        <ExportPill {...pill} variant="header" className="hidden shrink-0 md:block" />
+        <ExportPill {...pill} variant="header" className="hidden shrink-0 md:flex md:flex-col md:items-end" />
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 md:mt-12 md:gap-6 lg:grid-cols-12 lg:items-start">
@@ -185,7 +230,7 @@ export function DraftWorkspace({
               <NoticeRitual ritual={notice.ritual} title={notice.title} phase={phase} />
             </div>
           ) : null}
-          <DraftEditor draft={draft} onSaved={onSaved} onEdit={onEdit} after={toastAt === null ? undefined : { index: toastAt, node: toastNode }} />
+          <DraftEditor draft={draft} onSaved={onSaved} onSaving={onSaving} onEdit={onEdit} after={toastAt === null ? undefined : { index: toastAt, node: toastNode }} />
         </div>
         <aside aria-label="About this draft" className="lg:sticky lg:top-6 lg:col-span-4">
           <ApprovalCard draft={draft} check={check} />
