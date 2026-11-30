@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { Assessment } from '../lib/assess';
-import { EmptyInbox, InboxHeading } from './EmptyInbox';
+import { EmptyInbox, InboxHeading, TrySpecimen } from './EmptyInbox';
 
 const fig = (value: string, prov: 'stated' | 'computed') => ({ value, prov, source: prov === 'stated' ? 'page 1' : 'duty-engine line.adValorem at 9.2%' });
 const preview: Assessment = {
@@ -38,6 +38,17 @@ describe('EmptyInbox (R4)', () => {
     expect(isInk(upload!.cls)).toBe(false);
     // the pill comes before Upload in the DOM, so Tab reaches it first
     expect(html.indexOf('Try a specimen')).toBeLessThan(html.indexOf('Upload a notice'));
+  });
+
+  it('Try a specimen asks the server to reuse a specimen already filed (no duplicate notices)', () => {
+    const form = /<form action="\/api\/specimens" method="post">([\s\S]*?)<\/form>/.exec(html)?.[1] ?? '';
+    expect(form).toMatch(/<input type="hidden" name="reuse" value="1"\/>/);
+    const link = renderToStaticMarkup(<TrySpecimen className="x">Try a specimen →</TrySpecimen>);
+    expect(link).toMatch(/<input type="hidden" name="reuse" value="1"\/>/);
+  });
+
+  it('the hero sits on the séance canvas, with the ghost glowing (DESIGN.md 3.2)', () => {
+    expect(html).toMatch(/<svg[^>]*class="ghost-glyph text-ink"/);
   });
 
   it('the specimen card is decorative: hidden from the accessibility tree and out of the tab order', () => {

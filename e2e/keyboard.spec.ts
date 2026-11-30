@@ -144,7 +144,7 @@ for (const [vp, size] of [
   ['desktop', desktop],
   ['phone', phone],
 ] as const) {
-  test(`inbox to notice (${vp}): Tab reaches Try a specimen in DOM order with a ring at each stop, Enter files and opens it`, async ({ page }) => {
+  test(`inbox to notice (${vp}): Tab reaches Try a specimen in DOM order with a ring at each stop, Enter opens the specimen`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto('/');
     const rows = await rowTitles(page).count();
@@ -154,15 +154,12 @@ for (const [vp, size] of [
     expect(stops[0]!.name).toBe('Skip to main content');
     expect(stops.filter((s) => !s.ring).map((s) => s.name)).toEqual([]);
 
-    await page.keyboard.press('Enter');
-    await expect(rowTitles(page)).toHaveCount(rows + 1);
-    // a fresh page after the form post: the newest notice is the first row
-    const newest = (await rowTitles(page).first().textContent())!.trim();
-    await tagTabbables(page);
-    inDomOrder(await pressUntil(page, 'Tab', named(newest)));
+    // the Form 29 specimen is filed already (beforeAll), so Enter opens it instead of adding a copy
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
-    await expect.poll(() => focused(page)).toBe(`h1:${newest}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
+    await page.goto('/');
+    await expect(rowTitles(page)).toHaveCount(rows);
   });
 }
 

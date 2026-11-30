@@ -11,7 +11,7 @@ export function GhostGlyph({ size = 96 }: { size?: number }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="text-ink"
+      className="ghost-glyph text-ink"
     >
       <path d="M26 8h32l16 16v62a2 2 0 0 1-2 2H26a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" />
       <path d="M58 8v14a2 2 0 0 0 2 2h14" />

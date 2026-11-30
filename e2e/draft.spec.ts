@@ -70,8 +70,9 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
   await expect(page.locator('[id^="source-"]').filter({ hasText: /^\[\d+\]CROSS [NH]\d+/ }).first().getByRole('link')).toHaveAttribute('href', /rulings\.cbp\.gov/);
   await expect(page.getByText('Not legal advice. Draft only, never filed.')).toBeVisible();
 
-  // design: canvas page, white float surfaces at radius 18, no near-black pill on this screen yet
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(238, 240, 244)');
+  // design: the draft is still haunted, so a séance canvas (DESIGN.md 3.2), white float surfaces at radius 18,
+  // no near-black pill on this screen yet
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(13, 11, 24)');
   const paper = page.getByRole('region', { name: 'Reply draft' });
   expect(await paper.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderRadius])).toEqual(['rgb(255, 255, 255)', '18px']);
   expect((await inkPills(page)).length).toBeLessThanOrEqual(1);

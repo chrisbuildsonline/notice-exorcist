@@ -105,6 +105,22 @@ test('Try a specimen files the haunted Form 29 with no key, checked by the engin
   expect(errors).toEqual([]);
 });
 
+test('Try a specimen again opens the specimen already filed instead of adding a copy', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize(desktop);
+  await page.goto('/');
+  const titles = page.getByTestId('row-title');
+  const before = await titles.count();
+  await expect(page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Try a specimen →' }).click();
+  await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
+  await page.goto('/');
+  await expect(titles).toHaveCount(before);
+  await expect(page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' })).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test('upload by picker files a notice, and a bad file gets a plain error', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize(desktop);

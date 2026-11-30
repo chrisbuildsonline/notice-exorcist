@@ -18,13 +18,17 @@ export function UploadIcon() {
   );
 }
 
-/** "Try a specimen" is a plain form POST, so it works without JavaScript. */
+/**
+ * "Try a specimen" is a plain form POST, so it works without JavaScript. `reuse` asks the server to open the
+ * specimen notice already filed rather than add a copy each click.
+ */
 export function TrySpecimen({ className, children }: { className: string; children: string }) {
   return (
     <form action="/api/specimens" method="post">
       <button type="submit" className={className}>
         {children}
       </button>
+      <input type="hidden" name="reuse" value="1" />
     </form>
   );
 }

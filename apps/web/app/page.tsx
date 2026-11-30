@@ -49,7 +49,11 @@ export default async function InboxPage() {
         />
 
         <div className="mt-8 grid grid-cols-1 gap-4 md:mt-12 md:gap-6 lg:grid-cols-12">
-          <section aria-labelledby="notices-label" className="rounded-lg bg-surface p-5 shadow-float md:p-6 lg:col-span-8">
+          {/* Empty: the hero sits straight on the séance canvas, no card under it (DESIGN.md 3.2). */}
+          <section
+            aria-labelledby="notices-label"
+            className={`rounded-lg p-5 md:p-6 lg:col-span-8 ${empty ? 'seance-hero' : 'bg-surface shadow-float'}`}
+          >
             <p id="notices-label" className="text-label uppercase text-text-muted">
               Notices
             </p>

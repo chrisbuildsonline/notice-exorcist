@@ -32,7 +32,7 @@ describe('reduced motion', () => {
 
   it.each([
     ['.glow-unverified', /0 0 0 1px var\(--color-unverified-edge\),\s*0 0 12px var\(--glow-unverified\)/],
-    ['.glow-haunt', /0 0 0 2px var\(--color-haunt-edge\),\s*0 0 20px var\(--glow-haunt\)/],
+    ['.glow-haunt', /0 0 0 2px var\(--color-haunt-edge\),\s*0 0 28px 4px var\(--glow-haunt\)/],
   ])('%s keeps a static glow (DESIGN.md 3)', (selector, shadow) => {
     expect(rule(block, selector)).toMatch(/box-shadow\s*:/);
     expect(rule(block, selector)).toMatch(shadow);

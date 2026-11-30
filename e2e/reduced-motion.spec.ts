@@ -46,7 +46,8 @@ const addUnverified = (page: Page) =>
   });
 
 const UNVERIFIED = 'rgb(184, 125, 0) 0px 0px 0px 1px, rgba(245, 179, 0, 0.28) 0px 0px 12px 0px';
-const DISAGREES = 'rgb(232, 89, 12) 0px 0px 0px 2px, rgba(232, 89, 12, 0.3) 0px 0px 20px 0px';
+// A haunted notice is a séance (DESIGN.md 3.2), so the halo takes seance-glow-haunt.
+const DISAGREES = 'rgb(232, 89, 12) 0px 0px 0px 2px, rgba(232, 89, 12, 0.42) 0px 0px 28px 4px';
 
 test('reduce: glow and fog are static, calm lines have no shadow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

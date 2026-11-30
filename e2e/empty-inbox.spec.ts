@@ -54,6 +54,36 @@ for (const [vp, size] of [
     await scanScreen(page, 'inbox-empty');
     expect(errors).toEqual([]);
   });
+
+  test(`empty inbox hero at ${vp} is a séance (F17): dark canvas, no card under the hero, glowing ghost and burning specimen`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize(size);
+    await page.goto('/');
+    const style = (selector: string, prop: string) => page.locator(selector).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(13, 11, 24)');
+    // the hero sits straight on the canvas; Add a notice stays a lit card
+    expect(await style('[aria-labelledby=notices-label]', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+    expect(await style('[aria-labelledby=add-label]', 'background-color')).toBe('rgb(255, 255, 255)');
+    expect(await page.getByRole('heading', { name: 'Exorcise your customs notice' }).evaluate((el) => getComputedStyle(el).color)).toBe('rgb(243, 240, 255)');
+    expect(await style('main .ghost-glyph', 'filter')).toContain('drop-shadow');
+    // the specimen paper stays white and burns on the dark; its possessed line pulses
+    expect(await style('[data-testid=specimen-card]', 'background-color')).toBe('rgb(255, 255, 255)');
+    await expect.poll(() => style('[data-testid=specimen-card]', 'box-shadow')).toContain('rgba(232, 89, 12, 0.32)');
+    await expect(page.getByTestId('specimen-card').locator('[data-state=disagrees].glow-haunt')).toHaveCount(1);
+    // the one ink pill keeps its fill and gets a violet edge
+    expect(await inkPills(page)).toEqual(['Try a specimen']);
+    const pill = page.getByRole('button', { name: 'Try a specimen' });
+    expect(await pill.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('rgba(179, 166, 255, 0.34)');
+    // the labels keep their own colours: white on the ink pill, text-secondary on the white pill
+    expect(await pill.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(20, 22, 28)', 'rgb(255, 255, 255)']);
+    const upload = page.getByRole('button', { name: 'Upload a notice' }).filter({ visible: true });
+    expect(await upload.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(255, 255, 255)', 'rgb(74, 80, 96)']);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    await page.screenshot({ path: `test-results/f17/inbox-empty-${vp}.png`, fullPage: true, animations: 'disabled' });
+    expect(errors).toEqual([]);
+  });
 }
 
 test('removing the last notice returns to the empty state without an error', async ({ page }) => {

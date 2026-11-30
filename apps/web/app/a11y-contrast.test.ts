@@ -66,6 +66,75 @@ const focusRing: Pair[] = [
   { name: 'focus ring on surface', fg: 'accent', bg: 'surface', doc: documented(contrastCol('accent'), /([\d.]+) white/), min: 3 },
 ];
 
+// The séance (DESIGN.md 3.2): text on the dark canvas, and on the fogged canvas (the violet glow and both mist layers
+// at full strength over it), which is the worst case behind canvas text.
+type Rgb = [number, number, number];
+const seance = new Map<string, string>();
+for (const m of globalsCss.matchAll(/--seance-([\w-]+)\s*:\s*(#[0-9a-f]{6}|rgba\([^)]*\))\s*;/gi)) seance.set(m[1]!, m[2]!.toLowerCase());
+const seanceValue = (name: string) => {
+  const v = seance.get(name);
+  if (!v) throw new Error(`no --seance-${name} in globals.css`);
+  return v;
+};
+const rgbOf = (hexValue: string): Rgb => [1, 3, 5].map((i) => parseInt(hexValue.slice(i, i + 2), 16)) as Rgb;
+const rgba = (name: string): [Rgb, number] => {
+  const [r, g, b, a] = seanceValue(name).replace(/rgba\(|\)/g, '').split(',').map(Number);
+  return [[r!, g!, b!], a!];
+};
+const over = ([fg, a]: [Rgb, number], bg: Rgb): Rgb => fg.map((c, i) => a * c + (1 - a) * bg[i]!) as Rgb;
+const lumRgb = (rgb: Rgb) => {
+  const [r, g, b] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+const ratio = (a: Rgb, b: Rgb) => {
+  const [hi, lo] = [lumRgb(a), lumRgb(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+};
+const seanceCanvas = () => rgbOf(seanceValue('canvas'));
+const fogged = () => over(rgba('mist'), over(rgba('mist'), over(rgba('glow'), seanceCanvas())));
+const seanceCol = (token: string) => row(`seance-${token}`)[4]!;
+
+describe('contrast of the séance pairs (DESIGN.md 2.1, 3.2)', () => {
+  it('the séance canvas is dark, cool and not black', () => {
+    const [r, g, b] = seanceCanvas();
+    expect(seanceValue('canvas')).not.toBe('#000000');
+    expect(lumRgb(seanceCanvas())).toBeLessThan(0.01);
+    expect(b).toBeGreaterThan(r);
+    expect(b).toBeGreaterThan(g);
+  });
+
+  it('the fogged canvas is lighter than the canvas, so it is the worst case for light text', () => {
+    expect(lumRgb(fogged())).toBeGreaterThan(lumRgb(seanceCanvas()));
+  });
+
+  it.each(['ink', 'text-secondary', 'text-muted', 'accent'])('seance-%s is as documented and at least 4.5 on the canvas and the fogged canvas', (t) => {
+    const fg = rgbOf(seanceValue(t));
+    const onCanvas = ratio(fg, seanceCanvas());
+    const onFog = ratio(fg, fogged());
+    expect(Math.round(onCanvas * 10) / 10).toBe(documented(seanceCol(t), /([\d.]+) canvas/));
+    expect(Math.round(onFog * 10) / 10).toBe(documented(seanceCol(t), /([\d.]+) fogged/));
+    expect(onFog).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('a provenance chip on the canvas keeps its text-secondary at the documented ratio', () => {
+    const r = ratio(rgbOf(seanceValue('text-secondary')), rgbOf(seanceValue('surface-muted')));
+    expect(Math.round(r * 10) / 10).toBe(documented(seanceCol('surface-muted'), /text-secondary ([\d.]+) on it/));
+    expect(r).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('the séance focus ring is at least 3:1 on the canvas and the fogged canvas', () => {
+    expect(ratio(rgbOf(seanceValue('accent')), seanceCanvas())).toBeGreaterThanOrEqual(3);
+    expect(ratio(rgbOf(seanceValue('accent')), fogged())).toBeGreaterThanOrEqual(3);
+  });
+
+  it('the ink pill keeps white text on its own fill in the séance', () => {
+    expect(contrast('surface', 'ink')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe('contrast of the DESIGN.md pairs', () => {
   it('computes the WCAG ratio of black on white as 21', () => {
     tokens.set('test-black', '#000000');

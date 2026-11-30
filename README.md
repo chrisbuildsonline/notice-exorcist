@@ -14,7 +14,7 @@ Measured accuracy: 96.3% of fields read exactly right (234 of 243) across five i
 
 ## Screenshots
 
-At 1440px, with the bundled specimens. Mist drifts over the canvas while anything is unverified. A document with a disagreeing line gives off an ember aura, and the wrong figure carries a ghostly afterimage. Approving the reply lifts the fog. With reduced motion everything stays, still (`design/DESIGN.md` 3.1).
+At 1440px, with the bundled specimens. While a screen is haunted, the page turns into a séance: a deep ink-violet canvas with a violet glow, and the notice stays a lit page on it. At peace, or once the reply is approved, the page is light again (`design/DESIGN.md` 3.2). Mist drifts over the canvas while anything is unverified. A document with a disagreeing line gives off an ember aura, and the wrong figure carries a ghostly afterimage. Approving the reply lifts the fog. With reduced motion everything stays, still (`design/DESIGN.md` 3.1).
 
 | Inbox | Notice view |
 |---|---|

@@ -49,7 +49,8 @@ const look = async (page: Page, selector: string) => {
 const animations = (page: Page) => page.evaluate(() => document.getAnimations().map((a) => (a as CSSAnimation).animationName ?? a.constructor.name));
 
 const EMBER = '232, 89, 12';
-const AURA_STILL = `rgba(${EMBER}, 0.16) 0px 0px 0px 1px, rgba(${EMBER}, 0.18) 0px 0px 64px 8px`;
+// A haunted notice is a séance (DESIGN.md 3.2): the aura takes seance-aura-haunt.
+const AURA_STILL = `rgba(${EMBER}, 0.16) 0px 0px 0px 1px, rgba(${EMBER}, 0.32) 0px 0px 64px 8px`;
 const AFTERIMAGE_STILL = `rgba(${EMBER}, 0.45) 3px -2px 6px`;
 
 for (const [vp, size] of [
