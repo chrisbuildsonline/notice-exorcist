@@ -20,7 +20,7 @@ import { fogOpacity, lineState, type LineState, noticeStatus, type NoticeStatus 
 export type FigureJson = { value: string; prov: 'stated' | 'computed' | 'tariff'; source: string };
 
 /** A field the reader was unsure of (low confidence or an honesty rule). The user confirms or corrects it. */
-export type Flag = { path: string; label: string; read: string | null; source: string };
+export type Flag = { path: string; label: string; read: string | null; source: string; note?: string };
 
 export type AssessedLine = {
   label: string;
@@ -126,7 +126,7 @@ export function labelOf(path: string, r: ExtractOk): string {
   const n = r.notice;
   const total = /^statedTotals\[(\d+)\]\.(stated|name)$/.exec(path);
   if (total) {
-    if (total[2] === 'name') return 'Printed total';
+    if (total[2] === 'name') return 'Total line name';
     return amountLabel(n.kind === 'cbp_form_28' ? null : (n.statedTotals[Number(total[1])]?.name.value ?? null));
   }
   const fee = /^fees\[(\d+)\]\.(stated|name|kind)$/.exec(path);
@@ -251,6 +251,22 @@ export function assess(r: ExtractOk): Assessment {
     atStake: total?.status === 'ok' ? figJson(total.total) : null,
     fog: fogOpacity(states),
     totals,
-    flags: flagsAt([...flagged.keys()].filter((p) => !onLines.has(p))),
+    flags: mergeTotalNames(flagsAt([...flagged.keys()].filter((p) => !onLines.has(p)))),
   };
+}
+
+/**
+ * A printed total whose name and amount are both flagged (a totals row that repeats a fee) is asked once, as the
+ * number: "Printed total" 44.50, with the printed name in the note. Confirming the amount confirms the name as read
+ * (lib/confirm). A flagged name with nothing read stays its own text field.
+ */
+function mergeTotalNames(flags: Flag[]): Flag[] {
+  const byPath = new Map(flags.map((f) => [f.path, f]));
+  return flags.flatMap((f) => {
+    const name = /^(statedTotals\[\d+\])\.name$/.exec(f.path);
+    if (name && f.read !== null && byPath.has(`${name[1]}.stated`)) return [];
+    const amount = /^(statedTotals\[\d+\])\.stated$/.exec(f.path);
+    const named = amount ? byPath.get(`${amount[1]}.name`) : undefined;
+    return named?.read ? [{ ...f, label: 'Printed total', note: `Printed as “${named.read}”` }] : [f];
+  });
 }

@@ -26,8 +26,8 @@ const form29 = {
 const label = (path: string) => labelOf(path, form29);
 
 describe('confirm-form labels in plain words (F20 R1)', () => {
-  it('the demo Form 29: the repeated total line is the "Printed total" and its figure the "MPF amount"', () => {
-    expect(label('statedTotals[2].name')).toBe('Printed total');
+  it('the demo Form 29: a total line name is a name, never "Printed total" (F21), and its figure the "MPF amount"', () => {
+    expect(label('statedTotals[2].name')).toBe('Total line name');
     expect(label('statedTotals[2].stated')).toBe('MPF amount');
   });
 
