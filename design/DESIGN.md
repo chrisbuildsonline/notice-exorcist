@@ -320,7 +320,7 @@ The AI jury still found the haunting weak on a light fintech page. So while a sc
 
 The AI jury still read the haunting as a dark theme with fog that flips to light on approval. So the approval is now a moment on the notice itself: a short ritual on a `The notice` card on the Exorcise screen, ending in the lit room. Code: `components/NoticeRitual.tsx`, `lib/ritual.ts`, the block marked `ritual` in `globals.css`.
 
-**Tokens** (defined once, the same in the séance and lit, so they need no séance stand-in):
+Tokens (defined once, the same in the séance and lit, so they need no séance stand-in):
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
@@ -335,22 +335,22 @@ The AI jury still read the haunting as a dark theme with fog that flips to light
 
 The seal's red is wax, not a status hue: it is drawn only as the seal, never on a line tint, a pill, a link or a button. The burning line keeps the `haunt` ember.
 
-**The card** (`section` named "The notice", ink surface, radius `lg`, `raised`): label `THE NOTICE`, the notice title (`body` 500, one line) and the notice-level pill (`! Haunted · n`, then `✓ At peace` from `leaving`). One row per assessed line: grid `1fr 56px` (desktop `1fr 64px`), min-height 64, radius `sm`. On desktop the label and the figures share one line (figures right-aligned); on phone the figures go under the label. The left column holds the label (`caption` `text-secondary`, one line with an ellipsis and the full text in `title`), the stated `<Figure>` and, on a disagreeing line, `→` and the recomputed `<Figure>` (they wrap in the column, never under the slot); an unsupported line adds its `⊘ Not checked` pill; every line has its state in words for screen readers ("Verified", "Mismatch: the notice states $57.96 less than the engine computes"). The 56px slot on the right holds the mark and nothing else, so a mark never covers a figure.
-- **Placement:** the card opens the main column, above the reply draft (desktop and phone), so the notice is the first thing on the screen after the title and the approval checkbox stays above the fold in the side column. When the approval is accepted and the card is less than half on screen (the user scrolled down to read the draft), it scrolls to the centre, smoothly only with motion allowed.
+The card (`section` named "The notice", ink surface, radius `lg`, `raised`): label `THE NOTICE`, the notice title (`body` 500, one line) and the notice-level pill (`! Haunted · n`, then `✓ At peace` from `leaving`). One row per assessed line: grid `1fr 56px` (desktop `1fr 64px`), min-height 64, radius `sm`. On desktop the label and the figures share one line (figures right-aligned); on phone the figures go under the label. The left column holds the label (`caption` `text-secondary`, one line with an ellipsis and the full text in `title`), the stated `<Figure>` and, on a disagreeing line, `→` and the recomputed `<Figure>` (they wrap in the column, never under the slot); an unsupported line adds its `⊘ Not checked` pill; every line has its state in words for screen readers ("Verified", "Mismatch: the notice states $57.96 less than the engine computes"). The 56px slot on the right holds the mark and nothing else, so a mark never covers a figure.
+- Placement: the card opens the main column, above the reply draft (desktop and phone), so the notice is the first thing on the screen after the title and the approval checkbox stays above the fold in the side column. When the approval is accepted and the card is less than half on screen (the user scrolled down to read the draft), it scrolls to the centre, smoothly only with motion allowed.
 
-**Haunted** (the reply is a draft): each row sits in `ritual-fog` wisps (the page mist's fractal noise as a mask, a different patch per line, faded at the ends; behind the text by stacking, drifting 2.5% over 9s); a disagreeing row has the `haunt-bg` tint, the 3px `haunt-edge` bar and the 2.4s `pulse-h` glow, and its slot a 36px dashed `haunt-edge` ring with `!` in `haunt-fg` where the seal will go. Checks are hidden.
+Haunted (the reply is a draft): each row sits in `ritual-fog` wisps (the page mist's fractal noise as a mask, a different patch per line, faded at the ends; behind the text by stacking, drifting 2.5% over 9s); a disagreeing row has the `haunt-bg` tint, the 3px `haunt-edge` bar and the 2.4s `pulse-h` glow, and its slot a 36px dashed `haunt-edge` ring with `!` in `haunt-fg` where the seal will go. Checks are hidden.
 
-**Playing** (the server accepted the approval; line *i* starts at *i* × `stagger` 260ms):
+Playing (the server accepted the approval; line *i* starts at *i* × `stagger` 260ms):
 - 0ms: the wisps blow off sideways (`translateX(26%) scaleX(1.35)`, blurring to 10px, fading) over 700ms.
 - +140ms: the ink settles: the text blurs 1px and lifts 1px at 35%, then is sharp, over 620ms.
 - A matching line, +360ms: the check (24px, `calm-bg` disc, `calm-fg` 2px stroke) scales in from .6 over 420ms and its stroke draws over 380ms.
-- A disagreeing line, +280ms: the row burns (its ember ring flares wax-red, a 44px glow, then the tint and glow fade out over 900ms) and at +300ms the **seal** stamps: from `scale(2.4) rotate(-34deg)` and blurred, overshooting to `.92`, to rest at `rotate(-12deg)` over 560ms with `cubic-bezier(.3,1.45,.5,1)`. The seal is a 56px (desktop 64px) wax blob (a radial gradient of the three wax stops, two soft drop shadows), an impressed ring, the direction word (`over` when the notice states more than the engine, `under` when less; 7.5px 700 caps) and the line's difference (11px 700 tabular, smaller for long amounts), both `seal-ink`. Never "refund", "credit" or "recovered": an undercharge is called one.
-- After the last line ends ((*n* − 1) × 260 + 900ms) the **paper ghost** (76px wide, 96px on desktop: a sheet with a folded corner and a sheet-ghost hem, two ink eyes, the total difference and the word `exorcised`) rises out of the card's top edge, its hem overlapping the paper by 20px: flat (`scale(.7,.12)`) to upright over 500ms (the peel), then it floats up and left 232px with a slight sway, fading out, over the rest of its 1.8s. A violet `seance-halo` drop shadow lifts it off the dark. It carries the engine's difference on the printed total, or the one sealed line's; with nothing sealed there is no ghost.
-- **Leaving** (the peel is done): the room lights (3.2, 900ms) and the mist lifts (3.1) while the ghost floats away; the pill turns `✓ At peace`.
-- **Settled** (the ghost's float is done, or at once): the ghost is removed; the fog is gone; checks drawn; seals at rest; the burning stops; a summary under a hairline, `role=status`: `✓ 1 line sealed into your reply.` (`calm-fg` 600) `Its total is off by $57.96 computed: the notice states less than the engine computes.`
+- A disagreeing line, +280ms: the row burns (its ember ring flares wax-red, a 44px glow, then the tint and glow fade out over 900ms) and at +300ms the seal stamps: from `scale(2.4) rotate(-34deg)` and blurred, overshooting to `.92`, to rest at `rotate(-12deg)` over 560ms with `cubic-bezier(.3,1.45,.5,1)`. The seal is a 56px (desktop 64px) wax blob (a radial gradient of the three wax stops, two soft drop shadows), an impressed ring, the direction word (`over` when the notice states more than the engine, `under` when less; 7.5px 700 caps) and the line's difference (11px 700 tabular, smaller for long amounts), both `seal-ink`. Never "refund", "credit" or "recovered": an undercharge is called one.
+- After the last line ends ((*n* − 1) × 260 + 900ms) the paper ghost (76px wide, 96px on desktop: a sheet with a folded corner and a sheet-ghost hem, two ink eyes, the total difference and the word `exorcised`) rises out of the card's top edge, its hem overlapping the paper by 20px: flat (`scale(.7,.12)`) to upright over 500ms (the peel), then it floats up and left 232px with a slight sway, fading out, over the rest of its 1.8s. A violet `seance-halo` drop shadow lifts it off the dark. It carries the engine's difference on the printed total, or the one sealed line's; with nothing sealed there is no ghost.
+- Leaving (the peel is done): the room lights (3.2, 900ms) and the mist lifts (3.1) while the ghost floats away; the pill turns `✓ At peace`.
+- Settled (the ghost's float is done, or at once): the ghost is removed; the fog is gone; checks drawn; seals at rest; the burning stops; a summary under a hairline, `role=status`: `✓ 1 line sealed into your reply.` (`calm-fg` 600) `Its total is off by $57.96 computed: the notice states less than the engine computes.`
 - JS sets only `data-ritual` (timers from `lib/ritual.ts` `timeline()`, whose constants equal `--stagger`, `--line`, `--peel`, `--ghost`). An untick or an edit cancels it and the card is haunted again; each new accepted approval replays it once; an approved draft opened later is settled at once.
 
-**Reduced motion:** no ritual: approval goes straight to settled (no ghost) and the room is lit at once; `document.getAnimations()` stays empty.
+Reduced motion: no ritual: approval goes straight to settled (no ghost) and the room is lit at once; `document.getAnimations()` stays empty.
 
 ## 4. Components
 
@@ -598,7 +598,6 @@ Use this checklist against screenshots.
 - [ ] It looks like Bootstrap or a default admin kit: grey header bars, bordered form boxes, a blue default button.
 - [ ] There are Halloween props: bats, drips, a pure-black or orange page, or a novelty font.
 
----
 
 **Refs that influenced each choice** (no shot is copied):
 - 02 Sujon: canvas plus floating white cards, near-black pill with white secondaries, big title plus muted subtitle, display-size balance.
