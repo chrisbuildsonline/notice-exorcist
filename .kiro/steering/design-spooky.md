@@ -12,6 +12,7 @@ The notice is a haunted document. Lines that are unverified or disagree with the
 
 ## Look
 - Soft neutral canvas. White floating surfaces with a soft shadow and 16-20px radius.
+- While a screen is haunted the canvas becomes the séance (`design/DESIGN.md` 3.2): deep ink-violet with a violet glow and denser mist, the surfaces staying lit on it. Approval and at-peace notices are lit again.
 - One near-black pill primary action per view.
 - One accent (séance violet). It is for links, selection, focus ring, chart series and citation chips. It is never used for a glow, a status pill or a button fill.
 - Glows use the status hues from `design/DESIGN.md` section 2.1:

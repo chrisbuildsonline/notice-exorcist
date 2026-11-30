@@ -67,4 +67,4 @@ Tasks 1 to 14 describe work that was built. Tasks 15 to 20 are open follow-ups f
 - [ ] 19. [manual] Screenshot script and README check.
   - Add a script that starts the built app in fixture mode and writes the six README images, and a test (`test/readme-screenshots.test.ts`) that every image the README references exists and is a PNG. Covers R10.9.
 - [ ] 20. [manual] Decide on a night mode.
-  - Not built on purpose: `design/DESIGN.md` rules out dark and black/orange themes. Open only if DESIGN.md adds a night palette first; otherwise close this task as won't do.
+  - Not built on purpose: `design/DESIGN.md` rules out dark and black/orange themes. Superseded by F17: see `.kiro/specs/seance-theme/`, whose task 1 adds the night palette to DESIGN.md first. Close this task when that spec's task 1 is merged; if F17 is dropped, close it as won't do.

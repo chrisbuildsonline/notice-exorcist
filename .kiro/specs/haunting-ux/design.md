@@ -124,7 +124,7 @@ The additions sit in the existing `@media (prefers-reduced-motion: reduce)` bloc
 The mist sits behind all surfaces and is lighter than `canvas`. The glows are shadows and never change a fill. Every haunt element is `aria-hidden`, an attribute or a pseudo-element. Axe runs on `inbox-empty`, `inbox-list`, `notice-view`, `calc-drawer-open`, `exorcise-draft` and `exorcise-approved` at 1440 and 390 in the unchanged `e2e/a11y.spec.ts`. `e2e/a11y.ts` waits for running animations to finish before axe, so the veil and the entrances do not affect the scan.
 
 ### Not built
-- No night or dark mode. `design/DESIGN.md` rules out dark and black/orange themes.
+- No night or dark mode. `design/DESIGN.md` rules out dark and black/orange themes. A dark séance theme is specified separately as F17 in `.kiro/specs/seance-theme/` and needs a DESIGN.md change first.
 - No separate `auraOf` unit test.
 - No component tests for `Haunt`, `Paper`, `StatusPill`, `InboxRow`, `GhostGlyph` or `DraftWorkspace`.
 - No stubbed-403 exorcism test.
