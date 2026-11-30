@@ -20,7 +20,9 @@ At 1440px, with the bundled specimens. `e2e/readme-shots.spec.ts` takes them fro
 |---|---|
 | ![Inbox with two haunted notices, glowing haunted pills and mist on the canvas](docs/screenshots/inbox.png) | ![Form 29 notice: the possessed line glows, its stated figure has an ember afterimage](docs/screenshots/notice.png) |
 | **See the math** | **Exorcise** |
-| ![Calculation drawer: the engine's formula, inputs and rounding for the recomputed total](docs/screenshots/drawer.png) | ![Exorcise screen: the cited reply draft and the approval card, before approval](docs/screenshots/exorcise.png) |
+| ![Calculation drawer: the engine's formula, inputs and rounding for the recomputed total](docs/screenshots/drawer.png) | ![Exorcise screen: the notice under fog, the cited reply draft and the approval card, before approval](docs/screenshots/exorcise.png) |
+| **Exorcised** | |
+| ![After approval: line 1 carries a red wax seal reading under $57.96, the other lines are checked, and the room is lit](docs/screenshots/exorcised.png) | |
 
 Phone (390px): [Inbox](docs/screenshots/inbox-390.png) · [Notice view](docs/screenshots/notice-390.png)
 
@@ -57,10 +59,10 @@ bun run start      # http://localhost:3000; another port: bun run start --port 3
 Open http://localhost:3000 and walk the demo:
 
 1. Press Try a specimen, then open the CBP Form 29 notice.
-2. Confirm: the form under the notice asks you to check two values the reader flagged, the Printed total and the MPF amount, against the notice. Press Confirm fields; the line that disagrees now shows the recomputed figure beside the printed one.
-3. Press Exorcise this notice. Read the cited reply draft and edit the words if you like (amounts can't be typed).
-4. Tick I approve this exact draft. The Export PDF pill turns on; any later edit clears the approval.
-5. Press Export PDF. The PDF downloads, and the line under the pill says PDF exported with the file name.
+2. Confirm: the form under the notice asks you to check one value the reader flagged, the Printed total (44.50, a totals row that repeats the MPF). Anything that is not an amount of 0 or more is refused on the spot. Press Confirm fields; the line that disagrees now shows the recomputed figure beside the printed one.
+3. Press Exorcise this notice. The notice opens the page as a card, its lines under fog. Read the cited reply draft and edit the words if you like (amounts can't be typed).
+4. Tick I approve this exact draft. The exorcism plays on the notice card: the lines clear one by one, line 1 gets a red wax seal reading under $57.96, a paper ghost carries the $57.96 off and the page turns light. The Export PDF pill turns on; any later edit clears the approval.
+5. Press Export PDF. The PDF downloads, and the line under the pill says Approved and exported with the time and the file name, still there after a reload.
 
 A file without a recording shows "No recorded reading". To read new notices, run Ollama locally with `qwen2.5vl:7b` pulled and start the app with `EXTRACT_MODE=live` (`EXTRACT_BASE_URL` and `EXTRACT_MODEL` override the defaults `http://localhost:11434/v1` and `qwen2.5vl:7b`).
 

@@ -91,4 +91,10 @@ test('README shots at 1440: the calculation drawer and the Exorcise draft', asyn
   await expect(page.getByTestId('draft-state')).toHaveText('✎Draft');
   await expectSeance(page, 'section[aria-label=Approve]');
   await pageShot(page, 'exorcise');
+
+  // F22: after the tick, the end state of the exorcism (reduced motion goes straight to it): seals, checks, the lit room
+  await page.getByRole('checkbox', { name: 'I approve this exact draft' }).check();
+  await expect(page.getByTestId('ritual')).toHaveAttribute('data-ritual', 'settled');
+  await expect(page.getByTestId('ritual').getByTestId('seal')).toHaveCount(1);
+  await pageShot(page, 'exorcised');
 });
