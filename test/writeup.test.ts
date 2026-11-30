@@ -7,8 +7,12 @@ const read = (f: string) => readFileSync(join(root, f), 'utf8');
 const docs = ['README.md', ...globSync('docs/**/*.md', { cwd: root })];
 
 describe('README and docs/', () => {
-  it.each(docs)('%s has no "[fill in" placeholder left', (f) => {
-    expect(read(f)).not.toContain('[fill in');
+  it.each(docs)('%s has no "[fill" placeholder left, and no TBD or TODO', (f) => {
+    expect(read(f)).not.toMatch(/\[fill|\bTBD\b|\bTODO\b/i);
+  });
+
+  it.each(docs)('%s claims no startup (F24: there is no company behind it, so no Best Startup)', (f) => {
+    expect(read(f)).not.toMatch(/best startup|startup|real business|customer discovery/i);
   });
 });
 
@@ -43,7 +47,7 @@ describe('README matches the build (F20 R4)', () => {
     expect(run).toMatch(/confirm/i);
     expect(run).toContain('I approve this exact draft');
     expect(run).toContain('Export PDF');
-    expect(run).toContain('PDF exported');
+    expect(run).toContain('Approved and exported');
   });
 });
 
@@ -63,6 +67,17 @@ describe('docs/DEVPOST.md', () => {
     expect(devpost).toContain('234 of 243');
     expect(devpost).toContain('9 of 9');
     expect(devpost).toMatch(/in-sample/i);
+  });
+
+  it('names its category, Frankenstein, and every spec Kiro wrote (F24)', () => {
+    expect(devpost).toMatch(/Category: Frankenstein/);
+    const specs = globSync('.kiro/specs/*/tasks.md', { cwd: root }).map((f) => f.split(/[\\/]/).at(-2)!);
+    for (const s of specs) expect(devpost).toContain(`\`${s}\``);
+  });
+
+  it('quotes the test counts of the current full run, not an old one (F24)', () => {
+    expect(devpost).not.toContain('801 Vitest tests');
+    expect(devpost).not.toContain('105 Playwright');
   });
 
   it('does not repeat the old overclaims', () => {
