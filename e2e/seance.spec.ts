@@ -193,6 +193,9 @@ test('approving the reply lights the room; unticking brings the séance back', a
 
   await approveBox(page).check();
   await expect(page.getByTestId('draft-state')).toHaveText('✓Approved');
+  // F22 (DESIGN.md 3.3): the room stays dark while the ritual plays on the notice, and lights as its ghost leaves
+  expect(await inSeance(page)).toBe(true);
+  await expect(page.getByTestId('ritual')).toHaveAttribute('data-ritual', 'leaving', { timeout: 6_000 });
   expect(await inSeance(page)).toBe(false);
   // the fog lifts and the room comes back to calm over 900ms: the tokens fade on the root, no white flash
   const fades = await page.evaluate(() =>
