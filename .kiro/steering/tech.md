@@ -9,7 +9,7 @@ inclusion: always
 - `apps/web`: Next.js + Tailwind.
 - `packages/duty-engine`: decimal.js, Vitest, fast-check property tests.
 - `packages/notice-extract`: Zod schemas for extracted notices.
-- `packages/tariff-mcp`: custom MCP server on the MCP TypeScript SDK. Tools: `lookup_tariff`, `search_rulings`, `calculate_duty`, `explain_rate`.
+- `packages/tariff-mcp`: custom MCP server on the MCP TypeScript SDK. Tools: `lookup_tariff`, `search_rulings`, `calculate_duty`, `explain_rate`, `line_candidates`.
 - Rulings and tariff index: SQLite with FTS5.
 - Model: local Ollama `qwen2.5vl:7b` through its OpenAI-compatible API. Amazon Bedrock is optional and enabled only by an env var. Local is the default.
 - E2E: Playwright.

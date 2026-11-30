@@ -15,7 +15,7 @@ packages/tariff-data/     USITC HTS and CBP CROSS data: fetch and build scripts,
   .cache/                 Built SQLite index (gitignored)
   test/                   Integration tests on the built index (bun test)
 packages/tariff-mcp/      MCP server: lookup_tariff, search_rulings,
-                          calculate_duty, explain_rate
+                          calculate_duty, explain_rate, line_candidates
 design/DESIGN.md          Design tokens for the UI
 e2e/                      Playwright tests (or the equivalent config at root)
 .kiro/steering/           These steering files
