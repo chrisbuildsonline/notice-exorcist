@@ -54,13 +54,13 @@ Tasks 1 to 13 are F17 and stay as they are. Tasks 14 to 20 are F18. Where an F18
   - Test: `apps/web/app/tokens.test.ts` (every swapped colour is registered with a light initial value; the root transition is 900ms ease-out; it is `none` or 0ms under reduced motion). Covers R2.5, R7.2, R10.4.
 - [x] 17. [unit] Contrast on séance surfaces.
   - Test: `apps/web/app/a11y-contrast.test.ts` checks each séance text token on `seance-surface` and on the fogged surface (4.5:1), alongside the existing canvas cases; each status `-fg` on its `-bg` (4.5:1); `seance-ink` on each status `-bg` (4.5:1); `seance-accent` on `seance-accent-50` and `seance-text-secondary` on `seance-surface-muted` (4.5:1); each status edge on `seance-surface` (3:1); the ring on the surface and the fogged surface (3:1). Light cases unchanged. Covers R3.4, R4.3, R9.4.
-- [ ] 18. [e2e] Ink surfaces on notice, Inbox and Exorcise.
+- [x] 18. [e2e] Ink surfaces on notice, Inbox and Exorcise.
   - At 1440 and 390, the haunted Notice view, the Inbox with haunted notices and the Exorcise draft resolve `seance-surface` on every surface, the séance text tokens inside it, and a violet glow edge. The possessed line still burns. The `Add a notice` card and the specimen card are ink surfaces.
   - Changes F17 tasks 4 and 5: the assertions "the paper stays lit" and "the list stays a lit surface" are replaced by the ink-surface assertions.
   - Test: `e2e/seance.spec.ts` (new cases at both viewports). Covers R2.1, R4.1, R5.5, R6.1, R6.4.
-- [ ] 19. [e2e] Approval lights the room.
+- [x] 19. [e2e] Approval lights the room.
   - On the Exorcise screen the draft is a séance with ink surfaces. Ticking the approval takes the canvas and surfaces back to the light tokens over 900ms with no white flash, while the primary pill, the toast and the ticked box stay ink. Unticking brings the séance back. With reduced motion the change is instant and `document.getAnimations()` is empty.
   - Test: `e2e/seance.spec.ts` (approval case; sample computed colours mid-transition, not by sleeping). Covers R2.5, R4.5, R7.2.
-- [ ] 20. [e2e] Full height and phone.
+- [x] 20. [e2e] Full height and phone.
   - Full height: on a tall séance page, scrolled to the bottom, the canvas glow and the mist are still in the viewport. Phone: at 390×844 the first load has line 1 of a notice above the sticky `Exorcise this notice` pill, and the end of the page clears the pill (bottom padding taller than the thumb bar). The summary is a compact list, one row per figure. Full-page screenshots of séance pages (README, e2e) are taken with the viewport set to the page height.
   - Test: `e2e/seance.spec.ts` (full-height glow when scrolled; line 1 above the sticky pill at 390). Covers R11, R12.
