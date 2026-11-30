@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Figure } from './Figure';
+import { Figure, figureAmount } from './Figure';
 
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -64,5 +64,18 @@ describe('Figure', () => {
     expect(c).toMatch(/(^| )hidden( |$)/);
     expect(c).toContain('group-hover/fig:block');
     expect(c).toContain('group-has-[:focus-visible]/fig:block');
+  });
+});
+
+describe('figureAmount (F22: the amount on a wax seal or the ghost, decoration only)', () => {
+  it('formats like <Figure>', () => {
+    expect(figureAmount({ value: '57.96', prov: 'computed', source: 'duty-engine compare.difference' })).toBe('$57.96');
+    expect(figureAmount({ value: '1284.6', prov: 'computed', source: 'engine' })).toBe('$1,284.60');
+  });
+  it('throws without provenance, always (it draws into aria-hidden text where a fallback would hide it)', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    // @ts-expect-error prov is required
+    expect(() => figureAmount({ value: '1.00', source: 'x' })).toThrow(/Unsourced/);
+    expect(() => figureAmount({ value: '1.00', prov: 'computed', source: '' })).toThrow(/Unsourced/);
   });
 });

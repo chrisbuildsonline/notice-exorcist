@@ -29,6 +29,12 @@ export function figureText({ value, prov, source }: Pick<FigureProps, 'value' | 
   return `${money(value)} (${prov})`;
 }
 
+/** "$57.96": the amount alone, for decoration (the wax seal and the ghost, F22). Same rule: no provenance, no number. */
+export function figureAmount({ value, prov, source }: Pick<FigureProps, 'value' | 'prov' | 'source'>): string {
+  if (!prov || !source) throw new Error('Unsourced figure: figureAmount needs prov and source');
+  return money(value);
+}
+
 const SIZE = { display:'text-display', lg: 'text-number-lg', number: 'text-number' } as const;
 
 /** The only place money is drawn. A figure without provenance is never shown. */
