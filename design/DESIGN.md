@@ -364,7 +364,7 @@ The AI jury still found the haunting weak on a light fintech page. So while a sc
 
 ```
  ◐ Notice Exorcist                                                  (avatar)   ← 64px bar on canvas, no fill
- Inbox                                                       ( ⇪ Upload a notice )   ← title + the one pill
+ Inbox                                   ( ⇪ Upload a notice ) ( Try a specimen )   ← title, a secondary + the one pill
  $1,284.60 computed                                                                  ← display, <Figure>
  at stake across 2 haunted notices · 1 at peace                                      ← caption
 ┌──────────────────────────────────────────────────────────┐ ┌──────────────────────────┐
@@ -375,8 +375,8 @@ The AI jury still found the haunting weak on a light fintech page. So while a sc
 │ (✉) DHL duty invoice                  $432.35 computed   │ │ Or forward the email to  │
 │     Duty and brokerage, 4 lines      [?Unverified]   1d  │ │ notices+abc@in…  [Copy]  │
 │ ──────────────────────────────────────────────────────── │ │                          │
-│ (◫) CBP Form 28 · Request for information        —      │ │ No notice yet?           │
-│     Asks for mug material and invoice  [✓At peace]   5d  │ │ Try a specimen →         │
+│ (◫) CBP Form 28 · Request for information        —      │ │                          │
+│     Asks for mug material and invoice  [✓At peace]   5d  │ │                          │
 └──────────────────────────────────────────────────────────┘ └──────────────────────────┘
    8 cols, one surface                                            4 cols
 ```
@@ -388,7 +388,9 @@ The AI jury still found the haunting weak on a light fintech page. So while a sc
   - One strong visual: a live specimen notice card tilted at 2° with two glowing lines (the real component).
   - The hero sits straight on the séance canvas (3.2), with no card under it.
   - The dropzone and forward address sit below, as secondary.
-- **Phone:** title, display number and caption first. Rows are full-width inside one surface: icon, title, short line plus time; the amount and pill stack on the right. The sticky bottom pill is `Upload a notice`. The "Add a notice" card moves below the list.
+- **With notices** (F19): `Try a specimen` stays the one pill, since the specimen walk is the demo path. The header holds the same pair as the hero: `Upload a notice` as a secondary pill, then `Try a specimen` top-right. There is no second specimen link in the Add a notice card.
+- **Try a specimen** opens the copy of that specimen nobody has confirmed yet, so pressing it again never piles up copies. A copy whose values were confirmed is never reopened, since that would skip the confirm step: the press files a fresh copy, which starts at the confirm step like any new notice.
+- **Phone:** title, display number and caption first. Rows are full-width inside one surface: icon, title, short line plus time; the amount and pill stack on the right. The sticky bottom pill is `Try a specimen`, empty or not. The "Add a notice" card moves below the list, and its dropzone (with Take a photo) is the upload.
 
 ### 5.2 Notice view
 
