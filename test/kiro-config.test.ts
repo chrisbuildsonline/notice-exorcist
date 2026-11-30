@@ -56,5 +56,8 @@ describe('.kiro/settings/mcp.json', () => {
 
   it('never auto-approves calculate_duty', () => {
     expect(server.autoApprove ?? []).not.toContain('calculate_duty');
+    // F26: line_candidates is read-only, like lookup_tariff, search_rulings and explain_rate
+    for (const t of ['lookup_tariff', 'search_rulings', 'explain_rate', 'line_candidates']) expect(server.autoApprove ?? []).toContain(t);
+    for (const f of ['tech.md', 'structure.md']) expect(readFileSync(join(root, '.kiro', 'steering', f), 'utf8')).toContain('line_candidates');
   });
 });

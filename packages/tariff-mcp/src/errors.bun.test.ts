@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { call, connect, textOf } from './harness.bun.test';
+import { TOOL_NAMES } from './index';
 
 const tmp = mkdtempSync(join(tmpdir(), 'tariff-mcp-errors-'));
 const missing = join(tmp, 'no-such-index.sqlite');
@@ -31,7 +32,7 @@ describe('input validation', () => {
 
   test('the server keeps serving after a validation error', async () => {
     const { tools } = await client.listTools();
-    expect(tools.length).toBe(4);
+    expect(tools.length).toBe(TOOL_NAMES.length);
   });
 });
 
@@ -44,7 +45,7 @@ describe('index missing', () => {
 
   test('the server starts and lists its tools without the index', async () => {
     const { tools } = await client.listTools();
-    expect(tools.length).toBe(4);
+    expect(tools.length).toBe(TOOL_NAMES.length);
   });
 
   test('lookup_tariff is a tool error naming TARIFF_INDEX_PATH and data:build, and the server answers again after it', async () => {
@@ -55,7 +56,7 @@ describe('index missing', () => {
       expect(textOf(r)).toContain('data:build');
       noTrace(textOf(r));
     }
-    expect((await client.listTools()).tools.length).toBe(4);
+    expect((await client.listTools()).tools.length).toBe(TOOL_NAMES.length);
   });
 });
 
@@ -72,6 +73,6 @@ describe('index unreadable', () => {
     expect(textOf(r)).toContain('TARIFF_INDEX_PATH');
     expect(textOf(r)).toContain('data:build');
     noTrace(textOf(r));
-    expect((await client.listTools()).tools.length).toBe(4);
+    expect((await client.listTools()).tools.length).toBe(TOOL_NAMES.length);
   });
 });

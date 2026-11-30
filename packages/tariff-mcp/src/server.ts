@@ -9,6 +9,7 @@ import { TOOL_NAMES, type ToolName } from './index';
 import { toolError } from './result';
 import { calculateDuty } from './tools/calculate-duty';
 import { explainRate } from './tools/explain-rate';
+import { lineCandidates } from './tools/line-candidates';
 import { lookupTariff } from './tools/lookup-tariff';
 import { searchRulings } from './tools/search-rulings';
 import type { Tool } from './tools/tool';
@@ -18,6 +19,7 @@ const TOOLS: Record<ToolName, Tool<z.ZodObject>> = {
   search_rulings: searchRulings as Tool<z.ZodObject>,
   calculate_duty: calculateDuty as Tool<z.ZodObject>,
   explain_rate: explainRate as Tool<z.ZodObject>,
+  line_candidates: lineCandidates as Tool<z.ZodObject>,
 };
 
 /** The message a caller may see. Known errors keep their own short message; anything else is generic. */
@@ -40,7 +42,7 @@ export function safe(tool: Tool<z.ZodObject>) {
   };
 }
 
-/** The MCP server with the four tools registered in TOOL_NAMES order. Not connected to a transport. */
+/** The MCP server with the five tools registered in TOOL_NAMES order. Not connected to a transport. */
 export function createServer(): McpServer {
   const server = new McpServer({ name: 'tariff-mcp', version: '0.1.0' });
   for (const name of TOOL_NAMES) {
@@ -58,6 +60,9 @@ async function main() {
   };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
+  // the web app spawns this server: when the parent closes the pipe or dies, leave too
+  process.stdin.on('end', stop);
+  process.stdin.on('close', stop);
 }
 
 if (import.meta.main) {

@@ -21,6 +21,7 @@ describe('tariff-mcp boundaries', () => {
   test('scans the server sources', () => {
     expect(files).toContain('server.ts');
     expect(files).toContain('tools/calculate-duty.ts');
+    expect(files).toContain('tools/line-candidates.ts');
     expect(files.length).toBeGreaterThanOrEqual(8);
   });
 
@@ -33,6 +34,7 @@ describe('tariff-mcp boundaries', () => {
     const entry = mcpEntry() as { args: string[]; autoApprove?: string[] };
     expect(entry.args.at(-1)).toBe('packages/tariff-mcp/src/server.ts');
     expect(entry.autoApprove ?? []).not.toContain('calculate_duty');
+    expect(entry.autoApprove ?? []).toContain('line_candidates');
   });
 
   test('root test and typecheck scripts include this package', () => {

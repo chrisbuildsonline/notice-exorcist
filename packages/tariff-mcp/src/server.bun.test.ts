@@ -16,9 +16,9 @@ describe('tariff-mcp server over stdio', () => {
     expect(mcpEntry().args.at(-1)).toBe('packages/tariff-mcp/src/server.ts');
   });
 
-  test('lists exactly the four tools, in order, each with an object input schema', async () => {
+  test('lists exactly the five tools, in order, each with an object input schema', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name)).toEqual(['lookup_tariff', 'search_rulings', 'calculate_duty', 'explain_rate']);
+    expect(tools.map((t) => t.name)).toEqual(['lookup_tariff', 'search_rulings', 'calculate_duty', 'explain_rate', 'line_candidates']);
     expect(tools.map((t) => t.name)).toEqual([...TOOL_NAMES]);
     for (const t of tools) {
       expect(t.inputSchema.type).toBe('object');

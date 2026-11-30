@@ -16,15 +16,15 @@ All tasks are open. The order matters: the shared module comes first, then the t
   - Test first: `apps/web/lib/tariff-shared.test.ts` (Vitest, Node). `@notice-exorcist/tariff-data/line` loads under Node and exports the four functions. `apps/web/lib/tariff.ts` re-exports the same function objects (`===`) and still exports `openTariff` and `tariffIndexPath`. A source scan of `apps/web/**/*.{ts,tsx}` (non-test) fails on any import of `@notice-exorcist/tariff-data` without `/line`, on `bun:sqlite` and on `@notice-exorcist/tariff-mcp`. `apps/web/lib/tariff.test.ts` is not edited and stays green.
   - Then set `exports` in `packages/tariff-data/package.json` to `{ ".": ..., "./line": ... }`, add `@notice-exorcist/tariff-data` to `transpilePackages` in `apps/web/next.config.ts`, and turn `tariff.ts` into `openTariff` plus the re-exports. `bun run typecheck` must pass for both `tsc -p packages/tariff-data` and the web app.
   - Covers R1.4, R1.5, R10.1, R10.3.
-- [ ] 3. [bun] The `line_candidates` tool and five tool names.
+- [x] 3. [bun] The `line_candidates` tool and five tool names.
   - Test first: `packages/tariff-mcp/src/line-candidates.bun.test.ts` over stdio with the harness and the real index. For a table of line queries (the printed code and description of every specimen line, read from `fixtures/specimens/*.fields.json`; both null; code only; description only; a code in the index with unrelated goods), `structuredContent` equals the shared module run on the bun index. Exactly two keys, `candidates` and `rulings`. Both null returns two empty lists, no error. `hts: 5` is `isError` naming `hts`; a missing `description` key is `isError`; 2001 characters is `isError`; `TARIFF_INDEX_PATH` set to a missing file is `isError` naming `TARIFF_INDEX_PATH` and `data:build`. The description contains `Quote every figure exactly as returned` and `Never recompute`, and says the results are not a classification. Also update `packages/tariff-mcp/src/server.bun.test.ts` (five tools, in order, every description has the sentence) and `packages/tariff-mcp/src/index.test.ts` (`TOOL_NAMES` equals the five names).
   - Then add `src/tools/line-candidates.ts`, add the name last in `TOOL_NAMES` and the entry in `TOOLS` in `server.ts`.
   - Covers R2.1 to R2.8, R3.1, R9.1 (superseding `tariff-mcp` R1.2 and R9.1).
-- [ ] 4. [bun] The server exits when stdin closes.
+- [x] 4. [bun] The server exits when stdin closes.
   - Test first: `packages/tariff-mcp/src/shutdown.bun.test.ts`. Spawn `bun run packages/tariff-mcp/src/server.ts` from the repo root with the harness command, complete `initialize`, close the child's stdin, and expect the process to exit within 2 s with no signal sent. A second case sends `SIGTERM` and expects exit within 2 s.
   - Then add the `process.stdin` `end` and `close` handlers to `main()` in `server.ts`.
   - Covers R3.4.
-- [ ] 5. [unit] Approval and steering lists.
+- [x] 5. [unit] Approval and steering lists.
   - Test first: add cases to `test/kiro-config.test.ts`: `.kiro/settings/mcp.json` `autoApprove` contains `line_candidates`, `lookup_tariff`, `search_rulings`, `explain_rate` and not `calculate_duty`; `.kiro/steering/tech.md` and `.kiro/steering/structure.md` each name `line_candidates`. Extend `packages/tariff-mcp/src/boundary.bun.test.ts` so its scan of non-test sources covers `tools/line-candidates.ts` (it must be in the scanned list) and so it asserts `line_candidates` is auto-approved and `calculate_duty` is not.
   - Then edit `.kiro/settings/mcp.json`, `.kiro/steering/tech.md` and `.kiro/steering/structure.md`.
   - Covers R3.2, R3.3, R10.2.
