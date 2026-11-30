@@ -108,7 +108,7 @@ The source of truth for every visual value in `apps/web`. If a value is not here
 | `seance-unverified` | `#f5c86b` | `#33281c` | 9.1 | 12.8 | 5.1 |
 | `seance-calm` | `#7fd8a6` | `#15291f` | 9.0 | 13.7 | 5.3 |
 | `seance-confirm` | `#a3c4ff` | `#172540` | 8.7 | 13.6 | 4.4 |
-| `seance-unsupported` | `#c9c4de` | `#241f38` | 9.4 | 14.1 | 5.7 |
+| `seance-unsupported` | `#c9c4de` | `#241f38` | 9.4 | 14.1 | 5.6 |
 
 **How this fits "one accent".**
 - Violet is the only colour that means "you can act on this or it is selected". Status hues appear **only** as pills, row tints, 3px edges, glows and status icons.
@@ -416,7 +416,7 @@ The AI jury still found the haunting weak on a light fintech page. So while a sc
 - The selected line gets an `accent-200` 2px outline (selection = accent).
 - HTS codes carry the caption "Candidates, not a final classification".
 - **Phone:** one job per screen.
-  1. Title, status pill and the three summary figures as a compact list: one row per figure, label left, figure right, `See the math` under its label. It keeps line 1 above the sticky pill on first load at 390×844.
+  1. Title, status pill and the three summary figures as a compact list: one row per figure, label left, figure right, `See the math` on the line below. It keeps line 1 above the sticky pill on first load at 390×844.
   2. The haunted line list (full width, glows intact). The page ends with bottom padding taller than the thumb bar, so the last line scrolls clear of it.
   3. Tap a line to open a full-screen line view (back arrow, explanation, figures, HTS, rulings). "See the math" opens a bottom sheet.
   - The sticky thumb pill is `Exorcise this notice`.

@@ -29,12 +29,19 @@ const PILL = 'items-center justify-center gap-2 rounded-full px-6 text-body font
 const date = (iso: string | null) =>
   iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null;
 
-/** `materialize`: a recomputed figure appears out of the fog once (DESIGN.md 3.1). */
+/**
+ * `materialize`: a recomputed figure appears out of the fog once (DESIGN.md 3.1).
+ * Phone: one compact row (label left, figure right, `See the math` on the line below), so line 1 sits above the sticky
+ * pill on first load (DESIGN.md 5.2). Desktop: label, figure and extra stacked in a column.
+ */
 function Tile(props: { id: string; label: string; fig: FigureJson | null; empty: ReactNode; extra?: ReactNode; materialize?: boolean }) {
   return (
-    <div data-testid={props.id} className="min-w-0 py-4 first:pt-0 last:pb-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0">
-      <p className="text-label uppercase text-text-muted">{props.label}</p>
-      <div className="mt-2 min-h-10">
+    <div
+      data-testid={props.id}
+      className="grid min-w-0 grid-cols-[minmax(6.5rem,1fr)_auto] items-start gap-x-4 py-2 first:pt-0 last:pb-0 md:block md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"
+    >
+      <p className="col-start-1 row-start-1 pt-1 text-label uppercase text-text-muted md:pt-0">{props.label}</p>
+      <div className="col-start-2 row-start-1 min-h-9 text-right md:mt-2 md:min-h-10 md:text-left">
         {props.fig ? (
           props.materialize ? (
             <span className="materialize">
@@ -47,7 +54,7 @@ function Tile(props: { id: string; label: string; fig: FigureJson | null; empty:
           props.empty
         )}
       </div>
-      {props.extra}
+      {props.extra ? <div className="col-span-2 row-start-2 -mt-1.5 md:mt-0">{props.extra}</div> : null}
     </div>
   );
 }
