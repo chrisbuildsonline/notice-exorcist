@@ -60,6 +60,6 @@ Test tags: `[unit]` Vitest on pure logic · `[css]` Vitest reading CSS or source
 
 ## 6. Done
 
-- [ ] 14. [e2e] Full run.
+- [x] 14. [e2e] Full run.
   - `bun run test`, `bun run typecheck` and `bun run e2e` pass. The export, the 403 gates, `no-raw-money` and the axe scans are unchanged apart from the cases above.
   - Test: `e2e/plain-language-export.spec.ts` with the full suite. Covers R6.1, R6.2, R6.3, R6.4, R6.5.
