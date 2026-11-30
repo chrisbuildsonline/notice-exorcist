@@ -80,13 +80,20 @@ function DownloadIcon() {
   );
 }
 
-type ExportProps = { approved: boolean; exporting: boolean; onExport: () => void; variant: 'header' | 'bar'; className?: string };
+/** The last file exported, and the hash of the text it holds. */
+export type Exported = { hash: string; file: string };
+
+/** The file exported for this exact text while it is still approved, or null: an edit or an untick drops it. */
+export const exportedFile = (approved: boolean, hash: string, last: Exported | null) => (approved && last?.hash === hash ? last.file : null);
+
+type ExportProps = { approved: boolean; exporting: boolean; exported?: string | null; onExport: () => void; variant: 'header' | 'bar'; className?: string };
 
 /**
  * The screen's one primary pill. Until the draft is approved it is `aria-disabled` (still focusable, so the
- * helper text is read out), drawn in the disabled colours and does nothing.
+ * helper text is read out), drawn in the disabled colours and does nothing. Once the PDF is exported, the helper
+ * line says so, with the file name (DESIGN.md 5.4, After export).
  */
-export function ExportPill({ approved, exporting, onExport, variant, className = '' }: ExportProps) {
+export function ExportPill({ approved, exporting, exported = null, onExport, variant, className = '' }: ExportProps) {
   const helper = useId();
   const size = variant === 'header' ? 'h-13' : 'h-14 w-full';
   const look = approved
@@ -108,8 +115,21 @@ export function ExportPill({ approved, exporting, onExport, variant, className =
         {exporting ? <span aria-hidden="true" data-testid="export-indicator" className="size-[18px] rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin" /> : <DownloadIcon />}
         {exporting ? 'Exporting…' : 'Export PDF'}
       </button>
-      <p id={helper} className={`mt-2 text-caption text-text-muted ${variant === 'header' ? 'text-right' : 'text-center'}`}>
-        {approved ? HELPER_OPEN : HELPER_SHUT}
+      {/* One live line: the helper, then the export status in its place. */}
+      <p id={helper} role="status" className={`mt-2 text-caption text-text-muted ${variant === 'header' ? 'text-right' : 'text-center'}`}>
+        {exported ? (
+          <>
+            <span className="font-semibold text-calm-fg">
+              <span aria-hidden="true">✓</span> PDF exported
+            </span>
+            {' · '}
+            <span className="font-mono break-all">{exported}</span>
+          </>
+        ) : approved ? (
+          HELPER_OPEN
+        ) : (
+          HELPER_SHUT
+        )}
       </p>
     </div>
   );

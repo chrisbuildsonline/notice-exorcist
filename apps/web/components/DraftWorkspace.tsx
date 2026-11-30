@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import type { DraftView } from '../lib/draft';
-import { ApprovalCard, ApprovalCheck, ExportPill } from './ApprovalCard';
+import { ApprovalCard, ApprovalCheck, type Exported, ExportPill, exportedFile } from './ApprovalCard';
 import type { Skipped } from '../lib/draft-builder';
 import { DraftEditor } from './DraftEditor';
 import { Haunt } from './Haunt';
@@ -26,6 +26,8 @@ export function DraftWorkspace({ initial, subtitle, skipped = [] }: { initial: D
   const [draft, setDraft] = useState(initial);
   const [ticking, setTicking] = useState(false);
   const [exporting, setExporting] = useState(false);
+  // The last PDF made, bound to the hash of its text: the status shows only while that exact text is approved.
+  const [lastExport, setLastExport] = useState<Exported | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   // Bumped when the server accepts an approval: each one sends out the exorcism ring once (DESIGN.md 3.1).
   const [exorcisms, setExorcisms] = useState(0);
@@ -104,19 +106,21 @@ export function DraftWorkspace({ initial, subtitle, skipped = [] }: { initial: D
         if (res?.status === 403) setDraft((d) => ({ ...d, state: 'draft' }));
         return say({ text: 'Not exported', detail: res?.status === 403 ? 'The server has no approval for this exact text. Approve it again.' : 'The PDF could not be made. Try again.', persistent: true });
       }
+      const file = filenameOf(res);
       const url = URL.createObjectURL(await res.blob());
-      const a = Object.assign(document.createElement('a'), { href: url, download: filenameOf(res) });
+      const a = Object.assign(document.createElement('a'), { href: url, download: file });
       document.body.append(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setLastExport({ hash: draft.hash, file });
     } finally {
       setExporting(false);
     }
   }
 
   const check = { checked: draft.state === 'approved' || ticking, busy: ticking, ring: exorcisms, onChange: (on: boolean) => (on ? void approve() : withdraw()) };
-  const pill = { approved, exporting, onExport: () => void exportPdf() };
+  const pill = { approved, exporting, exported: exportedFile(approved, draft.hash, lastExport), onExport: () => void exportPdf() };
   const toastNode = <Toast message={toast} onDismiss={dismiss} />;
 
   return (
