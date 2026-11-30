@@ -54,7 +54,7 @@ Test tags: `[unit]` Vitest on pure logic · `[css]` Vitest reading CSS or source
 - [x] 12. [e2e] Shot script.
   - From an emptied store with the three specimens, with the viewport set to the page height, take `inbox`, `notice`, `drawer`, `exorcise` (1440) and `inbox-390`, `notice-390` into `test-results/readme/`. Assert each haunted screen is in the séance before the shot.
   - Test: `e2e/readme-shots.spec.ts`. Covers R5.2, R5.3, R5.4.
-- [ ] 13. [manual] Re-shoot and copy.
+- [x] 13. [manual] Re-shoot and copy.
   - Run `bun run e2e` on `e2e/readme-shots.spec.ts`, look at the six images (ink cards, full séance glow, no cut-off), and copy them to `docs/screenshots/` by hand. Check the README captions still describe them.
   - Test: none; task 10 checks that the files exist. Covers R5.1, R5.2.
 
