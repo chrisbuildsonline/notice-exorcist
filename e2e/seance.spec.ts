@@ -199,6 +199,18 @@ test('approving the reply lights the room; unticking brings the séance back', a
     document.getAnimations().filter((a) => a instanceof CSSTransition && (a.effect as KeyframeEffect | null)?.target === document.documentElement).map((a) => (a as CSSTransition).transitionProperty),
   );
   expect(fades).toEqual(expect.arrayContaining(['--color-canvas', '--color-surface', '--color-ink', '--canvas-glow']));
+  // halfway through, the room is between dark and lit (sampled by seeking the fade, not by sleeping)
+  const halfway = await page.evaluate(() => {
+    const fadesNow = document.getAnimations().filter((a) => a instanceof CSSTransition && a.transitionProperty.startsWith('--color-'));
+    for (const a of fadesNow) {
+      a.pause();
+      a.currentTime = 450;
+    }
+    const bg = getComputedStyle(document.body).backgroundColor;
+    for (const a of fadesNow) a.finish();
+    return bg;
+  });
+  expect([SEANCE_CANVAS, LIT_CANVAS]).not.toContain(halfway);
   // the one ink pill does not fade in from light: it is ink from the first frame
   await expect.poll(() => inkPills(page)).toEqual(['Export PDF']);
   await expect.poll(() => canvas(page)).toBe(LIT_CANVAS);

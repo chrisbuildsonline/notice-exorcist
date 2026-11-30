@@ -102,6 +102,13 @@ describe('the séance (DESIGN.md 3.2)', () => {
   });
 });
 
+describe('one focus ring in the séance (DESIGN.md 3.2, F18)', () => {
+  it('is the accent, swapped for seance-accent, with no lit exception inside a surface', () => {
+    expect(globalsCss).toMatch(/:focus-visible\s*\{\s*outline\s*:\s*2px solid var\(--color-accent\)/);
+    expect(globalsCss).not.toMatch(/--ring\b/);
+  });
+});
+
 describe('ink fills stay ink (DESIGN.md 3.2, F18)', () => {
   it('pins ink on the primary pill, the toast and a ticked box, outside the séance block too', () => {
     const rule = [...globalsCss.replace(SEANCE, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) => /\.bg-ink\b/.test(m[1]!) && /input\[type=checkbox\]:checked/.test(m[1]!));
@@ -134,5 +141,10 @@ describe('the room lights up on approval (DESIGN.md 3.2, F18)', () => {
     expect([...property].sort()).toEqual([...SWAPPED].sort());
     expect(rootRule).toMatch(/transition-duration\s*:\s*900ms/);
     expect(rootRule).toMatch(/transition-timing-function\s*:\s*var\(--ease-out\)/);
+  });
+
+  it('is instant with reduced motion: every transition, the root included, is 0ms there', () => {
+    const block = /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+    expect(block).toMatch(/\*, \*::before, \*::after\s*\{[^}]*transition-duration\s*:\s*0ms\s*!important/);
   });
 });
