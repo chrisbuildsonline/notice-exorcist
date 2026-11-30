@@ -1,6 +1,34 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { Flag } from '../lib/assess';
-import { sendConfirmation } from './ConfirmForm';
+import { ConfirmForm, sendConfirmation } from './ConfirmForm';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }) }));
+
+describe('ConfirmForm fields (F20 R1.5)', () => {
+  const demo: Flag[] = [
+    { path: 'statedTotals[2].name', label: 'Printed total', read: 'Merchandise Processing Fee', source: 'page 1' },
+    { path: 'statedTotals[2].stated', label: 'MPF amount', read: '44.50', source: 'page 1' },
+  ];
+  const html = renderToStaticMarkup(<ConfirmForm noticeId="n1" flags={demo} title="Confirm fields" />);
+
+  it('names each input by its plain label alone, in sentence case, not the uppercase micro label', () => {
+    const labels = [...html.matchAll(/<label([^>]*)>(.*?)<\/label>/g)];
+    expect(labels.map((m) => m[2])).toEqual(['Printed total', 'MPF amount']);
+    for (const [, attrs] of labels) {
+      expect(attrs).toMatch(/\bfor="[^"]+"/);
+      expect(attrs).not.toMatch(/uppercase|text-label/);
+    }
+  });
+
+  it('gives "Read from <source>" as the input description, outside the label', () => {
+    for (const input of html.match(/<input[^>]*>/g) ?? []) {
+      const hint = /aria-describedby="([^"]+)"/.exec(input)?.[1];
+      expect(hint).toBeTruthy();
+      expect(html).toMatch(new RegExp(`id="${hint!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>Read from page 1<`));
+    }
+  });
+});
 
 const flags: Flag[] = [
   { path: 'lines[0].rateText', label: 'Line 1 rate', read: '6.5%', source: 'page 1, box 31' },

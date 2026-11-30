@@ -213,7 +213,7 @@ test('notice view: Enter selects a line, Tab walks on in DOM order, the confirm 
   const form = panel.getByRole('form', { name: 'Confirm values' });
   await tagTabbables(page);
   const start = Number((await stop(page)).kb);
-  const duty = await form.getByLabel('Duty').getAttribute('id');
+  const duty = await form.getByLabel('Duty amount', { exact: true }).getAttribute('id');
   const walk = await pressUntil(page, 'Tab', (s) => s.id === duty);
   inDomOrder(walk, start + 1);
   expect(walk.filter((s) => !s.ring).map((s) => s.name)).toEqual([]);

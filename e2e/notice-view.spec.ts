@@ -150,15 +150,15 @@ test('a low-confidence line must be confirmed before it is calculated', async ({
   await line1.getByRole('link').click();
   const panel = page.getByRole('complementary', { name: 'Line details' });
   const form = panel.getByRole('form', { name: 'Confirm values' });
-  await expect(form.getByLabel('Rate')).toHaveValue('9.2%');
-  await expect(form.getByLabel('Duty')).toHaveValue('385.02');
+  await expect(form.getByLabel('Duty rate', { exact: true })).toHaveValue('9.2%');
+  await expect(form.getByLabel('Duty amount', { exact: true })).toHaveValue('385.02');
   // a malformed correction is refused in plain words and nothing is calculated
-  await form.getByLabel('Duty').fill('about 385');
+  await form.getByLabel('Duty amount', { exact: true }).fill('about 385');
   await form.getByRole('button', { name: 'Confirm values' }).click();
   await expect(form.getByRole('alert')).toContainText('does not look right');
   await expect(line1).toHaveAttribute('data-state', 'confirm');
 
-  await form.getByLabel('Duty').fill('385.02');
+  await form.getByLabel('Duty amount', { exact: true }).fill('385.02');
   await form.getByRole('button', { name: 'Confirm values' }).click();
   await expect(line1).toHaveAttribute('data-state', 'disagrees');
   expect(await line1.locator('.num').allTextContents()).toEqual(['$385.02', '$442.98']);

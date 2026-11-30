@@ -84,24 +84,62 @@ function leaves(v: unknown, path = '', out: Array<[string, AnyLeaf]> = []): Arra
   return out;
 }
 
+/** What each field is on the paper, in plain words (DESIGN.md 4, Confirm form). */
 const LABELS: Record<string, string> = {
-  value: 'Entered value', quantity: 'Quantity', unit: 'Unit', rateText: 'Rate', dutyStated: 'Duty', hts: 'HTS code',
-  description: 'Description', n: 'Line number', kind: 'Fee type', noticeType: 'Notice type', entryNumber: 'Entry number',
-  port: 'Port', entry: 'Entry date', notice: 'Notice date', responseDeadline: 'Respond by', invoiceNumber: 'Invoice number',
-  waybill: 'Waybill', actionType: 'Action', address: 'Address', name: 'Name',
+  value: 'Value of the goods', quantity: 'Quantity', unit: 'Unit of quantity', rateText: 'Duty rate', dutyStated: 'Duty amount',
+  hts: 'Tariff code (HTS)', description: 'Description of the goods', n: 'Line number', kind: 'Fee type', noticeType: 'Notice type',
+  entryNumber: 'Entry number', port: 'Port of entry', entry: 'Entry date', notice: 'Notice date', responseDeadline: 'Reply due by',
+  invoiceNumber: 'Invoice number', waybill: 'Waybill number', actionType: 'Action taken', address: 'Address', name: 'Name',
+  informationRequested: 'Information requested',
 };
 
-function labelOf(path: string, r: ExtractOk): string {
+/** The short form a notice prints for a fee, kept beside the plain word "amount". */
+const SHORT_FEE: Array<[RegExp, string]> = [
+  [/merchandise processing|^mpf$/i, 'MPF'],
+  [/harbou?r maintenance|^hmf$/i, 'HMF'],
+];
+
+/** "Total Duty" or "TOTAL DUTY" -> "Total duty". A short all-caps word in mixed case (USD) stays. */
+function sentenceCase(s: string): string {
+  const shouting = s === s.toUpperCase();
+  return s
+    .trim()
+    .split(/\s+/)
+    .map((w, i) => {
+      const word = shouting || !/^[A-Z]{2,5}$/.test(w) ? w.toLowerCase() : w;
+      return i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+    })
+    .join(' ');
+}
+
+/** The figure printed beside a name: "MPF amount", "Total duty amount"; a name that says "value" or "amount" stands alone. */
+function amountLabel(name: string | null, kind: string | null = null): string {
+  const n = name?.trim() ?? '';
+  const short = kind === 'mpf' ? 'MPF' : kind === 'hmf' ? 'HMF' : SHORT_FEE.find(([re]) => re.test(n))?.[1];
+  if (short) return `${short} amount`;
+  if (!n) return 'Printed amount';
+  return /\b(value|amount)$/i.test(n) ? sentenceCase(n) : `${sentenceCase(n)} amount`;
+}
+
+/** The plain-words label of a flagged field at `path` (as notice-extract names it), for the confirm form. */
+export function labelOf(path: string, r: ExtractOk): string {
   const n = r.notice;
-  const total = /^statedTotals\[(\d+)\]\.stated$/.exec(path);
-  if (total && n.kind !== 'cbp_form_28') return n.statedTotals[Number(total[1])]?.name.value ?? 'Total';
-  if (/^statedTotals\[\d+\]\.name$/.test(path)) return 'Name of printed total';
-  const fee = /^fees\[(\d+)\]\.stated$/.exec(path);
-  if (fee && n.kind !== 'cbp_form_28') return n.fees[Number(fee[1])]?.name.value ?? 'Fee';
+  const total = /^statedTotals\[(\d+)\]\.(stated|name)$/.exec(path);
+  if (total) {
+    if (total[2] === 'name') return 'Printed total';
+    return amountLabel(n.kind === 'cbp_form_28' ? null : (n.statedTotals[Number(total[1])]?.name.value ?? null));
+  }
+  const fee = /^fees\[(\d+)\]\.(stated|name|kind)$/.exec(path);
+  if (fee) {
+    if (fee[2] === 'kind') return 'Fee type';
+    if (fee[2] === 'name') return 'Fee name';
+    const f = n.kind === 'cbp_form_28' ? undefined : n.fees[Number(fee[1])];
+    return amountLabel(f?.name.value ?? null, f?.kind.value ?? null);
+  }
   const party = /^(importer|courier)\.(\w+)$/.exec(path);
   if (party) return `${party[1] === 'importer' ? 'Importer' : 'Courier'} ${(LABELS[party[2]!] ?? party[2]!).toLowerCase()}`;
-  const last = /(\w+)$/.exec(path)![1]!;
-  return LABELS[last] ?? last;
+  const last = /([A-Za-z]\w*)(?:\[\d+\])?$/.exec(path)?.[1] ?? path;
+  return LABELS[last] ?? sentenceCase(last.replace(/([a-z])([A-Z])/g, '$1 $2'));
 }
 
 type Internal = { line: AssessedLine; scope: 'duty' | 'fee'; stated: Fig | null; computed: Fig | null };

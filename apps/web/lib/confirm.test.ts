@@ -31,7 +31,7 @@ describe('confirm flow (R4.9)', () => {
     const id = await filed('specimen-2-form29.pdf', ['lines[0].rateText']);
     const before = view(id).assessment!;
     expect(before.lines[0]).toMatchObject({ state: 'confirm', computed: null, difference: null });
-    expect(before.lines[0]!.confirm).toEqual([{ path: 'lines[0].rateText', label: 'Rate', read: '9.2%', source: 'page 1' }]);
+    expect(before.lines[0]!.confirm).toEqual([{ path: 'lines[0].rateText', label: 'Duty rate', read: '9.2%', source: 'page 1' }]);
     expect(before.status).toEqual({ kind: 'unverified' });
     // the printed total is shown, but nothing is recomputed while a line in it is unconfirmed
     expect(before.totals.statedTotal).toMatchObject({ value: '648.36', prov: 'stated' });
@@ -84,7 +84,15 @@ describe('confirm flow (R4.9)', () => {
     const id = await filed('specimen-2-form29.pdf', ['statedTotals[1].stated']);
     const a = view(id).assessment!;
     expect(a.totals).toMatchObject({ name: 'Total duty', statedTotal: null, difference: null, flagged: true });
-    expect(a.flags).toContainEqual({ path: 'statedTotals[1].stated', label: 'Total duty', read: '648.36', source: 'page 1' });
+    expect(a.flags).toContainEqual({ path: 'statedTotals[1].stated', label: 'Total duty amount', read: '648.36', source: 'page 1' });
+  });
+
+  it('the demo Form 29 asks for its repeated total line in plain words: "Printed total" and "MPF amount" (F20 R1.2)', async () => {
+    const id = await filed('specimen-2-form29.pdf');
+    expect(view(id).assessment!.flags).toEqual([
+      { path: 'statedTotals[2].name', label: 'Printed total', read: 'Merchandise Processing Fee', source: 'page 1' },
+      { path: 'statedTotals[2].stated', label: 'MPF amount', read: '44.50', source: 'page 1' },
+    ]);
   });
 
   it('courier: the payable total is recomputed with the unchecked courier fee as stated, honesty flags are listed', async () => {

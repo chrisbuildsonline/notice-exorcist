@@ -72,18 +72,24 @@ export function ConfirmForm({ noticeId, flags, title = 'Confirm values' }: { not
       </p>
       <p className="mt-1 text-caption text-text-muted">The reader was not sure. Nothing is calculated from them until you confirm.</p>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {/* The label is the value's plain name; where it was read is the input's description (DESIGN.md 4). */}
         {flags.map((f) => (
-          <label key={f.path} htmlFor={`${id}-${f.path}`} className="block">
-            <span className="text-label uppercase text-text-muted">{f.label}</span>
+          <div key={f.path}>
+            <label htmlFor={`${id}-${f.path}`} className="block text-body font-medium text-ink">
+              {f.label}
+            </label>
             <input
               id={`${id}-${f.path}`}
               name={f.path}
               defaultValue={f.read ?? ''}
               autoComplete="off"
+              aria-describedby={`${id}-${f.path}-hint`}
               className="mt-1 block h-11 w-full rounded-sm bg-surface px-3 font-mono text-mono text-ink shadow-float"
             />
-            <span className="mt-1 block text-caption text-text-muted">Read from {f.source}</span>
-          </label>
+            <p id={`${id}-${f.path}-hint`} className="mt-1 text-caption text-text-muted">
+              Read from {f.source}
+            </p>
+          </div>
         ))}
       </div>
       {error ? (

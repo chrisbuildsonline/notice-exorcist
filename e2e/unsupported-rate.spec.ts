@@ -26,8 +26,8 @@ test('the user confirms line 3 rate as a compound rate the engine cannot check',
   await page.setViewportSize(desktop);
   await page.goto(`${path}?line=3`);
   const form = page.getByRole('complementary', { name: 'Line details' }).getByRole('form', { name: 'Confirm values' });
-  await form.getByLabel('Rate').fill(RATE);
-  await form.getByLabel('Duty').fill(DUTY);
+  await form.getByLabel('Duty rate', { exact: true }).fill(RATE);
+  await form.getByLabel('Duty amount', { exact: true }).fill(DUTY);
   await form.getByRole('button', { name: 'Confirm values' }).click();
   await expect(lineOf(page)).toHaveAttribute('data-state', 'unsupported');
   line3 = ((await (await page.request.get(api())).json()) as { assessment: { lines: Line[] } }).assessment.lines[2]!;
