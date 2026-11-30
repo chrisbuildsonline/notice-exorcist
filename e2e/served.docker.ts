@@ -18,6 +18,8 @@ test('the container serves the inbox and the specimen flow to a PDF, with no key
   }
   await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
   await expect(page.locator('[data-state=disagrees]')).toHaveCount(1);
+  // F26: the image has bun, so the line panel's lists came from tariff-mcp over MCP
+  await expect(page.getByRole('complementary', { name: 'Line details' }).locator('[data-testid=source-chip][data-via=tariff-mcp]').first()).toBeAttached();
 
   const form = page.getByRole('form', { name: 'Confirm fields' });
   await form.getByRole('button', { name: 'Confirm fields' }).click();

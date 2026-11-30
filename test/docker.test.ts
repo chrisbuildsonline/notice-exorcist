@@ -31,6 +31,15 @@ describe('Dockerfile', () => {
     expect(app).toMatch(/^CMD .*bun run start -H 0\.0\.0\.0 --port \\?"?\$\{PORT:-3000\}/m);
   });
 
+  it('has bun, the tariff-mcp manifest and the index in the base the app stage serves from, so the Next server can spawn tariff-mcp (F26)', () => {
+    const base = stage('base');
+    expect(base).toMatch(/^RUN npm install -g bun@/m);
+    expect(base).toMatch(/^COPY packages\/tariff-mcp\/package\.json packages\/tariff-mcp\/$/m);
+    expect(base).toMatch(/^WORKDIR \/app$/m);
+    expect(base).toMatch(/^COPY \. \.$/m);
+    expect(stage('app')).toMatch(/^FROM base AS app$/m);
+  });
+
   it('builds the tariff index in the image and sets no extraction mode, so the specimens replay with no key', () => {
     expect(dockerfile).toMatch(/^RUN bun run --cwd packages\/tariff-data data:build$/m);
     expect(dockerfile).not.toMatch(/^(ENV|ARG) .*EXTRACT_/m);
