@@ -1,6 +1,6 @@
 import { CopyButton, RefreshWhileReading, UploadButton } from '../components/ClientBits';
 import { Dropzone } from '../components/Dropzone';
-import { EmptyInbox, InboxHeading, INK, PILL, TrySpecimen, UploadIcon } from '../components/EmptyInbox';
+import { EmptyInbox, InboxHeading, PILL, SpecimenPill, UploadIcon, WHITE } from '../components/EmptyInbox';
 import { GhostGlyph } from '../components/GhostGlyph';
 import { Haunt } from '../components/Haunt';
 import { InboxRow } from '../components/InboxRow';
@@ -34,16 +34,21 @@ export default async function InboxPage() {
       </header>
 
       <Page>
-        {/* Empty: the hero holds the one pill and Upload as secondary, so the header carries no action (R4.2). */}
+        {/* Empty: the hero holds the one pill and Upload as secondary, so the header carries no action (R4.2). With
+            notices the header holds the same pair (F19): Upload a notice secondary, Try a specimen the one pill, which
+            moves to the thumb bar on a phone, where upload is the dropzone in the Add a notice card. */}
         <InboxHeading
           total={total}
           caption={inboxCaption(views)}
           action={
             empty ? null : (
-              <UploadButton className={`${PILL} ${INK} hidden h-13 md:inline-flex`}>
-                <UploadIcon />
-                Upload a notice
-              </UploadButton>
+              <div className="flex shrink-0 items-center gap-3">
+                <UploadButton className={`${PILL} ${WHITE} hidden h-13 md:inline-flex`}>
+                  <UploadIcon />
+                  Upload a notice
+                </UploadButton>
+                <SpecimenPill />
+              </div>
             )
           }
         />
@@ -80,27 +85,10 @@ export default async function InboxPage() {
               <code className="min-w-0 flex-1 truncate font-mono text-mono text-ink">{address}</code>
               <CopyButton text={address} />
             </div>
-            {empty ? null : (
-              <div className="mt-6 flex flex-wrap items-center gap-x-1 text-caption text-text-muted">
-                No notice handy?
-                <TrySpecimen className="inline-flex h-11 items-center font-medium text-accent underline-offset-2 hover:text-accent-700 hover:underline">
-                  Try a specimen →
-                </TrySpecimen>
-              </div>
-            )}
           </section>
         </div>
       </Page>
 
-      {/* On the empty inbox the thumb bar is EmptyInbox's own (Try a specimen); with notices it uploads. */}
-      {empty ? null : (
-        <div data-testid="thumb-bar" className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-canvas via-canvas/90 to-transparent px-4 pt-6 pb-[max(16px,env(safe-area-inset-bottom))] md:hidden">
-          <UploadButton className={`${PILL} ${INK} flex h-14 w-full`}>
-            <UploadIcon />
-            Upload a notice
-          </UploadButton>
-        </div>
-      )}
       <RefreshWhileReading active={views.some((v) => v.status === 'reading')} />
     </div>
   );

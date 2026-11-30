@@ -34,6 +34,21 @@ export function TrySpecimen({ className, children }: { className: string; childr
 }
 
 /**
+ * The Inbox's one primary pill, `Try a specimen`, empty or not (DESIGN.md 5.1): inline from md up, in the sticky thumb
+ * bar on a phone. It is one element either way, so it keeps its place in the DOM and Tab reaches it where it reads.
+ */
+export function SpecimenPill() {
+  return (
+    <div
+      data-testid="thumb-bar"
+      className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:bg-gradient-to-t max-md:from-canvas max-md:via-canvas/90 max-md:to-transparent max-md:px-4 max-md:pt-6 max-md:pb-[max(16px,env(safe-area-inset-bottom))]"
+    >
+      <TrySpecimen className={`${PILL} ${INK} flex h-14 w-full md:inline-flex md:h-13 md:w-auto`}>Try a specimen</TrySpecimen>
+    </div>
+  );
+}
+
+/**
  * The Inbox title and caption, with the amount at stake only when the engine computed one (R4.3): no notices means
  * nothing was checked, so no figure, not `$0.00`.
  */
@@ -71,12 +86,7 @@ export function EmptyInbox({ preview }: { preview: Assessment | null }) {
           Forward or upload a CBP Form 28, 29 or courier duty invoice. We check every figure and draft a cited reply you approve.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
-          <div
-            data-testid="thumb-bar"
-            className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:bg-gradient-to-t max-md:from-canvas max-md:via-canvas/90 max-md:to-transparent max-md:px-4 max-md:pt-6 max-md:pb-[max(16px,env(safe-area-inset-bottom))]"
-          >
-            <TrySpecimen className={`${PILL} ${INK} flex h-14 w-full md:inline-flex md:h-13 md:w-auto`}>Try a specimen</TrySpecimen>
-          </div>
+          <SpecimenPill />
           <UploadButton className={`${PILL} ${WHITE} inline-flex h-13`}>
             <UploadIcon />
             Upload a notice

@@ -112,7 +112,7 @@ test('Try a specimen again opens the specimen already filed instead of adding a 
   const titles = page.getByTestId('row-title');
   const before = await titles.count();
   await expect(page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' })).toHaveCount(1);
-  await page.getByRole('button', { name: 'Try a specimen →' }).click();
+  await page.getByRole('button', { name: 'Try a specimen' }).click();
   await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
   await page.goto('/');
@@ -156,9 +156,10 @@ for (const [name, vp] of [['desktop', desktop], ['phone', phone]] as const) {
     await expect(page.getByTestId('at-stake').getByRole('button', { name: /^computed:/ })).toBeVisible();
     await expect(page.getByText('at stake across 2 haunted notices · 1 at peace')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Exorcise your customs notice' })).toHaveCount(0);
-    expect(await inkPills(page)).toEqual(['Upload a notice']);
+    // F19: Try a specimen stays the one primary pill with notices, in the thumb bar on a phone
+    expect(await inkPills(page)).toEqual(['Try a specimen']);
     if (name === 'phone') {
-      await expect(page.getByTestId('thumb-bar').getByRole('button', { name: 'Upload a notice' })).toBeInViewport();
+      await expect(page.getByTestId('thumb-bar').getByRole('button', { name: 'Try a specimen' })).toBeInViewport();
       expect(await overflowing(page)).toEqual([]);
       // stacked rows: full titles (wrapping, never cut), and a short line with no ellipsis of its own
       const rows = await page.getByRole('listitem').evaluateAll((lis) =>

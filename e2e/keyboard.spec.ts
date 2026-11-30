@@ -145,19 +145,22 @@ for (const [vp, size] of [
   ['phone', phone],
 ] as const) {
   test(`inbox to notice (${vp}): Tab reaches Try a specimen in DOM order with a ring at each stop, Enter opens the specimen`, async ({ page }) => {
+    // the beforeAll copy is confirmed, so the button would not reopen it (F19): make sure an untouched copy is filed
+    expect((await page.request.post('/api/specimens', { form: { specimen: 'specimen-2-form29', reuse: '1' }, maxRedirects: 0 })).status()).toBe(303);
     await page.setViewportSize(size);
     await page.goto('/');
     const rows = await rowTitles(page).count();
     await tagTabbables(page);
-    const stops = await pressUntil(page, 'Tab', named('Try a specimen →'));
+    const stops = await pressUntil(page, 'Tab', named('Try a specimen'));
     inDomOrder(stops);
     expect(stops[0]!.name).toBe('Skip to main content');
     expect(stops.filter((s) => !s.ring).map((s) => s.name)).toEqual([]);
 
-    // the Form 29 specimen is filed already (beforeAll), so Enter opens it instead of adding a copy
+    // an untouched Form 29 copy is filed, so Enter opens it at its confirm step instead of adding a copy
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
     await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
+    await expect(page.getByRole('form', { name: 'Confirm fields' })).toBeVisible();
     await page.goto('/');
     await expect(rowTitles(page)).toHaveCount(rows);
   });

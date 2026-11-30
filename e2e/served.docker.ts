@@ -3,21 +3,25 @@ import { expect, test } from '@playwright/test';
 import { approveBox, exportPill } from './helpers';
 
 // Run by `bun run docker:check` against the app container (playwright.docker.config.ts), not by `bun run e2e`.
-// A fresh container has an empty inbox; on a reused one the specimen may already be filed and confirmed.
+// Try a specimen files a copy and goes back to the inbox, or opens a copy filed earlier that is not confirmed yet
+// (on a reused container). Either way the copy starts at the confirm step.
 test('the container serves the inbox and the specimen flow to a PDF, with no key', async ({ page }) => {
   await page.goto('/');
-  const tryIt = page.getByRole('button', { name: 'Try a specimen' });
-  if (await tryIt.isVisible()) await tryIt.click();
-  const row = page.getByRole('listitem').filter({ hasText: 'CBP Form 29 · Notice of Action' }).first();
-  await row.getByRole('link', { name: 'CBP Form 29 · Notice of Action' }).click();
+  const rows = page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' });
+  const before = await rows.count();
+  const answer = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/specimens');
+  await page.getByRole('button', { name: 'Try a specimen' }).filter({ visible: true }).click();
+  if ((await answer).headers().location === '/') {
+    // filed: the newest row is the copy just filed
+    await expect(rows).toHaveCount(before + 1);
+    await rows.first().click();
+  }
   await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
   await expect(page.locator('[data-state=disagrees]')).toHaveCount(1);
 
   const form = page.getByRole('form', { name: 'Confirm fields' });
-  if (await form.isVisible()) {
-    await form.getByRole('button', { name: 'Confirm fields' }).click();
-    await expect(form).toHaveCount(0);
-  }
+  await form.getByRole('button', { name: 'Confirm fields' }).click();
+  await expect(form).toHaveCount(0);
   await expect(page.getByTestId('difference')).toContainText('$57.96');
   await page.getByRole('link', { name: 'Exorcise this notice' }).first().click();
   await expect(page).toHaveURL(/\/notices\/[\w-]+\/exorcise$/);

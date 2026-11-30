@@ -68,9 +68,9 @@ test('phone: the inbox', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
   await expectPhoneRules(page);
-  expect(await inkPills(page)).toEqual(['Upload a notice']);
+  expect(await inkPills(page)).toEqual(['Try a specimen']);
   await layoutShot(page, 'inbox-390');
-  await expectStickyBar(page, 'Upload a notice');
+  await expectStickyBar(page, 'Try a specimen');
   expect(errors).toEqual([]);
 });
 
