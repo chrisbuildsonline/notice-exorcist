@@ -19,7 +19,7 @@ import { canDraft } from '../../../lib/draft-builder';
 import { getNotice } from '../../../lib/intake';
 import { noticeView, uncheckedCaption } from '../../../lib/notice-view';
 import { auraOf } from '../../../lib/states';
-import { htsCandidates, openTariff, rulingsFor } from '../../../lib/tariff';
+import { lineTariffs } from '../../../lib/tariff-mcp';
 
 export const dynamic = 'force-dynamic';
 
@@ -98,9 +98,9 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
   const firstHaunted = lines.findIndex((l) => l.state !== 'verified');
   const sel = explicit ? picked - 1 : Math.max(0, firstHaunted);
   const line = lines[sel];
-  const db = line ? openTariff() : null;
-  const tariff = line && db ? { candidates: htsCandidates(db, line), rulings: rulingsFor(db, line) } : null;
-  db?.close();
+  // the selected line only: asked of tariff-mcp over MCP, read in-process when it cannot answer (via says which)
+  const found = line ? await lineTariffs([line]) : null;
+  const tariff = found?.tariffs[0] ?? null;
 
   const needConfirm = lines.some((l) => l.state === 'confirm') || (a?.flags.length ?? 0) > 0;
   const reason = !a
@@ -273,6 +273,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
                     noticeId={id}
                     line={line}
                     tariff={tariff}
+                    via={found?.via}
                     backHref={`/notices/${id}`}
                     className={`rounded-lg bg-surface p-5 shadow-raised md:p-6 lg:sticky lg:top-6 lg:col-span-5 lg:max-h-[calc(100vh-48px)] lg:overflow-y-auto ${explicit ? '' : 'max-md:hidden'}`}
                   />

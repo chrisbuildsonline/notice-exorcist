@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { exportOf, isApproved } from './approval';
 import { getDb } from './db';
 import { checkParagraph, type DraftContent, type DraftView } from './draft';
-import { buildDraft, canDraft, type LineTariff } from './draft-builder';
+import { buildDraft, canDraft } from './draft-builder';
 import { confirmationsFor } from './confirm';
 import { draftHash } from './hash';
 import { getNotice } from './intake';
 import { noticeView } from './notice-view';
-import { htsCandidates, openTariff, rulingsFor } from './tariff';
+import { lineTariffs } from './tariff-mcp';
 
 export type DraftRow = { id: string; notice_id: string; body_json: string; hash: string; state: 'draft' | 'approved'; updated_at: string };
 
@@ -20,17 +20,6 @@ export const draftRowFor = (noticeId: string) =>
 
 export const contentOf = (row: DraftRow) => JSON.parse(row.body_json) as DraftContent;
 
-/** The HTS candidates and CROSS rulings for each line, or nulls when the tariff index is not built. */
-function tariffFor(lines: Parameters<typeof htsCandidates>[1][]): LineTariff[] {
-  const db = openTariff();
-  if (!db) return lines.map(() => null);
-  try {
-    return lines.map((l) => ({ candidates: htsCandidates(db, l), rulings: rulingsFor(db, l) }));
-  } finally {
-    db.close();
-  }
-}
-
 /**
  * The notice's draft, built from its provenance records the first time it is asked for (state `draft`, never
  * approved). Null when there is nothing to dispute yet. One draft per notice.
@@ -42,7 +31,9 @@ export async function ensureDraft(noticeId: string): Promise<DraftRow | null> {
   if (!row) return null;
   const v = noticeView(row, confirmationsFor(noticeId));
   if (!canDraft(v)) return null;
-  const content = buildDraft(v, tariffFor(v.assessment!.lines));
+  // from tariff-mcp, or in-process when it cannot answer: the same lists either way, so the same draft and hash
+  const { tariffs } = await lineTariffs(v.assessment!.lines);
+  const content = buildDraft(v, tariffs);
   getDb()
     .prepare('INSERT OR IGNORE INTO drafts (id, notice_id, body_json, hash, state, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
     .run(randomUUID(), noticeId, JSON.stringify(content), await draftHash(content), 'draft', new Date().toISOString());
