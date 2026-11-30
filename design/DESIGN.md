@@ -350,6 +350,10 @@ The AI jury still found the haunting weak on a light fintech page. So while a sc
   - Unchecked by default. Checking it records approval for the current hash.
   - Below it: `Export PDF` primary pill, disabled until approved, with helper text "Approve the draft to export".
   - Any edit unchecks the box, flips the pill back to `Draft`, and shows a toast.
+- **Confirm form** (a flagged value, F20)
+  - One field per flagged value: a label, the value as read in a mono input, and a `caption` hint naming where it was read ("Read from page 1"). The hint is the input's description, not part of its name.
+  - Labels are plain words in sentence case, `body` 500 `ink`, never the `label` micro style: they say what the value is on the paper, not the schema name. "Printed total" (the name of a total line), "MPF amount" (the figure printed for it), "Duty rate", "Duty amount", "Value of the goods", "Tariff code (HTS)". A short form a notice prints (MPF, HMF, HTS) is kept beside its plain name, never alone where a word would do.
+  - The submit is a secondary pill, so the screen keeps its one near-black pill.
 - **Empty state:** centred within the list surface. A 96px line-art ghost-in-document glyph (ink 1.5px stroke, no fill colour), a `heading`, one `body` line, and one action.
 - **Upload dropzone**
   - `surface-muted`, radius `md`, 1.5px dashed `dropzone-edge`, min-height 160. Icon plus "Drop a PDF or photo" plus `caption` "or browse".
@@ -466,6 +470,7 @@ The AI jury still found the haunting weak on a light fintech page. So while a sc
 
 - The single primary pill (`Export PDF`) sits in the header. It is disabled until approved.
 - After approval: the pill becomes `✓ Approved` and the export pill is enabled.
+- **After export** (F20): the helper line under `Export PDF` becomes a status, `✓ PDF exported · notice-reply-9f3c1a2b.pdf`: the `✓` and the words in `calm-fg` (the approval is calm, 3), the file name in mono `text-muted`, `role=status`. The pill itself stays the one near-black pill and can export again. An edit that clears the approval clears the status too, since the file no longer matches the text. A failed export says so in the toast and sets no status.
 - **Phone:** the draft blocks are full width. The sticky bottom stack holds the checkbox row (56px) above the `Export PDF` pill (56px), both in thumb reach.
 
 ### 5.5 PDF export (print)
@@ -533,6 +538,9 @@ Use this checklist against screenshots.
 **Approval and export**
 - [ ] `Export PDF` is clickable before approval, or after an edit to an approved draft.
 - [ ] The PDF lacks the "Not legal advice. Draft only, never filed" footer on every page, the calculation trail, or citations.
+- [ ] After `Export PDF` nothing on the screen says the PDF was made (F20).
+- [ ] A confirm-form label is a schema name, an uppercase micro label or a bare abbreviation (F20).
+- [ ] A cited CROSS ruling is about other goods than the line it is cited for (F20).
 
 **Phone**
 - [ ] The phone layout is a shrunk desktop table.
