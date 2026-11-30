@@ -22,7 +22,7 @@ describe('README matches the build (F20 R4)', () => {
   const specs = globSync('.kiro/specs/*/tasks.md', { cwd: root }).map((f) => f.split(/[\\/]/).at(-2)!).sort();
   const tasks = specs.map((s) => read(`.kiro/specs/${s}/tasks.md`));
   const count = (re: RegExp) => tasks.reduce((n, t) => n + (t.match(re)?.length ?? 0), 0);
-  const NUMBER = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  const NUMBER = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'];
 
   it('states the real number of ticked and open tasks in .kiro/specs/*/tasks.md', () => {
     const ticked = count(/^\s*- \[x\]/gm);
@@ -85,9 +85,26 @@ describe('docs/DEVPOST.md', () => {
   it('does not repeat the old overclaims', () => {
     // the hooks ask the agent to check; nothing blocks a commit
     expect(devpost).not.toMatch(/block(s|ed)? commits/i);
-    // the web app reads the index directly; tariff-mcp is for Kiro
-    expect(devpost).not.toMatch(/(product|app) (also )?calls (it|tariff-mcp|the (MCP )?server)/i);
+    // F26: the web app calls tariff-mcp now; the old line that it never does must not come back
+    expect(devpost).not.toMatch(/does not call it|reads the same index directly/);
     // the plain-English notes and the drafts are built in code
     expect(devpost).not.toMatch(/model (explains|writes|drafts)/i);
+  });
+});
+
+describe('README and DEVPOST say what the stitch does (F26, .kiro/specs/mcp-stitch R8)', () => {
+  const files = { 'README.md': read('README.md'), 'docs/DEVPOST.md': existsSync(join(root, 'docs/DEVPOST.md')) ? read('docs/DEVPOST.md') : '' };
+
+  it.each(Object.keys(files))('%s: the web app calls tariff-mcp over MCP, falls back in-process, and shows which one ran', (f) => {
+    const text = files[f as keyof typeof files];
+    for (const phrase of ['calls tariff-mcp over MCP', 'falls back to reading the index in-process', 'shows which one ran', 'five tools', 'line_candidates']) expect(text).toContain(phrase);
+    expect(text).toMatch(/Duty and fee figures never go through MCP: they come only from `duty-engine`/);
+  });
+
+  it.each(Object.keys(files))('%s: no old claim, no link from the web app to calculate_duty, no speed or need claim', (f) => {
+    const text = files[f as keyof typeof files];
+    expect(text).not.toMatch(/does not call it|reads the same index directly/);
+    for (const sentence of text.split(/(?<=\.)\s/)) if (/web app/.test(sentence)) expect(sentence).not.toContain('calculate_duty');
+    expect(text).not.toMatch(/MCP (path )?is (faster|required)|faster over MCP/i);
   });
 });
