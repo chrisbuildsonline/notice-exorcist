@@ -255,3 +255,15 @@ describe('the exorcism moment (DESIGN.md 3.3)', () => {
     for (const r of [inkS, secS, inkH, secH]) expect(r).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('the source chip (F26, DESIGN.md 4 Source chip)', () => {
+  it('via tariff-mcp: accent on accent-50 is at least 4.5:1, lit and in the séance', () => {
+    expect(contrast('accent', 'accent-50')).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(rgbOf(seanceValue('accent')), rgbOf(seanceValue('accent-50')))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('in-process: text-secondary on surface-muted is at least 4.5:1, lit and in the séance', () => {
+    expect(contrast('text-secondary', 'surface-muted')).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(rgbOf(seanceValue('text-secondary')), rgbOf(seanceValue('surface-muted')))).toBeGreaterThanOrEqual(4.5);
+  });
+});

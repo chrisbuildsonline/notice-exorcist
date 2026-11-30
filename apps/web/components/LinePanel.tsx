@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { AssessedLine } from '../lib/assess';
 import { explainLine } from '../lib/explain';
 import type { HtsCandidate, RulingRef } from '../lib/tariff';
+import type { Via } from '../lib/tariff-mcp';
 import { CalcDrawer, type HtsRef } from './CalcDrawer';
 import { ConfirmForm } from './ConfirmForm';
 import { Figure } from './Figure';
@@ -11,6 +12,34 @@ const Label = ({ children }: { children: string }) => <p className="text-label u
 
 /** "Line 1 · Cotton towels" -> "Line 1" for the heading; the description goes underneath. */
 const heading = (l: AssessedLine) => l.label.split(' · ')[0] ?? l.label;
+
+/**
+ * Where a list came from (DESIGN.md 4 Source chip): `via tariff-mcp` in the accent tint when the tariff-mcp server
+ * answered over MCP, `in-process` in the neutral chip style when the web server read the index itself. Screen readers
+ * hear the whole sentence once; the visible label is the short form of the same value.
+ */
+function SourceChip({ via, what }: { via: Via; what: string }) {
+  const mcp = via === 'tariff-mcp';
+  const label = mcp ? 'via tariff-mcp' : 'in-process';
+  return (
+    <span
+      data-testid="source-chip"
+      data-via={via}
+      className={`inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11px] leading-4 font-semibold ${mcp ? 'bg-accent-50 text-accent' : 'bg-surface-muted text-text-secondary'}`}
+    >
+      <span className="sr-only">{`${what} looked up ${label}`}</span>
+      <span aria-hidden="true">{label}</span>
+    </span>
+  );
+}
+
+/** A section label, with the source chip beside it once a lookup ran. */
+const ListLabel = ({ children, via, what, ran }: { children: string; via?: Via; what: string; ran: boolean }) => (
+  <div className="flex flex-wrap items-center gap-2">
+    <Label>{children}</Label>
+    {ran && via ? <SourceChip via={via} what={what} /> : null}
+  </div>
+);
 
 /** The printed code's HTS line, for the edition the drawer cites. */
 function htsRef(l: AssessedLine, tariff: { candidates: HtsCandidate[] } | null): HtsRef | 'not-built' | 'not-found' {
@@ -25,6 +54,8 @@ export function LinePanel(props: {
   line: AssessedLine;
   backHref: string;
   tariff: { candidates: HtsCandidate[]; rulings: RulingRef[] } | null;
+  /** Where the candidates and rulings came from; no chip without it. */
+  via?: Via;
   className: string;
 }) {
   const { line: l, tariff } = props;
@@ -103,7 +134,9 @@ export function LinePanel(props: {
       {l.hts || l.description ? (
         <>
           <section className="mt-8">
-            <Label>Candidate HTS codes</Label>
+            <ListLabel via={props.via} what="HTS candidates" ran={tariff !== null}>
+              Candidate HTS codes
+            </ListLabel>
             <p className="mt-1 text-caption text-text-muted">Candidates, not a final classification</p>
             {tariff === null ? (
               <p className="mt-3 text-caption text-text-muted">The tariff index is not built on this server, so no candidates can be shown.</p>
@@ -139,7 +172,9 @@ export function LinePanel(props: {
           </section>
 
           <section className="mt-8">
-            <Label>CROSS rulings</Label>
+            <ListLabel via={props.via} what="CROSS rulings" ran={tariff !== null}>
+              CROSS rulings
+            </ListLabel>
             {tariff === null || tariff.rulings.length === 0 ? (
               <p className="mt-3 text-caption text-text-muted">{tariff === null ? 'The tariff index is not built on this server.' : 'No ruling in the index matches these goods.'}</p>
             ) : (
