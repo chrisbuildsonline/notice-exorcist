@@ -1,14 +1,17 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DraftView } from '../lib/draft';
+import { type Ritual, type RitualRun, runRitual } from '../lib/ritual';
 import { ApprovalCard, ApprovalCheck, type Exported, ExportPill, exportedFile } from './ApprovalCard';
 import type { Skipped } from '../lib/draft-builder';
 import { DraftEditor } from './DraftEditor';
 import { Haunt } from './Haunt';
+import { NoticeRitual, type RitualPhase } from './NoticeRitual';
 import { SkippedNote } from './SkippedNote';
 import { StatusPill } from './StatusPill';
 import { Toast, type ToastMessage } from './Toast';
+import { revealGently, useReducedMotion } from './useReducedMotion';
 
 const CLEARED = { text: 'Approval cleared', detail: 'You edited the draft. Read it again and tick the box to approve the new text.', persistent: true };
 
@@ -22,7 +25,18 @@ const filenameOf = (res: Response) => /filename="([^"]+)"/.exec(res.headers.get(
  * Approval comes from the server: the page loads it from the stored record and only a tick that the server
  * accepts for the current full hash sets it. Any keystroke in the draft clears it, here and on the server.
  */
-export function DraftWorkspace({ initial, subtitle, skipped = [] }: { initial: DraftView; subtitle: string; skipped?: Skipped[] }) {
+export function DraftWorkspace({
+  initial,
+  subtitle,
+  skipped = [],
+  notice,
+}: {
+  initial: DraftView;
+  subtitle: string;
+  skipped?: Skipped[];
+  /** The notice the ritual plays on (DESIGN.md 3.3), with its title. */
+  notice?: { ritual: Ritual; title: string };
+}) {
   const [draft, setDraft] = useState(initial);
   const [ticking, setTicking] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -40,6 +54,24 @@ export function DraftWorkspace({ initial, subtitle, skipped = [] }: { initial: D
   const shown = useRef({ approvedOrTicking: false });
   shown.current.approvedOrTicking = draft.state === 'approved' || ticking;
 
+  // F22 (DESIGN.md 3.3): the ritual on the notice after an accepted approval. `done` when it is not playing.
+  const reduced = useReducedMotion();
+  const [run, setRun] = useState<RitualRun>('done');
+  const cancelRun = useRef<() => void>(() => {});
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => () => cancelRun.current(), []);
+  const phase: RitualPhase = !approved ? 'haunted' : run === 'done' ? 'settled' : run;
+  function startRitual() {
+    cancelRun.current();
+    if (!notice) return;
+    cancelRun.current = runRitual(notice.ritual.count, notice.ritual.sealed, reduced, setRun);
+    if (card.current) revealGently(card.current, reduced);
+  }
+  function stopRitual() {
+    cancelRun.current();
+    setRun('done');
+  }
+
   const say = (m: Omit<ToastMessage, 'id'>, at: number | null = null) => {
     setToastAt(at);
     setToast({ ...m, id: Date.now() });
@@ -53,6 +85,7 @@ export function DraftWorkspace({ initial, subtitle, skipped = [] }: { initial: D
 
   function withdraw() {
     generation.current += 1;
+    stopRitual();
     setTicking(false);
     setDraft((d) => ({ ...d, state: 'draft' }));
     void fetch(`/api/drafts/${draft.id}/approve`, { method: 'DELETE' }).catch(() => null);
@@ -72,7 +105,8 @@ export function DraftWorkspace({ initial, subtitle, skipped = [] }: { initial: D
     setTicking(false);
     if (approved) {
       setExorcisms((n) => n + 1);
-      return setDraft(approved);
+      setDraft(approved);
+      return startRitual();
     }
     if (res?.status === 409) {
       const now = await fetch(`/api/drafts/${draft.id}`).catch(() => null);
@@ -92,6 +126,7 @@ export function DraftWorkspace({ initial, subtitle, skipped = [] }: { initial: D
   function onSaved(v: DraftView, i: number) {
     if (shown.current.approvedOrTicking) {
       generation.current += 1;
+      stopRitual();
       setTicking(false);
       say(CLEARED, i);
     }
@@ -125,8 +160,8 @@ export function DraftWorkspace({ initial, subtitle, skipped = [] }: { initial: D
 
   return (
     <>
-      {/* The draft is still haunted; the approved reply lifts the mist. */}
-      <Haunt level={0.6} exorcised={approved} />
+      {/* The draft is still haunted; the approved reply lifts the mist, once the ritual's ghost lets go of the paper. */}
+      <Haunt level={0.6} exorcised={approved && run !== 'playing'} />
       <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -144,7 +179,12 @@ export function DraftWorkspace({ initial, subtitle, skipped = [] }: { initial: D
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 md:mt-12 md:gap-6 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-8">
+        <div className="flex flex-col gap-4 md:gap-6 lg:col-span-8">
+          {notice ? (
+            <div ref={card}>
+              <NoticeRitual ritual={notice.ritual} title={notice.title} phase={phase} />
+            </div>
+          ) : null}
           <DraftEditor draft={draft} onSaved={onSaved} onEdit={onEdit} after={toastAt === null ? undefined : { index: toastAt, node: toastNode }} />
         </div>
         <aside aria-label="About this draft" className="lg:sticky lg:top-6 lg:col-span-4">
