@@ -1,4 +1,5 @@
 import { type ExtractResult, Notice } from '@notice-exorcist/notice-extract';
+import { checkConfirmValue, fieldKind } from './confirm-value';
 import { getDb } from './db';
 import { getNotice } from './intake';
 
@@ -45,11 +46,24 @@ export function confirmFields(noticeId: string, values: Confirmation[]): Confirm
   const r = row?.extracted_json ? (JSON.parse(row.extracted_json) as ExtractResult) : null;
   if (!r?.ok) return { ok: false, status: 404, error: 'not_found' };
   const current = applyConfirmations(r.notice, confirmationsFor(noticeId));
-  const clean = values.map((c) => ({ path: c.path, value: c.value.trim() }));
-  for (const c of clean) {
+  const clean: Confirmation[] = [];
+  for (const c of values) {
     if (leafAt(current, c.path)?.needs_confirmation !== true) return { ok: false, status: 409, error: 'not_flagged', path: c.path };
-    if (!c.value || c.value.length > 200 || !Notice.safeParse(applyConfirmations(current, [c])).success) {
+    const checked = checkConfirmValue(fieldKind(c.path), c.value);
+    if (!checked.ok) return { ok: false, status: 400, error: checked.error, path: c.path };
+    const next = { path: c.path, value: checked.value };
+    if (!Notice.safeParse(applyConfirmations(current, [next])).success) {
       return { ok: false, status: 400, error: 'That does not look right for this field. Check the format on the notice.', path: c.path };
+    }
+    clean.push(next);
+  }
+  // A repeated total is asked once, as its amount (lib/assess mergeTotalNames): its flagged name is confirmed as read.
+  for (const c of [...clean]) {
+    const total = /^(statedTotals\[\d+\])\.stated$/.exec(c.path);
+    if (!total) continue;
+    const name = leafAt(current, `${total[1]}.name`);
+    if (name?.needs_confirmation === true && typeof name.value === 'string' && !clean.some((x) => x.path === `${total[1]}.name`)) {
+      clean.push({ path: `${total[1]}.name`, value: name.value });
     }
   }
   const db = getDb();

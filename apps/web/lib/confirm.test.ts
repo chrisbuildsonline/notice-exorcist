@@ -87,12 +87,41 @@ describe('confirm flow (R4.9)', () => {
     expect(a.flags).toContainEqual({ path: 'statedTotals[1].stated', label: 'Total duty amount', read: '648.36', source: 'page 1' });
   });
 
-  it('the demo Form 29 asks for its repeated total line in plain words: "Printed total" and "MPF amount" (F20 R1.2)', async () => {
+  it('the demo Form 29 asks for its repeated total line once, as the printed number, naming it in the note (F21)', async () => {
     const id = await filed('specimen-2-form29.pdf');
     expect(view(id).assessment!.flags).toEqual([
-      { path: 'statedTotals[2].name', label: 'Printed total', read: 'Merchandise Processing Fee', source: 'page 1' },
-      { path: 'statedTotals[2].stated', label: 'MPF amount', read: '44.50', source: 'page 1' },
+      { path: 'statedTotals[2].stated', label: 'Printed total', read: '44.50', source: 'page 1', note: 'Printed as “Merchandise Processing Fee”' },
     ]);
+  });
+
+  it('confirming a repeated total confirms its printed name with it, so nothing is left to confirm (F21)', async () => {
+    const id = await filed('specimen-2-form29.pdf');
+    expect(confirmFields(id, [{ path: 'statedTotals[2].stated', value: '44.50' }])).toEqual({ ok: true });
+    expect(view(id).assessment!.flags).toEqual([]);
+    expect(confirmationsFor(id)).toEqual(
+      expect.arrayContaining([
+        { path: 'statedTotals[2].stated', value: '44.50' },
+        { path: 'statedTotals[2].name', value: 'Merchandise Processing Fee' },
+      ]),
+    );
+  });
+
+  it.each(['Merchandise Processing Fee', 'abc', '-44.50', '44.505'])('the server refuses %j for an amount and names the field (F21)', async (bad) => {
+    const id = await filed('specimen-2-form29.pdf');
+    expect(confirmFields(id, [{ path: 'statedTotals[2].stated', value: bad }])).toMatchObject({
+      ok: false,
+      status: 400,
+      path: 'statedTotals[2].stated',
+      error: expect.stringMatching(/amount like 44\.50/),
+    });
+    expect(confirmationsFor(id)).toEqual([]);
+  });
+
+  it('an amount typed as "$44.5" is stored as 44.50 (F21)', async () => {
+    const id = await filed('specimen-2-form29.pdf', ['lines[0].dutyStated']);
+    expect(confirmFields(id, [{ path: 'lines[0].dutyStated', value: '$442.9' }])).toEqual({ ok: true });
+    expect(confirmationsFor(id)).toEqual([{ path: 'lines[0].dutyStated', value: '442.90' }]);
+    expect(view(id).assessment!.lines[0]!.stated).toMatchObject({ value: '442.9', prov: 'stated' });
   });
 
   it('courier: the payable total is recomputed with the unchecked courier fee as stated, honesty flags are listed', async () => {
