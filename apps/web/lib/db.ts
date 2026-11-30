@@ -57,6 +57,12 @@ CREATE TABLE IF NOT EXISTS approvals (
   hash TEXT NOT NULL,
   approved_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS exports (
+  draft_id TEXT PRIMARY KEY REFERENCES drafts(id),
+  hash TEXT NOT NULL,
+  file TEXT NOT NULL,
+  exported_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS inbox_tokens (
   token TEXT PRIMARY KEY,
   user_id TEXT NOT NULL

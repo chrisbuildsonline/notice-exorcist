@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { isApproved } from './approval';
+import { exportOf, isApproved } from './approval';
 import { getDb } from './db';
 import { checkParagraph, type DraftContent, type DraftView } from './draft';
 import { buildDraft, canDraft, type LineTariff } from './draft-builder';
@@ -88,5 +88,12 @@ export async function updateDraft(id: string, paragraphs: unknown): Promise<Upda
  */
 export async function draftView(row: DraftRow): Promise<DraftView> {
   const content = contentOf(row);
-  return { id: row.id, noticeId: row.notice_id, ...content, hash: await draftHash(content), state: (await isApproved(row)) ? 'approved' : 'draft' };
+  return {
+    id: row.id,
+    noticeId: row.notice_id,
+    ...content,
+    hash: await draftHash(content),
+    state: (await isApproved(row)) ? 'approved' : 'draft',
+    exported: await exportOf(row),
+  };
 }

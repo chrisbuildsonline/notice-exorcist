@@ -101,3 +101,47 @@ describe('POST /api/drafts/[id]/export', () => {
     expect(getDraftRow('nope')).toBeNull();
   });
 });
+
+describe('the export is remembered (F23)', () => {
+  let draft: DraftRow;
+  let hash: string;
+  beforeEach(async () => {
+    freshDataDir();
+    delete process.env.EXTRACT_MODE;
+    draft = (await ensureDraft(await haunted()))!;
+    hash = await draftHash(contentOf(draft));
+  });
+
+  it('a successful export is recorded for its exact text, with when and the file name, and says so in a header', async () => {
+    const { draftView } = await import('../../../../../lib/drafts');
+    expect((await draftView(getDraftRow(draft.id)!)).exported).toBeNull();
+    expect((await recordApproval(draft, hash)).ok).toBe(true);
+    const res = await exportPdf(draft.id);
+    expect(res.status).toBe(200);
+    const at = res.headers.get('x-exported-at');
+    expect(at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    const v = await draftView(getDraftRow(draft.id)!);
+    expect(v.state).toBe('approved');
+    expect(v.exported).toEqual({ file: `notice-reply-${hash.slice(0, 8)}.pdf`, at });
+  });
+
+  it('an edit or an untick forgets it: the record is only for the approved text', async () => {
+    const { draftView } = await import('../../../../../lib/drafts');
+    const { revokeApproval } = await import('../../../../../lib/approval');
+    expect((await recordApproval(draft, hash)).ok).toBe(true);
+    expect((await exportPdf(draft.id)).status).toBe(200);
+    revokeApproval(draft.id);
+    expect((await draftView(getDraftRow(draft.id)!)).exported).toBeNull();
+    // approving the same text again: that exact text was exported, so it says so again
+    expect((await recordApproval(getDraftRow(draft.id)!, hash)).ok).toBe(true);
+    expect((await draftView(getDraftRow(draft.id)!)).exported).not.toBeNull();
+    expect((await updateDraft(draft.id, ['Changed.', ...contentOf(draft).paragraphs.slice(1)])).ok).toBe(true);
+    expect((await draftView(getDraftRow(draft.id)!)).exported).toBeNull();
+  });
+
+  it('a refused export records nothing', async () => {
+    const { draftView } = await import('../../../../../lib/drafts');
+    expect((await exportPdf(draft.id)).status).toBe(403);
+    expect((await draftView(getDraftRow(draft.id)!)).exported).toBeNull();
+  });
+});

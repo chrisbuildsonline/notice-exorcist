@@ -39,7 +39,7 @@ export async function readPdf(bytes: Uint8Array) {
 export function emptyStore() {
   const db = new DatabaseSync(resolve('.e2e-data', 'notices.db'));
   try {
-    for (const t of ['approvals', 'drafts', 'confirmations', 'lines', 'notices']) db.exec(`DELETE FROM ${t}`);
+    for (const t of ['exports', 'approvals', 'drafts', 'confirmations', 'lines', 'notices']) db.exec(`DELETE FROM ${t}`);
   } finally {
     db.close();
   }

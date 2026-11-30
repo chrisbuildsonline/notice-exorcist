@@ -1,4 +1,4 @@
-import { isApproved } from '../../../../../lib/approval';
+import { isApproved, recordExport } from '../../../../../lib/approval';
 import { confirmationsFor } from '../../../../../lib/confirm';
 import { contentOf, getDraftRow } from '../../../../../lib/drafts';
 import { draftHash } from '../../../../../lib/hash';
@@ -32,11 +32,15 @@ export const POST = sourced(async (req: Request, ctx: { params: Promise<{ id: st
     trail: v?.assessment ? trailOf(v.assessment) : [],
     paper: body?.paper === 'A4' ? 'A4' : 'Letter',
   });
+  const file = `notice-reply-${hash.slice(0, 8)}.pdf`;
+  // Remembered for this exact text, so the screen still says it was exported after a reload (F23).
+  const at = recordExport(row.id, hash, file);
   return new Response(pdf, {
     headers: {
       'content-type': 'application/pdf',
-      'content-disposition': `attachment; filename="notice-reply-${hash.slice(0, 8)}.pdf"`,
+      'content-disposition': `attachment; filename="${file}"`,
       'cache-control': 'no-store',
+      'x-exported-at': at,
     },
   });
 });

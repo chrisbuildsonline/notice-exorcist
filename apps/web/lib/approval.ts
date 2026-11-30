@@ -48,3 +48,22 @@ export async function isApproved(row: Stored): Promise<boolean> {
   const a = getDb().prepare('SELECT hash FROM approvals WHERE draft_id = ?').get(row.id) as { hash: string } | undefined;
   return !!a && a.hash === (await storedHash(row));
 }
+
+export type Exported = { file: string; at: string };
+
+/** Remembers that the approved text with this hash was exported as `file`, now. One record per draft: the last one. */
+export function recordExport(draftId: string, hash: string, file: string): string {
+  const at = new Date().toISOString();
+  getDb().prepare('INSERT OR REPLACE INTO exports (draft_id, hash, file, exported_at) VALUES (?, ?, ?, ?)').run(draftId, hash, file, at);
+  return at;
+}
+
+/**
+ * The last export of this draft while it is approved for exactly the text that was exported, else null. An edit
+ * makes a new hash and an untick removes the approval, so either one forgets it.
+ */
+export async function exportOf(row: Stored): Promise<Exported | null> {
+  if (!(await isApproved(row))) return null;
+  const e = getDb().prepare('SELECT hash, file, exported_at FROM exports WHERE draft_id = ?').get(row.id) as { hash: string; file: string; exported_at: string } | undefined;
+  return e && e.hash === (await storedHash(row)) ? { file: e.file, at: e.exported_at } : null;
+}

@@ -13,7 +13,14 @@ export type Citation = { id: string; kind: 'hts' | 'ruling' | 'notice'; label: s
 export type DraftContent = { paragraphs: string[]; figures: ProvRef[]; citations: Citation[] };
 
 /** A stored draft as the API and the page see it. `state` and `hash` are derived on the server from the stored record. */
-export type DraftView = DraftContent & { id: string; noticeId: string; hash: string; state: 'draft' | 'approved' };
+export type DraftView = DraftContent & {
+  id: string;
+  noticeId: string;
+  hash: string;
+  state: 'draft' | 'approved';
+  /** The last PDF made of this exact approved text, when and as which file (F23), else null. */
+  exported: { file: string; at: string } | null;
+};
 
 export type Segment = { t: 'text'; s: string } | { t: 'fig'; id: string } | { t: 'cite'; id: string };
 
