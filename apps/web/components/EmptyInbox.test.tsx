@@ -6,13 +6,13 @@ import { EmptyInbox, InboxHeading, TrySpecimen } from './EmptyInbox';
 const fig = (value: string, prov: 'stated' | 'computed') => ({ value, prov, source: prov === 'stated' ? 'page 1' : 'duty-engine line.adValorem at 9.2%' });
 const preview: Assessment = {
   lines: [
-    { label: 'Line 1 · Towels', state: 'disagrees', stated: fig('385.02', 'stated'), computed: fig('442.98', 'computed'), difference: null, description: null, hts: null, rateText: null, confirm: [], calc: null },
-    { label: 'Line 2 · Sheets', state: 'verified', stated: fig('120.00', 'stated'), computed: fig('120.00', 'computed'), difference: null, description: null, hts: null, rateText: null, confirm: [], calc: null },
+    { label: 'Line 1 · Towels', state: 'disagrees', stated: fig('385.02', 'stated'), computed: fig('442.98', 'computed'), difference: null, direction: null, description: null, hts: null, rateText: null, confirm: [], calc: null },
+    { label: 'Line 2 · Sheets', state: 'verified', stated: fig('120.00', 'stated'), computed: fig('120.00', 'computed'), difference: null, direction: null, description: null, hts: null, rateText: null, confirm: [], calc: null },
   ],
   status: { kind: 'haunted', count: 1 },
   atStake: null,
   fog: 0.5,
-  totals: { name: null, statedTotal: null, computedTotal: null, difference: null, flagged: false, calc: null },
+  totals: { name: null, statedTotal: null, computedTotal: null, difference: null, direction: null, flagged: false, calc: null },
   flags: [],
 };
 

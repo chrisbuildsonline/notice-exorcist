@@ -8,6 +8,7 @@ const line = (over: Partial<AssessedLine>): AssessedLine => ({
   stated: { value: '385.02', prov: 'stated', source: 'page 1' },
   computed: { value: '442.98', prov: 'computed', source: 'duty-engine duty.adValorem at 9.2%' },
   difference: { value: '57.96', prov: 'computed', source: 'duty-engine compare.difference' },
+  direction: 'under',
   description: 'Cotton towels',
   hts: '6302.91.00',
   rateText: '9.2%',

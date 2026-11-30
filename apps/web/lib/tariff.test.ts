@@ -114,7 +114,7 @@ describe('only rulings about the goods on the line (F20 R3)', () => {
     const { renderToStaticMarkup } = await import('react-dom/server');
     const { createElement } = await import('react');
     const { LinePanel } = await import('../components/LinePanel');
-    const line = { label: 'Line 1 · Acacia wood side tables', state: 'verified', stated: null, computed: null, difference: null, description: 'Acacia wood side tables', hts: '9403.60.80', rateText: 'Free', confirm: [], calc: null } as const;
+    const line = { label: 'Line 1 · Acacia wood side tables', state: 'verified', stated: null, computed: null, difference: null, direction: null, description: 'Acacia wood side tables', hts: '9403.60.80', rateText: 'Free', confirm: [], calc: null } as const;
     const html = renderToStaticMarkup(createElement(LinePanel, { noticeId: 'n1', line: { ...line, confirm: [] }, backHref: '/', tariff: { candidates: [], rulings: [] }, className: '' }));
     expect(html).toContain('No ruling in the index matches these goods.');
   });

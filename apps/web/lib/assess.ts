@@ -4,6 +4,7 @@ import {
   computeLineDuty,
   computeMpf,
   computeTotal,
+  type Direction,
   type DutyResult,
   FEE_TABLE,
   type FeeResult,
@@ -28,6 +29,8 @@ export type AssessedLine = {
   stated: FigureJson | null;
   computed: FigureJson | null;
   difference: FigureJson | null;
+  /** Which way the notice is off on a disagreeing line (the engine's comparison), else null. */
+  direction: Direction | null;
   description: string | null;
   hts: string | null;
   rateText: string | null;
@@ -46,6 +49,8 @@ export type Totals = {
   statedTotal: FigureJson | null;
   computedTotal: FigureJson | null;
   difference: FigureJson | null;
+  /** Which way the printed total is off (the engine's comparison), else null. */
+  direction: Direction | null;
   flagged: boolean;
   /** The engine's sum behind computedTotal, each part labelled with its line. */
   calc: Calc | null;
@@ -174,6 +179,7 @@ export function assess(r: ExtractOk): Assessment {
         stated: statedFig ? figJson(statedFig) : null,
         computed: computed ? figJson(computed) : null,
         difference: c?.state === 'disagrees' ? figJson(c.difference) : null,
+        direction: c?.state === 'disagrees' ? c.direction : null,
         ...extra,
         confirm,
         calc: computed ? calcOf(computed) : null,
@@ -181,7 +187,7 @@ export function assess(r: ExtractOk): Assessment {
     });
   };
 
-  let totals: Totals = { name: null, statedTotal: null, computedTotal: null, difference: null, flagged: false, calc: null };
+  let totals: Totals = { name: null, statedTotal: null, computedTotal: null, difference: null, direction: null, flagged: false, calc: null };
 
   if (n.kind !== 'cbp_form_28') {
     n.lines.forEach((l, i) => {
@@ -235,6 +241,7 @@ export function assess(r: ExtractOk): Assessment {
         statedTotal: statedTotal ? figJson(statedTotal) : null,
         computedTotal: computedTotal ? figJson(computedTotal) : null,
         difference: cmp?.state === 'disagrees' ? figJson(cmp.difference) : null,
+        direction: cmp?.state === 'disagrees' ? cmp.direction : null,
         flagged: isFlagged,
         calc: computedTotal ? calcOf(computedTotal, scope.map((it) => it.line.label)) : null,
       };
