@@ -71,7 +71,11 @@ for (const [vp, size] of [
     const errors = watchErrors(page);
     const name = `demo-${vp}`;
     // nothing on screen runs past the right edge (the check matters on the phone; the desktop gets it for free)
-    const fits = async () => expect(await overflowing(page)).toEqual([]);
+    // (pointer parked first: a phone has no hover, and a figure's hover tooltip under a parked pointer is not layout)
+    const fits = async () => {
+      await page.mouse.move(0, 0);
+      expect(await overflowing(page)).toEqual([]);
+    };
     const row = page.getByRole('listitem').filter({ hasText: 'CBP Form 29 · Notice of Action' });
     const panel = page.getByRole('complementary', { name: 'Line details' });
     const dialog = page.getByRole('dialog', { name: 'How line 1 was computed' });

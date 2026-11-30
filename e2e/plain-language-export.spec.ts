@@ -19,13 +19,13 @@ async function openFreshForm29(page: Page) {
 }
 
 /** The export status line on screen now: the header one on desktop, the sticky bar one on phone. */
-const status = (page: Page) => page.getByRole('status').filter({ hasText: 'PDF exported' }).filter({ visible: true });
+const status = (page: Page) => page.getByRole('status').filter({ hasText: 'Approved and exported' }).filter({ visible: true });
 
 for (const [vp, size] of [
   ['1440', desktop],
   ['390', phone],
 ] as const) {
-  test(`demo Form 29 at ${vp}: plain confirm labels, relevant rulings, and a visible "PDF exported"`, async ({ page }) => {
+  test(`demo Form 29 at ${vp}: plain confirm labels, relevant rulings, and a visible "Approved and exported"`, async ({ page }) => {
     test.setTimeout(90_000);
     const errors = watchErrors(page);
     await page.setViewportSize(size);
@@ -88,10 +88,11 @@ for (const [vp, size] of [
       expect(new TextDecoder().decode(readFileSync((await file.path())!).subarray(0, 5))).toBe('%PDF-');
 
       await expect(status(page)).toHaveCount(1);
-      await expect(status(page)).toHaveText(`✓ PDF exported · ${file.suggestedFilename()}`);
+      // F23: with the time it was exported, in the reader's local time
+      await expect(status(page)).toHaveText(new RegExp(`^✓ Approved and exported \\d.* · ${file.suggestedFilename().replace('.', '\\.')}$`));
       // the status sits under the visible pill: the header on desktop, the sticky bar on phone
       const where = vp === '390' ? page.getByTestId('thumb-bar') : page.locator('main');
-      await expect(where.getByRole('status').filter({ hasText: 'PDF exported' }).filter({ visible: true })).toHaveCount(1);
+      await expect(where.getByRole('status').filter({ hasText: 'Approved and exported' }).filter({ visible: true })).toHaveCount(1);
       // the pill is still the one near-black pill and can export again (pointer off it, so no hover shade)
       await page.mouse.move(0, 0);
       await expect.poll(() => inkPills(page)).toEqual(['Export PDF']);

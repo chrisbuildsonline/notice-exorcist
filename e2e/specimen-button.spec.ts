@@ -3,9 +3,8 @@ import { desktop, emptyStore, inkPills, overflowing, phone, smallTargets, watchE
 
 // F19 (exorcism-flow R1.1, R1.7 to R1.9): in an Inbox with notices `Try a specimen` is the one near-black pill, in the
 // header on desktop and the thumb bar on a phone, with `Upload a notice` beside it as secondary (DESIGN.md 5.1). The
-// button reopens a copy of the specimen nobody has confirmed yet, so presses never pile up copies, and it never lands on
-// a copy whose values were confirmed: that one is the user's work, so the next press files a fresh copy, which starts
-// at the confirm step like any new notice.
+// button reopens a copy of the specimen nobody has confirmed yet; since F23 a copy whose values were confirmed is
+// restarted at its confirm step instead of a fresh copy being filed, so presses never pile up copies.
 test.describe.configure({ mode: 'serial' });
 
 /** A review shot of the whole page. The séance's fixed layers draw in the first viewport only, so it stretches the viewport. */
@@ -110,7 +109,7 @@ test('populated inbox at 390: Try a specimen is the one ink pill, in the sticky 
   expect(errors).toEqual([]);
 });
 
-test('after the review, a second press files a fresh copy at the confirm step; pressing again reopens it, no new row', async ({ page }) => {
+test('after the review, a second press restarts the same copy at its confirm step (F23): still one row', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize(desktop);
   await page.goto('/');
@@ -127,21 +126,18 @@ test('after the review, a second press files a fresh copy at the confirm step; p
   await expect(confirmForm(page)).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Exorcise this notice' }).first()).toBeVisible();
 
-  // pressed again: not the confirmed copy, but a fresh one, back in the inbox
+  // pressed again: the same copy, back at the confirm step; no second copy is filed
   await page.goto('/');
   await expect(form29s(page)).toHaveCount(1);
-  expect(await press(page), 'a second press must not reopen the copy already confirmed').toBe('/');
-  await expect(form29s(page)).toHaveCount(2);
-  await f19(page, 'inbox-fresh-copy-1440');
-
-  // pressed once more: that fresh copy opens, still to be confirmed, and no third copy is filed
-  const second = await press(page);
-  expect(second).toMatch(/^\/notices\/[\w-]+$/);
-  expect(second).not.toBe(first);
+  expect(await press(page), 'a second press restarts the walk on the one copy').toBe(first);
   await expect(confirmForm(page)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Exorcise this notice' }).first()).toHaveAttribute('aria-disabled', 'true');
-  await f19(page, 'fresh-copy-confirm-1440');
+  await f19(page, 'restarted-copy-confirm-1440');
+
+  // and once more from the inbox: still the one copy
   await page.goto('/');
-  await expect(form29s(page)).toHaveCount(2);
+  expect(await press(page)).toBe(first);
+  await page.goto('/');
+  await expect(form29s(page)).toHaveCount(1);
   expect(errors).toEqual([]);
 });

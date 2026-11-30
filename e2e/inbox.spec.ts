@@ -154,7 +154,7 @@ for (const [name, vp] of [['desktop', desktop], ['phone', phone]] as const) {
     await page.goto('/');
     await expect(page.getByRole('listitem')).toHaveCount(3);
     await expect(page.getByTestId('at-stake').getByRole('button', { name: /^computed:/ })).toBeVisible();
-    await expect(page.getByText('at stake across 2 haunted notices · 1 at peace')).toBeVisible();
+    await expect(page.getByText('recomputed across 3 notices: 2 haunted · 1 at peace')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Exorcise your customs notice' })).toHaveCount(0);
     // F19: Try a specimen stays the one primary pill with notices, in the thumb bar on a phone
     expect(await inkPills(page)).toEqual(['Try a specimen']);
