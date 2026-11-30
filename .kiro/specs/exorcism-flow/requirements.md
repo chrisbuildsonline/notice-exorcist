@@ -10,13 +10,15 @@ App: `apps/web` (Next.js, Tailwind). Visual values come from `design/DESIGN.md`.
 ## Requirements
 
 ### R1. Inbox (first screen)
-1. WHEN the user opens the app, THE app SHALL show the Inbox as the first screen, with the title, the amount at stake and the one primary pill `Upload a notice`.
+1. WHEN the user opens the app, THE app SHALL show the Inbox as the first screen, with the title, the amount at stake and the one primary pill `Try a specimen`, with `Upload a notice` beside it as a secondary pill.
 2. THE amount at stake SHALL be rendered by `<Figure>` with `computed` provenance from `duty-engine`.
 3. THE list SHALL show one row per notice: kind icon, title, short line, `<Figure>` amount (or `—` when none), a notice-level status pill and the time.
 4. WHEN no notices exist, THE app SHALL show the empty state with the headline "Exorcise your customs notice", one supporting line and the `Try a specimen` primary pill.
 5. WHEN the user chooses `Try a specimen`, THE app SHALL load a bundled synthetic notice from fixtures, with no API key and no model.
 6. THE Inbox SHALL show the dropzone and the forward address, with a Copy button.
-7. ON phone widths, THE Inbox SHALL place `Upload a notice` in a sticky bottom bar.
+7. ON phone widths, THE Inbox SHALL place `Try a specimen` in a sticky bottom bar. Upload stays in the dropzone of the Add a notice card.
+8. WHEN the user chooses `Try a specimen` and a copy of that specimen is filed with none of its values confirmed yet, THE app SHALL open that copy instead of filing another, so repeated presses never pile up copies.
+9. THE app SHALL NOT reopen a copy whose flagged values were already confirmed. It SHALL file a fresh copy, which starts at the confirm step (R4.9) like any new notice. Confirmations belong to one notice and are never carried to another copy.
 
 ### R2. Upload and extraction
 1. WHEN the user drops or selects a PDF, PNG or JPEG up to the size limit (default 10 MB), THE app SHALL store it and start extraction via `notice-extract`.

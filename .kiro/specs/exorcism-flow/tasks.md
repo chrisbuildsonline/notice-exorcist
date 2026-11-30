@@ -54,3 +54,5 @@ Run `bun run test` and `bun run typecheck` after each task. Run `bun run e2e` fo
   - Test: `local-mode.spec.ts` runs the specimen flow with `EXTRACT_MODE=fixture` and network blocked except localhost, and passes. Covers R10.1, R10.2.
 - [x] 26. Add a check that the repo has no code path that sends mail or files with CBP.
   - Test: `no-send.test.ts` scans for SMTP, mail-send and CBP filing endpoints in sources and fails on a hit. Covers R3.6, R6.7.
+- [ ] 27. F19: Try a specimen is the primary pill in a populated inbox, and it never reopens a confirmed copy.
+  - Test: Vitest `specimens.test.ts` (a confirmed copy is not reused, the next press files a fresh copy that still has its flags; a fresh copy carries no confirmation from another) and Playwright `specimen-button.spec.ts` (one ink pill `Try a specimen` at 1440 and 390 in a populated inbox, phone thumb bar, a second press after confirming files a fresh copy that shows the Confirm fields form, pressing again reopens it with no new row). Covers R1.1, R1.7, R1.8, R1.9.
