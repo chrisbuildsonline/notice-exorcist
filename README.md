@@ -6,7 +6,7 @@ Built for [Kiroween 2026](https://kiroween.devpost.com/). Submissions close 2026
 
 ## What it does
 
-A user uploads a PDF, PNG or JPEG of a US customs notice (CBP Form 28, CBP Form 29 or a courier duty invoice), or forwards it to the app's inbound email endpoint. A local vision model reads the header fields and line items into Zod-validated JSON, and fields read with low confidence are held for the user to confirm. Each printed HTS code is looked up in a local index of the USITC tariff schedule, and candidate codes and CBP CROSS rulings are found by full-text search over the goods description; they are shown as cited candidates, never as a classification. A deterministic duty engine recomputes every line duty and the MPF and HMF fees from the values printed on the notice, shows the formula, inputs and rounding for each, and flags where the notice and the recomputation disagree. Each line also gets a short plain-English note; the wording is fixed text chosen by the engine's result, not written by a model. For a notice with a disagreeing line, the app builds a cited reply draft in code (figures and citations are placed from provenance records). The user edits it and ticks an approval bound to the draft's sha256 hash; the server refuses to export anything else. Export is a PDF with the calculation trail and sources. Nothing is filed or sent automatically.
+A user uploads a PDF, PNG or JPEG of a US customs notice (CBP Form 28, CBP Form 29 or a courier duty invoice), or forwards it to the app's inbound email endpoint. A local vision model reads the header fields and line items into Zod-validated JSON, and fields read with low confidence are held for the user to confirm. Each printed HTS code is looked up in a local index of the USITC tariff schedule, and candidate codes and CBP CROSS rulings are found by full-text search over the goods description; they are shown as cited candidates, never as a classification. A ruling is listed or cited only when its subject names the same goods as the line (a shared word, checked in code), so a ruling that merely shares the subheading is left out. A deterministic duty engine recomputes every line duty and the MPF and HMF fees from the values printed on the notice, shows the formula, inputs and rounding for each, and flags where the notice and the recomputation disagree. Each line also gets a short plain-English note; the wording is fixed text chosen by the engine's result, not written by a model. For a notice with a disagreeing line, the app builds a cited reply draft in code (figures and citations are placed from provenance records). The user edits it and ticks an approval bound to the draft's sha256 hash; the server refuses to export anything else. Export is a PDF with the calculation trail and sources. Nothing is filed or sent automatically.
 
 Measured accuracy: 96.3% of fields read exactly right (234 of 243) across five inputs (the three specimen PDFs, plus a PNG and a phone photo of the Form 29) with the local qwen2.5vl:7b model, from 93.6% to 100% per input (the skewed phone photo scored 96.2%); 100% of the wrong fields (9 of 9) were flagged for confirmation.
 
@@ -14,7 +14,7 @@ Measured accuracy: 96.3% of fields read exactly right (234 of 243) across five i
 
 ## Screenshots
 
-At 1440px, with the bundled specimens. While a screen is haunted, the page turns into a séance: a deep ink-violet canvas with a violet glow, and the notice stays a lit page on it. At peace, or once the reply is approved, the page is light again (`design/DESIGN.md` 3.2). Mist drifts over the canvas while anything is unverified. A document with a disagreeing line gives off an ember aura, and the wrong figure carries a ghostly afterimage. Approving the reply lifts the fog. With reduced motion everything stays, still (`design/DESIGN.md` 3.1).
+At 1440px, with the bundled specimens. `e2e/readme-shots.spec.ts` takes them from the running app into `test-results/readme/`, each page with the viewport stretched to the page height, so the glow and the mist reach the bottom (`design/DESIGN.md` 3.2, Full height). While a screen is haunted, the page turns into a séance: a deep ink-violet canvas with a violet glow, and the notice and every card become dark ink surfaces with a violet glow edge. At peace, or once the reply is approved, the page is light again (`design/DESIGN.md` 3.2). Mist drifts over the canvas while anything is unverified. A document with a disagreeing line gives off an ember aura, and the wrong figure carries a ghostly afterimage. Approving the reply lifts the fog. With reduced motion everything stays, still (`design/DESIGN.md` 3.1).
 
 | Inbox | Notice view |
 |---|---|
@@ -54,7 +54,13 @@ bun run build
 bun run start      # http://localhost:3000; another port: bun run start --port 3300
 ```
 
-Open http://localhost:3000, press Try a specimen, open the Form 29 notice, confirm the flagged values, then Exorcise this notice.
+Open http://localhost:3000 and walk the demo:
+
+1. Press Try a specimen, then open the CBP Form 29 notice.
+2. Confirm: the form under the notice asks you to check two values the reader flagged, the Printed total and the MPF amount, against the notice. Press Confirm fields; the line that disagrees now shows the recomputed figure beside the printed one.
+3. Press Exorcise this notice. Read the cited reply draft and edit the words if you like (amounts can't be typed).
+4. Tick I approve this exact draft. The Export PDF pill turns on; any later edit clears the approval.
+5. Press Export PDF. The PDF downloads, and the line under the pill says PDF exported with the file name.
 
 A file without a recording shows "No recorded reading". To read new notices, run Ollama locally with `qwen2.5vl:7b` pulled and start the app with `EXTRACT_MODE=live` (`EXTRACT_BASE_URL` and `EXTRACT_MODEL` override the defaults `http://localhost:11434/v1` and `qwen2.5vl:7b`).
 
@@ -104,7 +110,7 @@ The `.kiro/` folder holds the steering, specs, hooks and MCP config used to buil
 
 **Steering** (`.kiro/steering/`). Five files are included in every session: `product.md` (audience, what the app does and never does), `tech.md` (stack, commands, rules such as Zod at the model boundary and decimal.js for money), `structure.md` (package layout and boundaries: duty math only in `duty-engine`, tariff data reshaped only in `tariff-data`), `no-model-math.md` (the model never computes, converts or rounds a figure; every displayed number carries `stated`, `computed` or `tariff` provenance) and `approval-gate.md` (approval bound to the draft hash, server-side 403 on export without it). `design-spooky.md` is included only for files under `apps/web/**` and points at `design/DESIGN.md` for visual values.
 
-**Specs** (`.kiro/specs/`). Seven features, each with `requirements.md` (numbered EARS-style requirements), `design.md` and `tasks.md`: `duty-calculator`, `tariff-data`, `tariff-mcp`, `notice-extraction`, `specimen-notices`, `exorcism-flow` and `accessibility-edge-cases`. Tasks name the test that covers them. 158 tasks are ticked; one is open (`exorcism-flow` task 12, the Bedrock cloud-use notice).
+**Specs** (`.kiro/specs/`). Ten features, each with `requirements.md` (numbered EARS-style requirements), `design.md` and `tasks.md`: `duty-calculator`, `tariff-data`, `tariff-mcp`, `notice-extraction`, `specimen-notices`, `exorcism-flow`, `accessibility-edge-cases`, `haunting-ux`, `seance-theme` and `plain-language-export`. Tasks name the test that covers them. 200 tasks are ticked and 14 are open; `test/writeup.test.ts` recounts them from the `tasks.md` files, so this line cannot go stale.
 
 **Hooks** (`.kiro/hooks/`). Four file-edit hooks, each asking the agent to check rather than fix:
 
