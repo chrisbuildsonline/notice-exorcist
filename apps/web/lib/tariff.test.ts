@@ -1,9 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { confirmationsFor } from './confirm';
 import { repoRoot } from './db';
+import { buildDraft } from './draft-builder';
+import { contentOf, ensureDraft } from './drafts';
+import { getNotice } from './intake';
+import { noticeView } from './notice-view';
 import { htsCandidates, openTariff, rulingsFor } from './tariff';
+import { freshDataDir, haunted } from './test-env';
 
 /** A tiny index built from the real tariff-data schema, so the queries run against the same tables. */
 function index(): DatabaseSync {
@@ -23,8 +29,12 @@ function index(): DatabaseSync {
   const code = db.prepare('INSERT INTO ruling_codes (number, code, heading) VALUES (?, ?, ?)');
   ruling.run('N362388', '2026-03-02', 'The tariff classification of kitchen towels from China', '6302.91.00', 'cotton terry kitchen towels', 'https://rulings.cbp.gov/ruling/N362388', 'x');
   code.run('N362388', '6302.91.00', '6302');
-  ruling.run('N351110', '2025-07-15', 'The tariff classification of bath linen', '6302.60.00', 'bath towels of cotton', 'https://rulings.cbp.gov/ruling/N351110', 'x');
+  // F20: titles as CBP writes them, since the goods words come from the title
+  ruling.run('N351110', '2025-07-15', 'Classification, country of origin and marking determination for a children’s hooded bath towel', '6302.60.00', 'bath towels of cotton', 'https://rulings.cbp.gov/ruling/N351110', 'x');
   code.run('N351110', '6302.60.00', '6302');
+  // the real ruling the demo cited for kitchen towels: same subheading, other goods, and the newest
+  ruling.run('N362359', '2026-07-07', 'The tariff classification of an exfoliating cloth from China', '6302.91.00.60', 'facial exfoliating cloth of cotton cheesecloth; toilet linen and kitchen linen', 'https://rulings.cbp.gov/ruling/N362359', 'x');
+  code.run('N362359', '6302.91.00.60', '6302');
   ruling.run('N282153', '2017-01-10', 'The tariff classification of a card wallet', '4202.32.10', 'card wallet laminated plastic', 'https://rulings.cbp.gov/ruling/N282153', 'x');
   code.run('N282153', '4202.32.10', '4202');
   db.exec("INSERT INTO rulings_fts(rulings_fts) VALUES('rebuild')");
@@ -75,8 +85,87 @@ describe('tariff index under Node (node:sqlite over the tariff-data index)', () 
 
   it('falls back to a text search when no ruling cites the heading, and never throws on FTS syntax', () => {
     const db = index();
-    expect(rulingsFor(db, { hts: '9403.60.80', description: 'card "wallet" NEAR(' }).map((x) => x.number)).toEqual(['N282153']);
+    // F20 R3.2: no printed code, so the text search may look in any chapter
+    expect(rulingsFor(db, { hts: null, description: 'card "wallet" NEAR(' }).map((x) => x.number)).toEqual(['N282153']);
     expect(htsCandidates(db, { hts: 'nonsense', description: '*"' })).toEqual([]);
+  });
+});
+
+describe('only rulings about the goods on the line (F20 R3)', () => {
+  const numbers = (q: { hts: string | null; description: string | null }) => rulingsFor(index(), q).map((x) => x.number);
+
+  it('kitchen towels never cite the exfoliating cloth ruling of the same subheading; towel rulings stay', () => {
+    const r = numbers({ hts: '6302.91.00', description: 'Cotton waffle-weave kitchen towels' });
+    expect(r).not.toContain('N362359');
+    expect(r).toEqual(['N362388', 'N351110']);
+  });
+
+  it('a goods word must be shared: plurals fold, and stop words and generic ruling words do not count', () => {
+    expect(numbers({ hts: '4202.32.10.00', description: 'Card wallets, outer surface of laminated plastic sheeting' })).toEqual(['N282153']);
+    expect(numbers({ hts: '6302.91.00', description: 'The tariff classification of goods from China' })).toEqual([]);
+    expect(numbers({ hts: '6302.91.00', description: null })).toEqual([]);
+  });
+
+  it('with a printed code, a text match stays in that code’s chapter', () => {
+    expect(numbers({ hts: '9403.60.80', description: 'card wallet' })).toEqual([]);
+  });
+
+  it('the line panel says so when no ruling matches the goods', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { createElement } = await import('react');
+    const { LinePanel } = await import('../components/LinePanel');
+    const line = { label: 'Line 1 · Acacia wood side tables', state: 'verified', stated: null, computed: null, difference: null, description: 'Acacia wood side tables', hts: '9403.60.80', rateText: 'Free', confirm: [], calc: null } as const;
+    const html = renderToStaticMarkup(createElement(LinePanel, { noticeId: 'n1', line: { ...line, confirm: [] }, backHref: '/', tariff: { candidates: [], rulings: [] }, className: '' }));
+    expect(html).toContain('No ruling in the index matches these goods.');
+  });
+});
+
+describe('the built index and the demo draft (F20 R3.4, R3.6)', () => {
+  beforeEach(() => {
+    freshDataDir();
+    delete process.env.EXTRACT_MODE;
+  });
+
+  const specimen = JSON.parse(readFileSync(join(repoRoot(), 'fixtures', 'specimens', 'specimen-2-form29.fields.json'), 'utf8')) as {
+    lines: { hts: string; description: string }[];
+  };
+  /** The goods words of a description, plurals folded: a check written apart from the one under test. */
+  const words = (s: string) => s.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !['the', 'and', 'for', 'with'].includes(w)).map((w) => w.replace(/s$/, ''));
+
+  it('every ruling listed for a specimen line names its goods, and line 1 never lists N362359', () => {
+    const db = openTariff();
+    expect(db, 'build the index first: bun run --cwd packages/tariff-data data:build').not.toBeNull();
+    try {
+      for (const l of specimen.lines) {
+        for (const r of rulingsFor(db!, l)) {
+          const goods = words(r.title.split(/ from /)[0]!);
+          expect(words(l.description).some((w) => goods.includes(w)), `${l.description} → ${r.number} ${r.title}`).toBe(true);
+        }
+      }
+      const line1 = rulingsFor(db!, specimen.lines[0]!).map((r) => r.number);
+      expect(line1).not.toContain('N362359');
+      expect(line1).toContain('N352117');
+    } finally {
+      db?.close();
+    }
+  });
+
+  it('the demo draft cites the panel’s first ruling for line 1, a towel ruling, never the exfoliating cloth', async () => {
+    const id = await haunted();
+    const draft = contentOf((await ensureDraft(id))!);
+    const cited = draft.citations.filter((c) => c.kind === 'ruling').map((c) => c.label);
+    const db = openTariff()!;
+    const first = rulingsFor(db, specimen.lines[0]!)[0]!;
+    db.close();
+    expect(cited).toEqual([`CROSS ${first.number} · ${first.title}`]);
+    expect(cited.join(' ')).not.toMatch(/N362359|exfoliating/);
+  });
+
+  it('a line with no matching ruling gets no ruling citation in the draft', async () => {
+    const id = await haunted();
+    const v = noticeView(getNotice(id)!, confirmationsFor(id));
+    const draft = buildDraft(v, v.assessment!.lines.map(() => ({ candidates: [], rulings: [] })));
+    expect(draft.citations.filter((c) => c.kind === 'ruling')).toEqual([]);
   });
 
   it('openTariff returns null when the index is not built', () => {

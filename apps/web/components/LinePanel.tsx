@@ -141,7 +141,7 @@ export function LinePanel(props: {
           <section className="mt-8">
             <Label>CROSS rulings</Label>
             {tariff === null || tariff.rulings.length === 0 ? (
-              <p className="mt-3 text-caption text-text-muted">{tariff === null ? 'The tariff index is not built on this server.' : 'No ruling in the index cites this heading.'}</p>
+              <p className="mt-3 text-caption text-text-muted">{tariff === null ? 'The tariff index is not built on this server.' : 'No ruling in the index matches these goods.'}</p>
             ) : (
               <ul className="mt-2 divide-y divide-line">
                 {tariff.rulings.map((r) => (
