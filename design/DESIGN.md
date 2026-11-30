@@ -14,6 +14,7 @@ The source of truth for every visual value in `apps/web`. If a value is not here
 - the séance (3.2): a deep ink-violet canvas with a violet glow while a screen is haunted; the paper, cards and panels turn into ink surfaces with a violet glow edge (F18), and the room lights up again when the reply is approved
 - glow, fog and the "calming" transition
 - the haunt layer (3.1): page mist, the first-load veil, the document aura, the possessed line (flicker, afterimage, ember wisp), materialising recomputed figures, and the fog lifting on approval
+- the exorcism moment (3.3, F22): on approval the notice's lines verify one by one under clearing fog, red wax seals stamp onto the disagreeing lines, and a small paper ghost peels out of the notice carrying the difference and floats away while the room lights
 - a small ghost glyph in the logo and the empty-state visual (it may float and blink)
 - the words *haunted*, *at peace*, *exorcise* in page titles, notice-level pills and empty states
 
@@ -134,6 +135,7 @@ The source of truth for every visual value in `apps/web`. If a value is not here
   - easings: `ease-out cubic-bezier(.2,.8,.2,1)`, `ease-in-out cubic-bezier(.65,0,.35,1)`
   - durations: `fast 120ms` (hover), `base 200ms` (state), `slow 320ms` (drawer/sheet), `calm 900ms`, `pulse-haunt 2.4s`, `pulse-unverified 3.6s`, `fog-drift 40s`
   - haunt layer (3.1): `veil-lift 1.6s` ease-out (once, first load), `mist-manifest 2.4s` (once), `mist-drift 70s` / `90s`, `flicker 1.4s` (once, then the pulse), `materialize 360ms` after `120ms`, `aura 2.4s`, `afterimage 3.2s`, `wisp 5.6s`, `ghost-bob 6s`, `ghost-blink 7s`, `exorcise 1.2s` (fog lifts) and `exorcise-ring 900ms`
+  - the exorcism moment (3.3): `stagger 260ms` per line, `line 900ms`, fog clear 700ms, settle 620ms, check 420ms, seal stamp 560ms, burn 900ms, ghost 1.8s (peel 500ms)
 
 ### 2.3 Type
 
@@ -285,7 +287,7 @@ The AI jury called the first pass "deliberately subtle". These effects make inbo
   - **Afterimage:** the stated figure (the wrong one) carries a drifting ghost double, a `text-shadow` of `ghost-haunt` that drifts over 3.2s: `3px -2px 6px var(--ghost-haunt), -2px 1px 0 rgba(20,22,28,.10)` to `-3px -3px 8px …, 2px 2px 0 …`. The glyphs themselves stay `ink`.
   - **Ember wisp:** a soft ember plume (`::after`, blurred radial `glow-haunt`, behind the row content) rises 20px from the row's top edge at most 0.5 opacity and fades, every 5.6s. It is kept that faint so the caption above the row stays ≥4.5:1 (measured from screenshots).
   - **Materialize:** the recomputed figure on the line, and the Recomputed and Difference tiles, appear out of the fog once: from opacity 0, `blur(6px)` and 4px low, over 360ms after 120ms, so they are fully readable by 480ms; the flicker carries on around them. The figure is in the DOM from the start; only its look animates.
-- **The exorcism** (Exorcise screen): the page mist sits at level 0.6 while the reply is a draft. When the approval is ticked and the server accepts it, the layer takes `data-exorcised`: the mist lifts 12% and fades to 0 over 1.2s, and a calm ring goes out once from the checkbox-card over 900ms: a `box-shadow`, so it never changes layout, from a `2px calm-edge` ring to a 28px spread of `glow-calm`, fading to 0. Unticking brings the mist back.
+- **The exorcism** (Exorcise screen): the page mist sits at level 0.6 while the reply is a draft. When the approval is ticked and the server accepts it, a calm ring goes out once from the checkbox-card over 900ms (a `box-shadow`, so it never changes layout, from a `2px calm-edge` ring to a 28px spread of `glow-calm`, fading to 0) and the ritual plays on the notice (3.3). Since F22 the layer takes `data-exorcised` when the ritual's ghost lets go of the paper (`leaving`), not at the tick: then the mist lifts 12% and fades to 0 over 1.2s. With reduced motion it is at once. Unticking brings the mist back.
 - **Ghost glyph:** the ghost inside the glyph bobs 2px over 6s and blinks (eyes scale to .1 for 120ms) every 7s.
 - **Reduced motion:** everything above is still, nothing is removed except motion.
   - The veil is hidden and nothing manifests or materialises: every layer is at its resting state from the first frame.
@@ -309,10 +311,46 @@ The AI jury still found the haunting weak on a light fintech page. So while a sc
 - **Denser fog:** the page mist takes `seance-mist`. Its vertical masks are denser: A runs 100% → 85% at 50% → 60% at the top, and B runs 100% → 80% at 45% → 30% at the top. The opacity function (3.1) and the drift are unchanged. The first-load veil takes `seance-veil`, so the page emerges from the dark and not from a white flash.
 - **The paper burns:** `aura-haunt` becomes `seance-aura-haunt` and `glow-haunt` becomes `seance-glow-haunt` (also used by the haunted pill, the kind icon and the wisp). The keyframes are those of 3 and 3.1.
 - **Inbox hero:** on the empty Inbox the Notices list drops its card, so the hero sits straight on the séance canvas: the ghost glyph in `seance-ink` with a `drop-shadow(0 0 14px seance-halo)`, the headline, the line, the `Try a specimen` pill and the tilted specimen paper with its ember aura. The `Add a notice` card is an ink surface beside it, and the specimen paper is an ink surface too.
-- **The exorcism lights the room:** when the approval is accepted the fog lifts and the room comes back to calm. Every swapped token (canvas, canvas glow, surfaces, text, accent, status hues, mist colour) fades back to its light value over `calm` 900ms ease-out, so the dark cards turn into lit paper instead of flashing white, while the mist lifts over 1.2s and the calm ring goes out (3.1). The tokens are registered colours (`@property`), so one transition on the root carries every element. Unticking brings the séance back over the same 900ms.
+- **The exorcism lights the room:** when the ritual's ghost leaves the notice (3.3, `leaving`; at once with reduced motion) the fog lifts and the room comes back to calm. It is the ending of the ritual, never a flip on navigation: every haunted screen, the Exorcise screen and phone included, stays in the séance until then. Every swapped token (canvas, canvas glow, surfaces, text, accent, status hues, mist colour) fades back to its light value over `calm` 900ms ease-out, so the dark cards turn into lit paper instead of flashing white, while the mist lifts over 1.2s and the calm ring goes out (3.1). The tokens are registered colours (`@property`), so one transition on the root carries every element. Unticking brings the séance back over the same 900ms.
 - **Full height:** the canvas glows (`background-attachment:fixed`) and the page mist (`position:fixed`) belong to the viewport, so on a scrolled tall page they are there at every scroll position. A full-page capture draws fixed layers in its first viewport only, so screenshots of tall séance pages are taken with the viewport set to the page height.
 - **Reduced motion:** the séance has no motion of its own. The glows are static and the mist rests (3.1). Approval lights the room at once, with no fade. `document.getAnimations()` stays empty.
 - **AA:** every séance text token is ≥4.5:1 on the *fogged* canvas and on the *fogged surface* (2.1), the worst cases. The ring is ≥3:1 on both. Every séance status word is ≥4.5:1 on its tint, `seance-ink` on every tint is ≥4.5:1 and every edge is ≥3:1 on `seance-surface`.
+
+### 3.3 The exorcism moment (F22)
+
+The AI jury still read the haunting as a dark theme with fog that flips to light on approval. So the approval is now a moment on the notice itself: a short ritual on a `The notice` card on the Exorcise screen, ending in the lit room. Code: `components/NoticeRitual.tsx`, `lib/ritual.ts`, the block marked `ritual` in `globals.css`.
+
+**Tokens** (defined once, the same in the séance and lit, so they need no séance stand-in):
+
+| Token | Value | Use | Contrast |
+|---|---|---|---|
+| `seal-wax-hi` | `#c2303a` | wax highlight stop (top left) | seal-ink 5.0 |
+| `seal-wax` | `#a51d2a` | wax body stop | seal-ink 6.8 |
+| `seal-wax-rim` | `#6a0f19` | wax rim stop | seal-ink 11.2 |
+| `seal-ink` | `#fff1e6` | the seal's direction word and amount, and the impressed ring at .32 | ≥5.0 on every stop |
+| `ghost-paper` | `#f7f4ec` | the paper ghost's sheet | ghost-ink 14.4 |
+| `ghost-fold` | `#e2dac6` | its folded corner | ghost-ink 11.4 |
+| `ghost-ink` | `#241f38` | its eyes, amount and word; its edge and rules at .16 | - |
+| `ritual-fog` | `rgba(124,112,196,.45)` | the fog wisps behind each line before the ritual (masked by the page mist's noise, so most of the band is thinner) | at full strength on `seance-surface`: seance-ink 8.7, text-secondary 6.2; on `seance-haunt-bg`: 7.8 / 5.5. Line text is ink or text-secondary only |
+
+The seal's red is wax, not a status hue: it is drawn only as the seal, never on a line tint, a pill, a link or a button. The burning line keeps the `haunt` ember.
+
+**The card** (`section` named "The notice", ink surface, radius `lg`, `raised`): label `THE NOTICE`, the notice title (`body` 500, one line) and the notice-level pill (`! Haunted · n`, then `✓ At peace` from `leaving`). One row per assessed line: grid `1fr 56px` (desktop `1fr 64px`), min-height 64, radius `sm`. On desktop the label and the figures share one line (figures right-aligned); on phone the figures go under the label. The left column holds the label (`caption` `text-secondary`, one line with an ellipsis and the full text in `title`), the stated `<Figure>` and, on a disagreeing line, `→` and the recomputed `<Figure>` (they wrap in the column, never under the slot); an unsupported line adds its `⊘ Not checked` pill; every line has its state in words for screen readers ("Verified", "Mismatch: the notice states $57.96 less than the engine computes"). The 56px slot on the right holds the mark and nothing else, so a mark never covers a figure.
+- **Placement:** the card opens the main column, above the reply draft (desktop and phone), so the notice is the first thing on the screen after the title and the approval checkbox stays above the fold in the side column. When the approval is accepted and the card is less than half on screen (the user scrolled down to read the draft), it scrolls to the centre, smoothly only with motion allowed.
+
+**Haunted** (the reply is a draft): each row sits in `ritual-fog` wisps (the page mist's fractal noise as a mask, a different patch per line, faded at the ends; behind the text by stacking, drifting 2.5% over 9s); a disagreeing row has the `haunt-bg` tint, the 3px `haunt-edge` bar and the 2.4s `pulse-h` glow, and its slot a 36px dashed `haunt-edge` ring with `!` in `haunt-fg` where the seal will go. Checks are hidden.
+
+**Playing** (the server accepted the approval; line *i* starts at *i* × `stagger` 260ms):
+- 0ms: the wisps blow off sideways (`translateX(26%) scaleX(1.35)`, blurring to 10px, fading) over 700ms.
+- +140ms: the ink settles: the text blurs 1px and lifts 1px at 35%, then is sharp, over 620ms.
+- A matching line, +360ms: the check (24px, `calm-bg` disc, `calm-fg` 2px stroke) scales in from .6 over 420ms and its stroke draws over 380ms.
+- A disagreeing line, +280ms: the row burns (its ember ring flares wax-red, a 44px glow, then the tint and glow fade out over 900ms) and at +300ms the **seal** stamps: from `scale(2.4) rotate(-34deg)` and blurred, overshooting to `.92`, to rest at `rotate(-12deg)` over 560ms with `cubic-bezier(.3,1.45,.5,1)`. The seal is a 56px (desktop 64px) wax blob (a radial gradient of the three wax stops, two soft drop shadows), an impressed ring, the direction word (`over` when the notice states more than the engine, `under` when less; 7.5px 700 caps) and the line's difference (11px 700 tabular, smaller for long amounts), both `seal-ink`. Never "refund", "credit" or "recovered": an undercharge is called one.
+- After the last line ends ((*n* − 1) × 260 + 900ms) the **paper ghost** (76px wide, 96px on desktop: a sheet with a folded corner and a sheet-ghost hem, two ink eyes, the total difference and the word `exorcised`) rises out of the card's top edge, its hem overlapping the paper by 20px: flat (`scale(.7,.12)`) to upright over 500ms (the peel), then it floats up and left 232px with a slight sway, fading out, over the rest of its 1.8s. A violet `seance-halo` drop shadow lifts it off the dark. It carries the engine's difference on the printed total, or the one sealed line's; with nothing sealed there is no ghost.
+- **Leaving** (the peel is done): the room lights (3.2, 900ms) and the mist lifts (3.1) while the ghost floats away; the pill turns `✓ At peace`.
+- **Settled** (the ghost's float is done, or at once): the ghost is removed; the fog is gone; checks drawn; seals at rest; the burning stops; a summary under a hairline, `role=status`: `✓ 1 line sealed into your reply.` (`calm-fg` 600) `Its total is off by $57.96 computed: the notice states less than the engine computes.`
+- JS sets only `data-ritual` (timers from `lib/ritual.ts` `timeline()`, whose constants equal `--stagger`, `--line`, `--peel`, `--ghost`). An untick or an edit cancels it and the card is haunted again; each new accepted approval replays it once; an approved draft opened later is settled at once.
+
+**Reduced motion:** no ritual: approval goes straight to settled (no ghost) and the room is lit at once; `document.getAnimations()` stays empty.
 
 ## 4. Components
 
@@ -470,6 +508,7 @@ The AI jury still found the haunting weak on a light fintech page. So while a sc
                                                          └──────────────────────────────┘
 ```
 
+- `The notice` ritual card (3.3) opens the main column, above the reply draft.
 - The single primary pill (`Export PDF`) sits in the header. It is disabled until approved.
 - After approval: the pill becomes `✓ Approved` and the export pill is enabled.
 - **After export** (F20): the helper line under `Export PDF` becomes a status, `✓ PDF exported · notice-reply-9f3c1a2b.pdf`: the `✓` and the words in `calm-fg` (the approval is calm, 3), the file name in mono `text-muted`, `role=status`. The pill itself stays the one near-black pill and can export again. An edit that clears the approval clears the status too, since the file no longer matches the text. A failed export says so in the toast and sets no status.
@@ -536,6 +575,9 @@ Use this checklist against screenshots.
 - [ ] A haunted notice or Inbox does not read as haunted at a glance: no visible mist, no aura, no possessed line (3.1).
 - [ ] The haunt layer appears on an at-peace notice, or after the reply is approved.
 - [ ] A haunted notice or Inbox hero is drawn on a light canvas, or an at-peace notice or approved reply is still dark (3.2).
+- [ ] Approval flips the room to light at the tick instead of at the end of the ritual, or any screen flips theme on navigation (3.3).
+- [ ] The seals on the ritual card do not number the disagreeing lines, a seal or the ghost covers a figure once settled, or the ghost widens the page (3.3).
+- [ ] Any copy calls an undercharge money back: "refund", "credit" or "recovered" (3.3).
 
 **Approval and export**
 - [ ] `Export PDF` is clickable before approval, or after an edit to an approved draft.

@@ -222,6 +222,88 @@ html:has(.calc-drawer[open]) { overflow:hidden; }
 /* Toast, DESIGN.md 4: slides up 12px and fades in over 200ms. */
 .toast-in { animation:toast-in 200ms var(--ease-out); }
 @keyframes toast-in  { from { opacity:0; transform:translateY(12px); } }
+
+/* ritual */
+/* F22, the exorcism moment (DESIGN.md 3.3): the notice on the Exorcise screen. While the reply is a draft its lines sit
+   under fog and the wrong ones burn. When the approval is accepted the lines verify one by one (--i × --stagger): the
+   fog blows off, the ink settles, a check draws or a red wax seal stamps; then a paper ghost peels out of the paper's
+   top edge carrying the total and floats away (after --n lines) while the room lights. JS only sets data-ritual. */
+:root {
+  --stagger:260ms; --line:900ms; --peel:500ms; --ghost:1800ms;
+  --seal-wax-hi:#c2303a; --seal-wax:#a51d2a; --seal-wax-rim:#6a0f19; --seal-ink:#fff1e6; --seal-ring:rgba(255,241,230,.32);
+  --ghost-paper:#f7f4ec; --ghost-fold:#e2dac6; --ghost-ink:#241f38; --ghost-edge:rgba(36,31,56,.16);
+  --ritual-fog:rgba(124,112,196,.45);
+}
+/* The stamp starts large and the burn glows wide: clipped sideways just past the card, so a phone never scrolls
+   sideways. Upwards stays open for the ghost. */
+.ritual { overflow-x:clip; overflow-clip-margin:12px; }
+.ritual-line { isolation:isolate; }
+.ritual-ink { z-index:1; }
+/* The fog band sits behind the line's text, so it never lowers contrast: violet wisps (the page mist's noise as a mask,
+   each line a different patch of it), densest in the middle of the line, drifting a little while haunted. */
+.ritual-fog {
+  position:absolute; inset:-14px -12px; z-index:-1; pointer-events:none; background-color:var(--ritual-fog);
+  mask-image:var(--noise-a), radial-gradient(closest-side, #000 30%, transparent 100%);
+  mask-size:420px 420px, 100% 100%; mask-repeat:repeat, no-repeat; mask-composite:intersect;
+  mask-position:calc(var(--i) * 137px) calc(var(--i) * 61px), center;
+  animation:ritual-fog-drift 9s var(--ease-in-out) calc(var(--i) * -1.3s) infinite alternate;
+}
+@keyframes ritual-fog-drift { from { transform:translateX(-2.5%); } to { transform:translateX(2.5%); } }
+.ritual-line[data-seal]::before { content:""; position:absolute; inset:10px auto 10px 0; width:3px; border-radius:3px; background:var(--color-haunt-edge); }
+.ritual[data-ritual=haunted] .ritual-line[data-seal] { background:var(--color-haunt-bg); animation:pulse-h 2.4s var(--ease-in-out) infinite alternate; }
+.ritual-unsealed { border:1.5px dashed var(--color-haunt-edge); box-shadow:0 0 14px var(--glow-haunt); }
+/* The quiet check: drawn in the end state, hidden while haunted. */
+.check-disc { fill:var(--color-calm-bg); }
+.check-path { stroke:var(--color-calm-fg); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:0; }
+.ritual[data-ritual=haunted] .ritual-check { opacity:0; }
+/* The red wax seal, at rest a little turned, pressed into its own slot so it never covers a figure. */
+.ritual-seal { overflow:visible; transform:rotate(-12deg); filter:drop-shadow(0 1.5px 1px rgba(40,4,8,.5)) drop-shadow(0 6px 12px rgba(120,16,28,.32)); }
+.seal-stop-hi { stop-color:var(--seal-wax-hi); }
+.seal-stop { stop-color:var(--seal-wax); }
+.seal-stop-rim { stop-color:var(--seal-wax-rim); }
+.seal-ring { stroke:var(--seal-ring); stroke-width:1.2; }
+.seal-word { fill:var(--seal-ink); font-family:var(--font-sans); font-size:7.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.seal-amount { fill:var(--seal-ink); font-family:var(--font-sans); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+/* The paper ghost: its hem overlaps the paper's top edge, so it rises out of the notice. */
+.ritual-ghost {
+  position:absolute; right:24px; bottom:calc(100% - 20px); z-index:5; width:76px; overflow:visible; pointer-events:none; opacity:0;
+  transform-origin:50% 100%; filter:drop-shadow(0 0 16px var(--seance-halo)) drop-shadow(0 10px 14px rgba(4,3,12,.3));
+  animation:ritual-ghost var(--ghost) var(--ease-in-out) calc((var(--n) - 1) * var(--stagger) + var(--line)) both;
+}
+@media (min-width: 768px) { .ritual-ghost { width:96px; right:44px; } }
+.ghost-sheet { fill:var(--ghost-paper); stroke:var(--ghost-edge); stroke-width:1; }
+.ghost-fold { fill:var(--ghost-fold); }
+.ghost-eye { fill:var(--ghost-ink); }
+.ghost-rule { stroke:var(--ghost-edge); stroke-width:1; }
+.ghost-amount { fill:var(--ghost-ink); font-family:var(--font-sans); font-size:10.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+.ghost-word { fill:var(--ghost-ink); font-family:var(--font-sans); font-size:5.4px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; }
+.ritual[data-ritual=leaving] .ritual-fog, .ritual[data-ritual=settled] .ritual-fog { display:none; }
+/* Playing: each line in turn. */
+.ritual[data-ritual=playing] .ritual-fog { animation:ritual-fog-clear 700ms var(--ease-out) calc(var(--i) * var(--stagger)) both; }
+.ritual[data-ritual=playing] .ritual-ink { animation:ritual-settle 620ms var(--ease-out) calc(var(--i) * var(--stagger) + 140ms); }
+.ritual[data-ritual=playing] .ritual-check { animation:ritual-check-in 420ms var(--ease-out) calc(var(--i) * var(--stagger) + 360ms) both; }
+.ritual[data-ritual=playing] .check-path { animation:ritual-check-draw 380ms var(--ease-out) calc(var(--i) * var(--stagger) + 460ms) both; }
+.ritual[data-ritual=playing] .ritual-seal { animation:ritual-stamp 560ms cubic-bezier(.3,1.45,.5,1) calc(var(--i) * var(--stagger) + 300ms) both; }
+.ritual[data-ritual=playing] .ritual-line[data-seal] { animation:ritual-burn 900ms var(--ease-out) calc(var(--i) * var(--stagger) + 280ms) both; }
+@keyframes ritual-fog-clear { from { opacity:1; transform:none; filter:none; } to { opacity:0; transform:translateX(26%) scaleX(1.35); filter:blur(10px); } }
+@keyframes ritual-settle { 0% { filter:none; } 35% { opacity:.85; transform:translateY(-1px); filter:blur(1px); } 100% { opacity:1; transform:none; filter:none; } }
+@keyframes ritual-check-in { from { opacity:0; transform:scale(.6); } to { opacity:1; transform:none; } }
+@keyframes ritual-check-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes ritual-stamp { 0% { opacity:0; transform:scale(2.4) rotate(-34deg); filter:blur(2px); } 55% { opacity:1; transform:scale(.92) rotate(-9deg); filter:none; } 100% { opacity:1; transform:scale(1) rotate(-12deg); filter:drop-shadow(0 1.5px 1px rgba(40,4,8,.5)) drop-shadow(0 6px 12px rgba(120,16,28,.32)); } }
+@keyframes ritual-burn {
+  from { background-color:var(--color-haunt-bg); box-shadow:0 0 0 2px rgba(232,89,12,.6), 0 0 32px 6px var(--glow-haunt); }
+  30%  { background-color:var(--color-haunt-bg); box-shadow:0 0 0 2px rgba(194,48,58,.75), 0 0 44px 10px rgba(194,48,58,.42); }
+  to   { background-color:transparent; box-shadow:0 0 0 0 transparent; }
+}
+@keyframes ritual-ghost {
+  0%   { opacity:0; transform:translateY(34px) scale(.7, .12); }
+  10%  { opacity:1; }
+  28%  { opacity:1; transform:translateY(-6px) scale(1) rotate(-5deg); }
+  52%  { opacity:1; transform:translate(-12px, -72px) rotate(4deg); }
+  78%  { opacity:.75; transform:translate(-30px, -150px) rotate(-3deg); }
+  100% { opacity:0; transform:translate(-44px, -232px) rotate(6deg); }
+}
+/* /ritual */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior:auto; }
   *, *::before, *::after { animation:none !important; transition-duration:0ms !important; }

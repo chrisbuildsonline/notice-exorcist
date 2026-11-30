@@ -210,3 +210,48 @@ describe('contrast of the DESIGN.md pairs', () => {
     expect(contrast('ink', `${s}-bg`)).toBeGreaterThanOrEqual(floor);
   });
 });
+
+// F22, DESIGN.md 3.3: the wax seal and the paper ghost are the same in the séance and lit, so they are checked once.
+describe('the exorcism moment (DESIGN.md 3.3)', () => {
+  const ritualValue = (name: string) => {
+    const v = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})\\s*;`, 'i').exec(globalsCss)?.[1];
+    if (!v) throw new Error(`no --${name} in globals.css`);
+    return v.toLowerCase();
+  };
+  const cell = (token: string) => row(token)[4]!;
+  const rgba = (name: string) => {
+    const m = new RegExp(`--${name}:\\s*rgba\\((\\d+),(\\d+),(\\d+),([\\d.]+)\\)`).exec(globalsCss);
+    if (!m) throw new Error(`no --${name} rgba in globals.css`);
+    return { rgb: [Number(m[1]), Number(m[2]), Number(m[3])] as Rgb, a: Number(m[4]) };
+  };
+  const over = (top: { rgb: Rgb; a: number }, base: Rgb): Rgb => base.map((c, i) => Math.round(top.a * top.rgb[i]! + (1 - top.a) * c)) as Rgb;
+
+  it.each([
+    ['seal-wax-hi', /seal-ink ([\d.]+)/],
+    ['seal-wax', /seal-ink ([\d.]+)/],
+    ['seal-wax-rim', /seal-ink ([\d.]+)/],
+  ] as const)('seal-ink on %s is as documented and at least 4.5', (stop, re) => {
+    const r = ratio(rgbOf(ritualValue('seal-ink')), rgbOf(ritualValue(stop)));
+    expect(Math.round(r * 10) / 10).toBe(documented(cell(stop), re));
+    expect(r).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('ghost-ink on the ghost paper and its fold is as documented', () => {
+    const ink = rgbOf(ritualValue('ghost-ink'));
+    expect(Math.round(ratio(ink, rgbOf(ritualValue('ghost-paper'))) * 10) / 10).toBe(documented(cell('ghost-paper'), /ghost-ink ([\d.]+)/));
+    expect(Math.round(ratio(ink, rgbOf(ritualValue('ghost-fold'))) * 10) / 10).toBe(documented(cell('ghost-fold'), /ghost-ink ([\d.]+)/));
+  });
+
+  it('line text stays readable on the fog wisps at full strength, on a séance surface and on a burning row', () => {
+    const fog = rgba('ritual-fog');
+    const doc = cell('ritual-fog');
+    const onSurface = over(fog, rgbOf(seanceValue('surface')));
+    const onHaunt = over(fog, rgbOf(seanceValue('haunt-bg')));
+    const [inkS, secS, inkH, secH] = [...doc.matchAll(/(\d+(?:\.\d+)?)/g)].map((m) => Number(m[1])).filter((n) => n > 1 && n < 30).slice(-4);
+    expect(Math.round(ratio(rgbOf(seanceValue('ink')), onSurface) * 10) / 10).toBe(inkS);
+    expect(Math.round(ratio(rgbOf(seanceValue('text-secondary')), onSurface) * 10) / 10).toBe(secS);
+    expect(Math.round(ratio(rgbOf(seanceValue('ink')), onHaunt) * 10) / 10).toBe(inkH);
+    expect(Math.round(ratio(rgbOf(seanceValue('text-secondary')), onHaunt) * 10) / 10).toBe(secH);
+    for (const r of [inkS, secS, inkH, secH]) expect(r).toBeGreaterThanOrEqual(4.5);
+  });
+});
