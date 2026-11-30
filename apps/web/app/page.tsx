@@ -40,6 +40,7 @@ export default async function InboxPage() {
         <InboxHeading
           total={total}
           caption={inboxCaption(views)}
+          hero={!empty}
           action={
             empty ? null : (
               <div className="flex shrink-0 items-center gap-3">

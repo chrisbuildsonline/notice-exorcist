@@ -52,16 +52,27 @@ export function SpecimenPill() {
  * The Inbox title and caption, with the amount at stake only when the engine computed one (R4.3): no notices means
  * nothing was checked, so no figure, not `$0.00`.
  */
-export function InboxHeading({ total, caption, action }: { total: FigureJson | null; caption: string; action?: ReactNode }) {
+export function InboxHeading({ total, caption, action, hero = false }: { total: FigureJson | null; caption: string; action?: ReactNode; hero?: boolean }) {
   return (
     <div className="flex items-start justify-between gap-6 pt-4 md:pt-6">
       <div>
         <h1 tabIndex={-1} className="text-title outline-none">
           Inbox
         </h1>
+        {/* F23: with notices, one line says what the product does (the empty Inbox has its own hero). */}
+        {hero ? (
+          <p data-testid="inbox-hero" className="mt-2 max-w-xl text-body text-text-secondary">
+            Forward or upload a customs notice. Every duty and fee is recomputed in code, and every reply is a cited draft you approve.
+          </p>
+        ) : null}
         {total ? (
-          <div data-testid="at-stake" className="mt-4">
-            <Figure {...total} size="display" />
+          <div data-testid="at-stake" role="group" aria-labelledby="at-stake-label" className="mt-6">
+            <p id="at-stake-label" className="text-label uppercase text-text-muted">
+              Recomputed duty and fees
+            </p>
+            <div className="mt-1">
+              <Figure {...total} size="display" />
+            </div>
           </div>
         ) : null}
         <p className="mt-2 text-caption text-text-muted">{caption}</p>

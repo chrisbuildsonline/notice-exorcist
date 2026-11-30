@@ -21,18 +21,23 @@ export function totalAtStake(views: NoticeView[]): FigureJson | null {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** "at stake across 2 haunted notices · 1 at peace" */
+/**
+ * "recomputed across 3 notices: 2 haunted · 1 at peace". The figure above it is the engine's recomputed duty and fees
+ * (F23), and a notice that could not be read is counted on its own, never as haunted.
+ */
 export function inboxCaption(views: NoticeView[]): string {
   if (views.length === 0) return 'No notices yet';
   const count = (k: string) => views.filter((v) => v.assessment?.status.kind === k).length;
   const reading = views.filter((v) => v.status === 'reading').length;
+  const failed = views.filter((v) => v.status === 'failed').length;
   const parts = [
-    count('haunted') && plural(count('haunted'), 'haunted notice', 'haunted notices'),
+    count('haunted') && `${count('haunted')} haunted`,
     count('unverified') && `${count('unverified')} unverified`,
     count('at_peace') && `${count('at_peace')} at peace`,
     reading && `${reading} reading`,
+    failed && `${failed} couldn’t read`,
   ].filter(Boolean);
-  return `at stake across ${parts.join(' · ') || plural(views.length, 'notice', 'notices')}`;
+  return `recomputed across ${plural(views.length, 'notice', 'notices')}: ${parts.join(' · ')}`;
 }
 
 /** "just now", "5m", "2h", "3d" */

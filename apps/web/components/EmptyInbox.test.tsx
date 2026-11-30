@@ -62,7 +62,18 @@ describe('EmptyInbox (R4)', () => {
     expect(head).toContain('Inbox');
     expect(head).not.toContain('$');
     expect(head).not.toContain('at-stake');
-    const withTotal = renderToStaticMarkup(<InboxHeading total={fig('750.82', 'computed')} caption="at stake across 1 haunted notice" />);
+    const withTotal = renderToStaticMarkup(<InboxHeading total={fig('750.82', 'computed')} caption="recomputed across 1 notice: 1 haunted" />);
     expect(withTotal).toContain('$750.82');
+  });
+
+  it('with notices: one line says what the product does, and the figure is labelled as the recomputed total (F23)', () => {
+    const head = renderToStaticMarkup(<InboxHeading total={fig('750.82', 'computed')} caption="recomputed across 1 notice: 1 haunted" hero />);
+    const text = head.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(head).toMatch(/data-testid="inbox-hero"/);
+    expect(text).toContain('Forward or upload a customs notice. Every duty and fee is recomputed in code, and every reply is a cited draft you approve.');
+    expect(/<p[^>]*id="at-stake-label"[^>]*>([^<]*)</.exec(head)?.[1]).toBe('Recomputed duty and fees');
+    expect(head).toMatch(/aria-labelledby="at-stake-label"/);
+    // the empty Inbox has its own hero, so no line there
+    expect(renderToStaticMarkup(<InboxHeading total={null} caption="No notices yet" />)).not.toContain('inbox-hero');
   });
 });
