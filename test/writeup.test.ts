@@ -78,6 +78,7 @@ describe('docs/DEVPOST.md', () => {
 
   it('quotes the test counts of the current full run, not an old one (F24)', () => {
     expect(devpost).not.toContain('801 Vitest tests');
+    expect(devpost).not.toContain('999 Vitest tests');
     expect(devpost).not.toContain('105 Playwright');
   });
 
