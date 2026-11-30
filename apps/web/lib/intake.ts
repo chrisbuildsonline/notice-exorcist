@@ -95,12 +95,20 @@ export function fileSpecimen(id = SPECIMENS[0]!.id) {
   return fileNotice({ bytes: new Uint8Array(readFileSync(s.path)), filename: s.filename, source: 'specimen' });
 }
 
-/** The newest notice filed from this bundled specimen (not an upload of the same file) that did not fail, or null. */
+/**
+ * The newest notice filed from this bundled specimen (not an upload of the same file) that did not fail and has no
+ * confirmed value yet, or null. A copy whose values were confirmed is the user's work at a later step: reopening it
+ * would skip the confirm step, so the caller files a fresh copy instead.
+ */
 export function filedSpecimen(id = SPECIMENS[0]!.id): string | null {
   const s = SPECIMENS.find((x) => x.id === id);
   if (!s) return null;
   const row = getDb()
-    .prepare("SELECT id FROM notices WHERE source = 'specimen' AND filename = ? AND status != 'failed' ORDER BY created_at DESC, rowid DESC LIMIT 1")
+    .prepare(
+      `SELECT id FROM notices n WHERE source = 'specimen' AND filename = ? AND status != 'failed'
+       AND NOT EXISTS (SELECT 1 FROM confirmations c WHERE c.notice_id = n.id)
+       ORDER BY created_at DESC, rowid DESC LIMIT 1`,
+    )
     .get(s.filename) as { id: string } | undefined;
   return row?.id ?? null;
 }
