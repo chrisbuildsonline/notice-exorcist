@@ -4,24 +4,25 @@ The source of truth for every visual value in `apps/web`. If a value is not here
 
 ## 1. Principles
 
-1. **A finance product that happens to be haunted.** It should read like current fintech or document-review work (refs 02, 04, 05). The haunting shows up in four places only: the **glow** on uncertain lines (and the possessed line, 3.1), the **fog** over the page and the document while anything is unverified, the **exorcism** when the reply is approved, and the **copy** in headings and notice-level states. It must read as haunted at a glance (F15), from the effects, never from props.
+1. **A finance product that happens to be haunted.** It should read like current fintech or document-review work (refs 02, 04, 05). The haunting shows up in five places only: the **séance** canvas (3.2) while anything is haunted, the **glow** on uncertain lines (and the possessed line, 3.1), the **fog** over the page and the document while anything is unverified, the **exorcism** when the reply is approved, and the **copy** in headings and notice-level states. It must read as haunted at a glance (F15, F17), from the effects, never from props.
 2. **One thing first.** Every screen opens with a title, a status, or the one primary action. Nothing comes before them.
 3. **Numbers are the heroes, and every number names its source.** Figures are large, tabular, and always tagged `stated`, `computed` or `tariff` (`no-model-math.md`). A number with no source is never drawn.
 4. **Calm is the goal.** Verifying a line removes colour. A finished notice is mostly white and grey.
 5. **Nothing leaves without approval.** The export control looks and is disabled until the user approves the exact text (`approval-gate.md`).
 
 **Spooky budget. These are allowed:**
+- the séance (3.2): a deep ink-violet canvas with a violet glow while a screen is haunted; the paper and cards stay lit on it
 - glow, fog and the "calming" transition
 - the haunt layer (3.1): page mist, the first-load veil, the document aura, the possessed line (flicker, afterimage, ember wisp), materialising recomputed figures, and the fog lifting on approval
 - a small ghost glyph in the logo and the empty-state visual (it may float and blink)
 - the words *haunted*, *at peace*, *exorcise* in page titles, notice-level pills and empty states
 
 **Never:**
-- black/orange page themes, bats, drips, cobwebs or decorative display fonts
+- pure-black (`#000`) or orange pages, bats, drips, cobwebs or decorative display fonts. The séance canvas is a cool ink-violet, and orange appears only as the status glow of a disagreeing line.
 - spooky words on line-level, calculation or legal text. Those stay literal ("Disagrees", "Mismatch", "Not legal advice").
 
 **Conflicts with `.kiro/steering` (the hard rules win):**
-- `design-spooky.md` says the accent is "used for the glow". Here the accent is only for links, selection, focus and charts. Glows use the **status** hues.
+- `design-spooky.md` says the accent is "used for the glow". Here the accent is only for links, selection, focus and charts. Glows on lines, pills and the paper use the **status** hues. The one exception is the séance atmosphere (3.2): the violet glow on the canvas, the halo round the primary pill and the hero ghost. It never touches a line, a status pill or a figure.
 - `design-spooky.md` lists 5 pill states. This system has 7: it adds `needs-confirmation` and `unsupported`.
 - `approval-gate.md` says approval is an "Approve button click". Here it is an **explicit approval checkbox-card** labelled "I approve this exact draft". It is unchecked by default and bound to the content hash. It counts as the explicit user action, and the gate's server rules still apply in full.
 
@@ -65,6 +66,27 @@ The source of truth for every visual value in `apps/web`. If a value is not here
 | `aura-haunt` | `rgba(232,89,12,.18)` | ember aura around a document with a disagreeing line |
 | `aura-unverified` | `rgba(245,179,0,.18)` | amber aura around a document with only unverified lines |
 | `ghost-haunt` | `rgba(232,89,12,.45)` | the afterimage on a possessed (stated) figure |
+
+**Séance** (3.2, F17). Used only while a screen is haunted. Each one stands in for the light token named in its row, on the canvas only. The surfaces keep the light tokens above. *Fogged* is the worst case behind canvas text: `seance-glow` and both mist layers at full strength over `seance-canvas`.
+
+| Token | Value | Stands in for | Contrast |
+|---|---|---|---|
+| `seance-canvas` | `#0d0b18` | `canvas` (deep ink-violet, not black) | - |
+| `seance-ink` | `#f3f0ff` | `ink` as text on the canvas: titles, display figures, the logo | 17.4 canvas / 9.9 fogged |
+| `seance-text-secondary` | `#cfcae6` | `text-secondary` | 12.3 canvas / 7.0 fogged |
+| `seance-text-muted` | `#b0aacb` | `text-muted` | 8.8 canvas / 5.0 fogged |
+| `seance-accent` | `#b3a6ff` | `accent`: links and the focus ring on the canvas | 9.1 canvas / 5.2 fogged |
+| `seance-accent-hover` | `#d8d1ff` | `accent-700` (on the dark canvas, hover goes lighter) | - |
+| `seance-surface-muted` | `#211c36` | `surface-muted`: provenance chips and wells on the canvas | text-secondary 10.3 on it |
+| `seance-line` | `#2b2545` | `line` | - |
+| `seance-disabled-bg` / `seance-disabled-fg` | `#231e38` / `#8f89ab` | disabled controls on the canvas (exempt from AA, paired with muted helper text) | - |
+| `seance-glow` | `rgba(91,61,245,.20)` | the violet glow on the canvas (the accent hue, as atmosphere) | - |
+| `seance-mist` | `rgba(124,112,196,.18)` | `mist-veil`: the page mist goes violet | - |
+| `seance-veil` | `rgba(13,11,24,.94)` | `mist-veil` for the first-load veil: the page emerges from the dark | - |
+| `seance-aura-haunt` | `rgba(232,89,12,.32)` | `aura-haunt`: the paper burns brighter on the dark | - |
+| `seance-glow-haunt` | `rgba(232,89,12,.42)` | `glow-haunt`: the possessed line's halo | - |
+| `seance-halo` | `rgba(91,61,245,.55)` | violet halo of the primary pill and the hero ghost | - |
+| `seance-edge` | `rgba(179,166,255,.34)` | 1px edge of the near-black pill, so it reads on the dark | - |
 
 **How this fits "one accent".**
 - Violet is the only colour that means "you can act on this or it is selected". Status hues appear **only** as pills, row tints, 3px edges, glows and status icons.
@@ -134,6 +156,13 @@ The source of truth for every visual value in `apps/web`. If a value is not here
   --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.65,0,.35,1);
   --mist-veil:rgba(255,255,255,.78); --mist-shade:rgba(84,94,128,.10);
   --aura-haunt:rgba(232,89,12,.18); --aura-unverified:rgba(245,179,0,.18); --ghost-haunt:rgba(232,89,12,.45);
+  /* The séance, 3.2: only swapped in while a screen is haunted */
+  --seance-canvas:#0d0b18; --seance-ink:#f3f0ff; --seance-text-secondary:#cfcae6; --seance-text-muted:#b0aacb;
+  --seance-accent:#b3a6ff; --seance-accent-hover:#d8d1ff; --seance-surface-muted:#211c36; --seance-line:#2b2545;
+  --seance-disabled-bg:#231e38; --seance-disabled-fg:#8f89ab;
+  --seance-glow:rgba(91,61,245,.20); --seance-mist:rgba(124,112,196,.18); --seance-veil:rgba(13,11,24,.94);
+  --seance-aura-haunt:rgba(232,89,12,.32); --seance-glow-haunt:rgba(232,89,12,.42);
+  --seance-halo:rgba(91,61,245,.55); --seance-edge:rgba(179,166,255,.34);
 }
 body { background:var(--color-canvas); color:var(--color-ink); font-family:var(--font-geist),ui-sans-serif,system-ui,sans-serif; }
 .num { font-variant-numeric:tabular-nums; }
@@ -182,12 +211,12 @@ The notice is drawn as **paper**: a `surface` card, radius `lg`, shadow `float`,
 .line[data-state=disagrees]::before  { background:var(--color-haunt-edge); }
 @keyframes pulse-u { from { box-shadow:0 0 0 1px rgba(184,125,0,.18), 0 0 8px 0 var(--glow-unverified); }
                      to   { box-shadow:0 0 0 1px rgba(184,125,0,.30), 0 0 18px 2px var(--glow-unverified); } }
-@keyframes pulse-h { from { box-shadow:0 0 0 1px rgba(232,89,12,.30), 0 0 12px 1px var(--glow-haunt); }
-                     to   { box-shadow:0 0 0 2px rgba(232,89,12,.45), 0 0 28px 6px var(--glow-haunt); } }
+@keyframes pulse-h { from { box-shadow:0 0 0 1px rgba(232,89,12,.40), 0 0 14px 1px var(--glow-haunt); }
+                     to   { box-shadow:0 0 0 2px rgba(232,89,12,.70), 0 0 32px 4px var(--glow-haunt); } }
 ```
 
 - **Unverified** is soft and slow: an amber tint, a thin halo and a 3.6s breath, with a `? Unverified` pill.
-- **Disagrees** is stronger and faster: an ember tint, a 2px ring, a wider halo and a 2.4s breath, with a `! Disagrees` pill. The stated and computed figures are shown side by side on the row. The mismatch is never overwritten.
+- **Disagrees** is stronger and faster: an ember tint, a 2px ring that brightens to .70, a 32px halo and a 2.4s breath, with a `! Disagrees` pill. In the séance (3.2) the halo takes `seance-glow-haunt`, so it burns at .42. Its spread stays at 4px so the caption 16px above the first row keeps ≥4.5:1. The stated and computed figures are shown side by side on the row. The mismatch is never overwritten.
 - **Needs confirmation:** blue tint, `◐ Confirm` pill, **no glow**. It is a question, not a ghost.
 - **Unsupported:** dashed `unsupported-edge` bar, `⊘ Not checked` pill, no glow.
 - **Wake-up:** on first render, glows start staggered 80ms per line, once.
@@ -202,7 +231,7 @@ The notice is drawn as **paper**: a `surface` card, radius `lg`, shadow `float`,
   - 1200ms: the tint and glow fade to transparent over 900ms. Only the small Verified pill remains.
 - **Reduced motion** (`@media (prefers-reduced-motion: reduce)`):
   - All animations are `none` and transitions are 0ms.
-  - The glow stays **static**: unverified is `0 0 0 1px` edge plus `0 0 12px var(--glow-unverified)`; disagrees is `0 0 0 2px` edge plus `0 0 20px var(--glow-haunt)`.
+  - The glow stays **static**: unverified is `0 0 0 1px` edge plus `0 0 12px var(--glow-unverified)`; disagrees is `0 0 0 2px` edge plus `0 0 28px 4px var(--glow-haunt)`.
   - Fog is static at its computed opacity. Calming is instant, straight to the final state.
   - Drawers and sheets appear without sliding.
 - **AA:** every tinted row keeps `ink` text (≥15:1 on any status bg). Pill fg on bg is ≥5.5:1. Edges are ≥3:1 on white. Glows are decorative and never carry meaning alone.
@@ -234,6 +263,22 @@ The AI jury called the first pass "deliberately subtle". These effects make inbo
   - The exorcism is instant: mist straight to 0, no ring.
   - `document.getAnimations()` is empty.
 - **AA:** the mist only lightens the canvas; the shade is in text-free gutters; auras and wisps are glows of the same kind as 3's halos and never sit under a pill or chip (those have their own fill). Nothing in the haunt layer carries meaning.
+
+### 3.2 The séance (F17)
+
+The AI jury still found the haunting weak on a light fintech page. So while a screen is haunted, the room goes dark around the document: a lit page on a dark desk. It needs no extra markup. CSS swaps in the séance tokens (2.1) while the page mist is drawn and not exorcised: `:root:has(.haunt:not([data-exorcised]))`.
+
+- **When:** while the page mist is drawn, so on a haunted or unverified notice, on an Inbox with any haunted notice, on the empty Inbox (its hero is the haunted specimen) and on the Exorcise screen while the reply is a draft. An at-peace notice, an Inbox where everything is at peace, and an approved reply are **lit**: the light theme of 2.1, unchanged.
+- **The canvas:** `seance-canvas`, with two fixed violet glows from `seance-glow`. One is an ellipse 80% × 55% at the top centre and the other is 50% × 40% at the bottom right, each fading out by 70%. Text on the canvas takes `seance-ink`, `seance-text-secondary` and `seance-text-muted`. Links take `seance-accent`, and hover goes lighter (`seance-accent-hover`). Provenance chips and wells on the canvas take `seance-surface-muted`.
+- **The surfaces stay lit:** every `surface` (cards, paper, side panel, drawer, popovers, the white secondary pill) and every `ink` fill (the primary pill, the toast) keeps the light tokens of 2.1 and `ink` text inside. Every contrast pair measured for the light theme still holds there.
+- **Focus ring:** a control on the canvas takes a `seance-accent` ring. A control inside a surface keeps the `accent` ring. The ring is ≥3:1 against what it is drawn on.
+- **The one primary pill** stays near-black (`ink`). On the dark it gets a 1px `seance-edge` ring and a `0 0 28px -4px seance-halo` glow, so it reads as the one thing to press. It is never filled violet.
+- **Denser fog:** the page mist takes `seance-mist`. Its vertical masks are denser: A runs 100% → 85% at 50% → 60% at the top, and B runs 100% → 80% at 45% → 30% at the top. The opacity function (3.1) and the drift are unchanged. The first-load veil takes `seance-veil`, so the page emerges from the dark and not from a white flash.
+- **The paper burns:** `aura-haunt` becomes `seance-aura-haunt` and `glow-haunt` becomes `seance-glow-haunt` (also used by the haunted pill, the kind icon and the wisp). The keyframes are those of 3 and 3.1.
+- **Inbox hero:** on the empty Inbox the Notices list drops its card, so the hero sits straight on the séance canvas: the ghost glyph in `seance-ink` with a `drop-shadow(0 0 14px seance-halo)`, the headline, the line, the `Try a specimen` pill and the tilted specimen paper with its ember aura. The `Add a notice` card stays a lit surface beside it.
+- **The exorcism lights the room:** the page lights up at once when the approval is accepted. The canvas, text and ring go back to the light tokens, while the mist lifts over 1.2s and the calm ring goes out (3.1). Unticking brings the séance back.
+- **Reduced motion:** the séance has no motion of its own. The glows are static and the mist rests (3.1). `document.getAnimations()` stays empty.
+- **AA:** every séance text token is ≥4.5:1 on the *fogged* canvas (2.1), the worst case behind canvas text. The ring is ≥3:1. The status pills keep their own fills, so their ratios are those of 2.1.
 
 ## 4. Components
 
@@ -307,6 +352,7 @@ The AI jury called the first pass "deliberately subtle". These effects make inbo
   - One supporting line: "Forward or upload a CBP Form 28, 29 or courier duty invoice. We check every figure and draft a cited reply you approve."
   - One action: the **Try a specimen** primary pill.
   - One strong visual: a live specimen notice card tilted at 2° with two glowing lines (the real component).
+  - The hero sits straight on the séance canvas (3.2), with no card under it.
   - The dropzone and forward address sit below, as secondary.
 - **Phone:** title, display number and caption first. Rows are full-width inside one surface: icon, title, short line plus time; the amount and pill stack on the right. The sticky bottom pill is `Upload a notice`. The "Add a notice" card moves below the list.
 
@@ -414,7 +460,8 @@ The AI jury called the first pass "deliberately subtle". These effects make inbo
 Use this checklist against screenshots.
 
 **Canvas and surfaces**
-- [ ] The page background is not `#eef0f4`.
+- [ ] A lit screen's page background is not `#eef0f4`, or a haunted screen's is not `seance-canvas` (3.2).
+- [ ] A surface goes dark in the séance, or text on a surface takes a séance token.
 - [ ] A white card sits on a white page, or cards are drawn with borders instead of shadow `float`.
 - [ ] A surface radius is outside 16–20px.
 
@@ -443,6 +490,7 @@ Use this checklist against screenshots.
 - [ ] With reduced motion on, anything pulses or slides, or the glow disappears instead of going static.
 - [ ] A haunted notice or Inbox does not read as haunted at a glance: no visible mist, no aura, no possessed line (3.1).
 - [ ] The haunt layer appears on an at-peace notice, or after the reply is approved.
+- [ ] A haunted notice or Inbox hero is drawn on a light canvas, or an at-peace notice or approved reply is still dark (3.2).
 
 **Approval and export**
 - [ ] `Export PDF` is clickable before approval, or after an edit to an approved draft.
@@ -455,7 +503,7 @@ Use this checklist against screenshots.
 
 **Overall look**
 - [ ] It looks like Bootstrap or a default admin kit: grey header bars, bordered form boxes, a blue default button.
-- [ ] There are Halloween props: bats, drips, a black/orange theme, or a novelty font.
+- [ ] There are Halloween props: bats, drips, a pure-black or orange page, or a novelty font.
 
 ---
 
