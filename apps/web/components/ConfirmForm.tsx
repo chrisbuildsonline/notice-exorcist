@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import type { Flag } from '../lib/assess';
+import { checkConfirmValue, fieldKind } from '../lib/confirm-value';
 
 type Post = (url: string, init: RequestInit) => Promise<Response>;
 type Value = { path: string; value: string };
@@ -30,6 +31,16 @@ export async function sendConfirmation(noticeId: string, values: Value[], flags:
   return { ok: false, error: label ? `${label}: ${msg}` : msg };
 }
 
+/** The fields whose typed value would be refused, each with what to type instead. Checked before anything is sent. */
+export function invalidFields(flags: Flag[], values: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const f of flags) {
+    const r = checkConfirmValue(fieldKind(f.path), values[f.path] ?? '');
+    if (!r.ok) out[f.path] = r.error;
+  }
+  return out;
+}
+
 /**
  * Flagged fields with what the reader saw, editable. Submitting confirms each value (as typed) on the server,
  * which re-checks the notice with duty-engine. Nothing is calculated from a flagged value before this.
@@ -38,18 +49,25 @@ export function ConfirmForm({ noticeId, flags, title = 'Confirm values' }: { not
   const router = useRouter();
   const id = useId();
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const inputId = (f: Flag) => `${id}-${f.path}`;
 
   async function submit(form: HTMLFormElement) {
-    setBusy(true);
     setError(null);
     const data = new FormData(form);
+    const values = Object.fromEntries(flags.map((f) => [f.path, String(data.get(f.path) ?? '')]));
+    // Checked here first, so a bad value is named on its own field and nothing is sent.
+    const bad = invalidFields(flags, values);
+    setFieldErrors(bad);
+    const first = flags.find((f) => bad[f.path]);
+    if (first) {
+      document.getElementById(inputId(first))?.focus();
+      return;
+    }
+    setBusy(true);
     // All or none: one bad value saves nothing.
-    const r = await sendConfirmation(
-      noticeId,
-      flags.map((f) => ({ path: f.path, value: String(data.get(f.path) ?? '') })),
-      flags,
-    );
+    const r = await sendConfirmation(noticeId, flags.map((f) => ({ path: f.path, value: values[f.path]! })), flags);
     setBusy(false);
     if (!r.ok) return setError(r.error);
     router.refresh();
@@ -58,6 +76,7 @@ export function ConfirmForm({ noticeId, flags, title = 'Confirm values' }: { not
   return (
     <form
       aria-label={title}
+      noValidate
       className="rounded-md bg-confirm-bg/60 p-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -73,24 +92,41 @@ export function ConfirmForm({ noticeId, flags, title = 'Confirm values' }: { not
       <p className="mt-1 text-caption text-text-muted">The reader was not sure. Nothing is calculated from them until you confirm.</p>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* The label is the value's plain name; where it was read is the input's description (DESIGN.md 4). */}
-        {flags.map((f) => (
-          <div key={f.path}>
-            <label htmlFor={`${id}-${f.path}`} className="block text-body font-medium text-ink">
-              {f.label}
-            </label>
-            <input
-              id={`${id}-${f.path}`}
-              name={f.path}
-              defaultValue={f.read ?? ''}
-              autoComplete="off"
-              aria-describedby={`${id}-${f.path}-hint`}
-              className="mt-1 block h-11 w-full rounded-sm bg-surface px-3 font-mono text-mono text-ink shadow-float"
-            />
-            <p id={`${id}-${f.path}-hint`} className="mt-1 text-caption text-text-muted">
-              Read from {f.source}
-            </p>
-          </div>
-        ))}
+        {flags.map((f) => {
+          const bad = fieldErrors[f.path];
+          const numeric = fieldKind(f.path) !== 'text';
+          return (
+            <div key={f.path}>
+              <label htmlFor={inputId(f)} className="block text-body font-medium text-ink">
+                {f.label}
+              </label>
+              <input
+                id={inputId(f)}
+                name={f.path}
+                defaultValue={f.read ?? ''}
+                autoComplete="off"
+                inputMode={numeric ? 'decimal' : undefined}
+                aria-invalid={bad ? true : undefined}
+                aria-describedby={bad ? `${inputId(f)}-error ${inputId(f)}-hint` : `${inputId(f)}-hint`}
+                onChange={() => {
+                  if (bad) setFieldErrors(({ [f.path]: _, ...rest }) => rest);
+                }}
+                className={`mt-1 block h-11 w-full rounded-sm bg-surface px-3 font-mono text-mono text-ink shadow-float ${bad ? 'outline outline-2 outline-haunt-edge' : ''}`}
+              />
+              {bad ? (
+                <p id={`${inputId(f)}-error`} data-testid="field-error" className="mt-1 text-caption text-ink">
+                  <span aria-hidden="true" className="mr-1 font-semibold text-haunt-fg">
+                    !
+                  </span>
+                  {bad}
+                </p>
+              ) : null}
+              <p id={`${inputId(f)}-hint`} className="mt-1 text-caption text-text-muted">
+                {f.note ? `${f.note} · read from ${f.source}` : `Read from ${f.source}`}
+              </p>
+            </div>
+          );
+        })}
       </div>
       {error ? (
         <p role="alert" className="mt-3 text-caption text-ink">
