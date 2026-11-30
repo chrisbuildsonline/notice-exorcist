@@ -93,8 +93,9 @@ for (const [vp, size] of [
       // the status sits under the visible pill: the header on desktop, the sticky bar on phone
       const where = vp === '390' ? page.getByTestId('thumb-bar') : page.locator('main');
       await expect(where.getByRole('status').filter({ hasText: 'PDF exported' }).filter({ visible: true })).toHaveCount(1);
-      // the pill is still the one near-black pill and can export again
-      expect(await inkPills(page)).toEqual(['Export PDF']);
+      // the pill is still the one near-black pill and can export again (pointer off it, so no hover shade)
+      await page.mouse.move(0, 0);
+      await expect.poll(() => inkPills(page)).toEqual(['Export PDF']);
       await expect(exportPill(page).filter({ visible: true })).not.toHaveAttribute('aria-disabled', 'true');
       expect(await overflowing(page)).toEqual([]);
       await page.screenshot({ path: `test-results/f20/exported-${vp}.png`, animations: 'disabled' });
