@@ -64,14 +64,14 @@ This spec changes no duty or fee figure, no engine rule, no extraction schema, n
 10. THE ritual's phases and timings SHALL not change. With sound on or off, `data-ritual` goes through the same phases at the same times.
 
 ### R5. The sound toggle
-1. `SoundToggle` (`apps/web/components/SoundToggle.tsx`, a client component) SHALL be a `<button type="button">` with `aria-pressed`, the accessible name `Ritual sound` and the visible text `Sound off` or `Sound on`.
-2. THE server render and the first client render SHALL be off: `aria-pressed="false"` and `Sound off`, whatever is stored.
-3. AFTER hydration, THE toggle SHALL read the stored choice with `readChoice(localStorage)` and show it.
+1. `SoundToggle` (`apps/web/components/SoundToggle.tsx`, a client component) SHALL be a `<button type="button">` with `aria-pressed` and the visible text `Ritual sound`. That text is its whole accessible name: no `aria-label` and no `aria-labelledby`. The text does not change with the state.
+2. THE toggle SHALL show its state three ways, none of them in the name: `aria-pressed` (`"true"` on, `"false"` off), an icon (a speaker with waves when on, a speaker with a cross when off) and a `title` of `Ritual sound is on` or `Ritual sound is off`. The icon is `aria-hidden` and has no `<title>`, so the name stays `Ritual sound`.
+3. THE server render and the first client render SHALL be off: `aria-pressed="false"`, the speaker with a cross and the title `Ritual sound is off`, whatever is stored. AFTER hydration, THE toggle SHALL read the stored choice with `readChoice(localStorage)` and show it.
 4. PRESSING the toggle SHALL flip the choice, store it (`'on'`, or remove the key for off), and call `sound.enable()` or `sound.disable()` inside the click handler, so the context is made in a gesture.
-5. WHEN the stored choice is on after a load, THE toggle SHALL show `Sound on` but SHALL NOT call `enable()` until the first gesture on the page that is not on the toggle. That gesture calls `enable()` once. A press on the toggle before that turns sound off and makes no context.
+5. WHEN the stored choice is on after a load, THE toggle SHALL show on (`aria-pressed="true"`) but SHALL NOT call `enable()` until the first gesture on the page that is not on the toggle. That gesture calls `enable()` once. A press on the toggle before that turns sound off and makes no context.
 6. THE toggle SHALL pass `useReducedMotion()` to `sound.setReduced`.
 7. THE toggle SHALL sit at the right end of the page header on the inbox, the notice page and the Exorcise page.
-8. THE toggle SHALL be at least 44px tall and use the ghost button style of `design/DESIGN.md` 4: no fill, `text-secondary`, `surface-muted` on hover, `rounded-full`, an 18px speaker icon with `aria-hidden`. It SHALL not be a near-black pill, so each screen keeps one.
+8. THE toggle SHALL be at least 44px tall and use the ghost button style of `design/DESIGN.md` 4: no fill, `text-secondary`, `surface-muted` on hover, `rounded-full`, an 18px speaker icon with `aria-hidden` (R5.2). It SHALL not be a near-black pill, so each screen keeps one.
 9. THE toggle text SHALL have a contrast of at least 4.5:1 on the canvas, lit and in the séance.
 10. A storage error (private mode, a full quota) SHALL be treated as off when reading and ignored when writing.
 
@@ -141,7 +141,7 @@ This spec changes no duty or fee figure, no engine rule, no extraction schema, n
 - Resolving a confirm conflict for the user (choosing a value, merging). The user decides and presses again.
 
 ## Open questions
-- The accessible name `Ritual sound` differs from the visible text `Sound off` or `Sound on`. WCAG 2.5.3 (label in name) asks that the visible text be part of the name, so a voice control user who says "click Sound off" may not reach it. axe does not flag it by default. Followed as asked; a later change could show `Ritual sound` as the visible text and keep the state in `aria-pressed` alone.
+- Resolved: WCAG 2.5.3 (label in name). The visible text `Ritual sound` is the whole accessible name, so a voice control user who says "click Ritual sound" reaches it. The state is in `aria-pressed`, the icon and the `title`, not in the name (R5.1, R5.2). The `title` becomes the button's accessible description, not its name, because the button has text content.
 - "Turning it off stops every sound at once" and "the wind fades out over about 0.8 s when the toggle is turned off" pull in different directions. Assumed: every sound starts its end at the press (no new sound, cues cancelled), the bus fades over 0.8 s, and the context is closed by 0.9 s.
 - With sound on after a reload, the context waits for the first gesture (R5.5), because a context made on load starts suspended in Chromium and Safari and logs a warning. So the wind on a reloaded séance starts on the first click or key, not on load.
 - When the conflicting field was the only flagged field in its form, the refresh removes the form and its alert. The page then shows the confirmed value in place. Assumed acceptable; nothing the user typed is lost, because there is no other field.

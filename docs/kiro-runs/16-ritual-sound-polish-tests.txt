@@ -1,0 +1,208 @@
+I'll start by reading the spec files.
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+Next, the agent config (for my allowlists) and the honest-reading tests.
+[tool] status: Failed
+[tool] Finding .kiro/agents/*
+[tool] Reading reading.test.ts:1, ReadingChip.test.tsx:1, honest-reading.spec.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading notice-specs.json:1
+[tool] status: Completed
+Now the code the tests depend on.
+[tool] Reading confirm.ts:1, confirm.test.ts:1, ritual.ts:1, test-env.ts:1
+[tool] status: Completed
+[tool] Reading ConfirmForm.tsx:1, ConfirmForm.test.tsx:1, route.ts:1, EmptyInbox.tsx:1, route.ts:1
+[tool] status: Completed
+[tool] Finding apps/web/**/*.test.{ts,tsx}
+[tool] Reading vitest.config.ts:1, playwright.config.ts:1, helpers.ts:1, a11y.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Failed
+[tool] Finding e2e/*
+[tool] Searching for 'emptyStore\(|addInitScript|getAnimations|javaScriptEnable...' in e2e
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading exorcism-moment.spec.ts:1, specimen-button.spec.ts:1
+[tool] status: Completed
+[tool] Reading ritual-css.test.ts:1, a11y-contrast.test.ts:1, SkipLink.test.tsx:1, no-js-animation.test.ts:1, specimens.test.ts:1, EmptyInbox.test.tsx:1
+[tool] status: Completed
+[tool] Searching for 'skip-link|@theme|:root|--color-ink|--color-surface:|--sea...' in globals.css
+[tool] status: Completed
+[tool] Reading globals.css:1-140
+[tool] status: Completed
+[tool] Searching for 'skip-link|haunt:not\(\[data-exorcised\]\)\)|ritual-seal|@...' in globals.css
+[tool] status: Completed
+[tool] Reading globals.css:181-300
+[tool] status: Completed
+[tool] Searching for '^\.skip-link|^:root:has|seance\b.*\{|--color-ink:var|--co...' in globals.css
+[tool] status: Completed
+[tool] Reading globals.css:299-388
+[tool] status: Completed
+[tool] Reading DraftWorkspace.tsx:1, page.tsx:1, useReducedMotion.ts:1
+[tool] status: Completed
+[tool] Reading page.tsx:1, page.tsx:1, GhostGlyph.tsx:1
+[tool] Searching for 'data-testid="(ghost|ritual-pill|notice-status|ritual|thum...' in components
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'data-testid|rounded-full' in components
+[tool] status: Completed
+[tool] Reading InboxRow.tsx:1, StatusPill.tsx:1, ClientBits.tsx:1
+[tool] status: Completed
+[tool] Searching for 'export (function|const) (fileSpecimen|filedSpecimen|resta...' in intake.ts
+[tool] status: Completed
+[tool] Searching for '^export' in intake.ts
+[tool] status: Completed
+[tool] Searching for '^export (async )?(function|const) \w+' in intake.ts
+[tool] status: Completed
+[tool] Reading provenance-guard.ts:1, confirm-value.ts:1
+[tool] status: Completed
+[tool] Reading Page.tsx:1, confirm-truth.spec.ts:1-60
+[tool] Searching for 'ritual-pill|data-ritual|ghost' in NoticeRitual.tsx
+[tool] status: Completed
+[tool] status: Completed
+I have what I need. First the spec correction for the toggle's name and state, in requirements.md.
+[tool] Editing requirements.md
+[tool] Editing requirements.md
+[tool] Editing requirements.md
+[tool] Editing requirements.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'Sound on|Sound off|aria-label' in ritual-sound-polish
+[tool] status: Completed
+Now design.md section 4, the ConfirmFields props, and the DESIGN.md note in section 9.
+[tool] Editing design.md
+[tool] Editing design.md
+[tool] Editing design.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now tasks.md: task 4 and task 9 for the toggle, plus the small changes the tests need in tasks 3, 9, 10 and 11.
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading tasks.md:47-76
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Spec files are updated. Now the unit test for the sound engine.
+[tool] Creating sound.test.ts
+[tool] status: Completed
+Now the toggle's component test.
+[tool] Creating SoundToggle.test.tsx
+[tool] status: Completed
+Next, the server-side conflict test.
+[tool] Creating confirm-conflict.test.ts
+[tool] status: Completed
+Now the form-side conflict test.
+[tool] Creating ConfirmForm.conflict.test.tsx
+[tool] status: Completed
+Next, the specimen route test (a `.ts` file, so markup is built with `createElement`).
+[tool] Creating open.test.ts
+[tool] status: Completed
+[tool] Editing open.test.ts
+[tool] status: Completed
+Now the skip-link contrast test.
+[tool] Creating skip-link-contrast.test.ts
+[tool] status: Completed
+Now the e2e spec.
+[tool] Creating sound-and-polish.spec.ts
+[tool] status: Completed
+[tool] Editing sound-and-polish.spec.ts
+[tool] Editing sound-and-polish.spec.ts
+[tool] Editing sound-and-polish.spec.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+That trailing export is noise; I'm removing it.
+[tool] Editing sound-and-polish.spec.ts
+[tool] status: Completed
+[tool] Editing sound-and-polish.spec.ts
+[tool] status: Completed
+[tool] Editing sound-and-polish.spec.ts
+[tool] status: Completed
+Serial mode would skip every later test after the first failure and hide results. Workers is already 1, so I'm removing it.
+[tool] Editing sound-and-polish.spec.ts
+[tool] status: Completed
+All seven files are written. Now the one requested run:
+[tool] Running: bunx vitest run sound.test SoundToggle.test confirm-conflict.test ConfirmForm.conflict.test specimens/open.test skip-link-contrast.test
+[tool] status: Completed
+[tool] Running: bun run typecheck
+[tool] status: Completed
+Typecheck shows three type errors in my own test code (apart from the missing modules), so I'll fix them: the `it.each` row type, the `disconnect` mock type, and reading `.error` off a union.
+[tool] Editing open.test.ts
+[tool] Editing sound.test.ts
+[tool] Editing sound.test.ts
+[tool] Editing ConfirmForm.conflict.test.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing sound.test.ts
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+I wrote the seven test files and updated the spec. The unit tests fail as expected, because the code they import doesn't exist yet. From the requested command: 6 files failed, 28 tests failed and 15 passed, out of 43 collected. `sound.test.ts` and `SoundToggle.test.tsx` collected no tests, because `./sound` and `./SoundToggle` are missing. The 15 that pass check behaviour that is meant to stay the same, such as `not_flagged`, 404, the skip-link rule's position and size, and the plain-POST form. I did not run e2e, ticked no task, and wrote no app code.
+
+I also ran `bun run typecheck`, which is in my allowlist, to check my own test code. It found three type errors in the tests, which I fixed. The errors left are all about modules or exports that don't exist yet.
+
+**Spec changes**
+- **The toggle's name (your WCAG 2.5.3 correction):** R5.1 to R5.3 now say the visible text `Ritual sound` is the whole accessible name, with no `aria-label`. The state is shown by `aria-pressed`, the speaker icon (waves when on, a cross when off) and the title `Ritual sound is on` or `Ritual sound is off`. The icon is `aria-hidden` and has no `<title>`, so the name stays `Ritual sound`. The open question is now marked resolved. design.md section 4 has the new markup and an exported `SpeakerIcon` with `data-sound-icon="on"|"off"`. Tasks 4, 9 and 13 match.
+- **Other changes the tests needed:**
+  - Task 3: `close()` must come after 800 ms and by 900 ms, instead of at exactly 850. I added a `seanceWatcher` case.
+  - Task 9: it uses the main server's confirmed notice, because the strict server is another origin and the stored choice would not carry over.
+  - Task 10: tab B confirms one field through the API, because pressing Confirm fields in tab B would send both fields. A local helper files the strict notice, because `fileStrictNotice` needs the paths before it files.
+  - Task 11: no disabled reason wraps at 390 today, so the two-line case doubles the reason's text on the page and measures again.
+  - design 5: the `ConfirmFields` handlers are optional.
+
+**Test cases per file, and what each needs that the spec doesn't make obvious**
+
+- **`apps/web/lib/sound.test.ts`: 37 cases**
+  - Every node is made through the `ctx.create*` methods. Each node connects to exactly one target.
+  - The wind's sound gain connects only to `out`. The swell's gain connects only to `filter.frequency`.
+  - Each envelope starts with `setValueAtTime` at the given time, before its ramps.
+  - `startWind` calls `start()` on both the noise source and the swell oscillator.
+  - `noiseBuffer` calls `createBuffer(1, seconds × sampleRate, sampleRate)`, and more than half its samples are distinct.
+  - The bus gain stays at 1 until `disable()`. Then it runs, in order, `cancelScheduledValues(now)`, `setValueAtTime(1, now)` and a ramp to 0 at now + 0.8.
+  - `seanceWatcher` calls `onChange` once, synchronously, when it starts. It reads the global `document` and `MutationObserver`.
+  - The app's `sound` instance reads `window.AudioContext` only when `enable()` runs. `make` returns null before any watching starts, so `enable()` in Node throws nothing.
+  - The only import allowed, type imports included, is `./ritual`.
+- **`apps/web/components/SoundToggle.test.tsx`: 15 cases**
+  - The svg has `width="18"` and `height="18"` as attributes, plus `data-sound-icon`.
+  - The button has no `bg-*` class at all; only `hover:bg-surface-muted` is allowed. Its height is `h-11` or more.
+  - `SoundToggle` takes an `engine` prop. `writeChoice` calls `setItem` only for on, and `removeItem` only for off.
+- **`apps/web/lib/confirm-conflict.test.ts`: 12 cases**
+  - The conflict's source is exactly `page 1 · confirmed by you`.
+  - A skipped value must not rewrite its row, nor the total's name row. The test checks that `confirmed_at` does not change.
+  - `already_confirmed` also applies when the value fails the check.
+  - The 200 response body includes `id`.
+- **`apps/web/components/ConfirmForm.conflict.test.tsx`: 13 cases**
+  - `afterSend` calls `setError` before `router.refresh()`.
+  - `ConfirmFields` renders inputs with `name` set to the path. It shows the alert as one `role="alert"` element, and a `type="submit"` button whose text is the title.
+- **`apps/web/app/api/specimens/open.test.ts`: 10 cases**
+  - The new input must be exactly `<input type="hidden" name="open" value="1"/>`, in the same form as `reuse`.
+  - Only `open=1` counts; `true` or `0` still go to `/`.
+- **`apps/web/app/skip-link-contrast.test.ts`: 8 cases**
+  - The colour goes in the base `.skip-link` rule as `color:var(--color-surface)`. The rule's `background` stays `var(--color-*)`.
+- **`e2e/sound-and-polish.spec.ts`: 21 cases**
+  - The stub tells a thud from the wind's swell by pitch, so the thud oscillator's frequency must be set above 20 Hz before `start()`.
+  - The toggle must be in the page's `<header>`, as or inside its last element, within 1px of its right edge.
+  - The phone Upload must sit to the right of the box of `#notices-label`. If the label stretches across the whole row, the check fails.
+  - The conflict alert must be inside the `Confirm fields` form.
+  - The paper ghost's animation must be named `ritual-ghost`.
+  - The strict server must flag at least two amounts in `assessment.flags`.
+
+No other file needs changing beyond the human steps already in task 14.
+
+The only hook context I received was at the start of this turn. Its last line was: "spec check: every ticked task names a test that exists".

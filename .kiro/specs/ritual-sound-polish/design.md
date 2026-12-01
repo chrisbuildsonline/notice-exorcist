@@ -114,12 +114,13 @@ export function SoundToggle(props: { engine?: SoundEngine }): JSX.Element;      
 - `useReducedMotion()` feeds `engine.setReduced` in an effect (R5.6).
 - Markup:
   ```tsx
-  <button type="button" aria-pressed={on} aria-label="Ritual sound"
+  <button type="button" aria-pressed={on} title={on ? 'Ritual sound is on' : 'Ritual sound is off'}
     className="inline-flex h-11 items-center gap-2 rounded-full px-3 text-body font-medium text-text-secondary transition duration-120 hover:bg-surface-muted">
-    <SpeakerIcon muted={!on} /> {on ? 'Sound on' : 'Sound off'}
+    <SpeakerIcon muted={!on} /> Ritual sound
   </button>
   ```
-  (Shown to fix the structure and the tokens; the build writes the final code.) `text-secondary` is 7.1:1 on `canvas` lit and `seance-text-secondary` is above 4.5:1 on the fogged séance canvas (DESIGN.md 2.1), so R5.9 holds through the existing swap with no `seance:` class.
+  (Shown to fix the structure and the tokens; the build writes the final code.) The visible text `Ritual sound` is the whole accessible name and never changes, so there is no `aria-label` (WCAG 2.5.3). The state is `aria-pressed`, the icon and the `title` (R5.2). `text-secondary` is 7.1:1 on `canvas` lit and `seance-text-secondary` is above 4.5:1 on the fogged séance canvas (DESIGN.md 2.1), so R5.9 holds through the existing swap with no `seance:` class.
+- `export function SpeakerIcon({ muted }: { muted: boolean })`: an 18×18 `<svg aria-hidden="true">` with `stroke="currentColor"`, a speaker body, and either two sound waves (`muted={false}`, `data-sound-icon="on"`) or a cross (`muted`, `data-sound-icon="off"`). No `<title>` and no text inside, so the button's text content stays `Ritual sound`. Exported so the component test can render both states in static markup.
 - Placement: each page header is `flex h-16 items-center justify-between`. The notice page and the Exorcise page already have that; the inbox header gets `justify-between`. The toggle is the header's last child.
 - The test can pass a fake engine through `engine`, so `SoundToggle.test.tsx` can render the markup and call `readChoice`, `writeChoice` and an engine from `createSoundEngine` with a fake `make`, with no DOM.
 
@@ -156,7 +157,7 @@ for (const c of values) {
 - `export function conflictMessage(label: string, value: string, title: string): string` holds the R7.2 text, so the component test can check it exactly.
 - The component keeps `typed: Record<string, string>`, set from the form data on each submit. Each input gets `key={f.path}` and `defaultValue={typed[f.path] ?? f.read ?? ''}`. After `router.refresh()` the server sends the new `flags`; the field that was confirmed elsewhere is gone, and each remaining field keeps its typed value (R7.5).
 - On `r.refresh`: `setError(r.error)`, then `router.refresh()`. This sits in `export function afterSend(r, router, setError)`, which the component calls after `sendConfirmation`, so the component test can check the refresh with a fake router. The `role=alert` paragraph already exists; it now also clears on any field change (R7.6).
-- `export function ConfirmFields(props: { flags; typed; error; fieldErrors; title; busy; id })` is the markup of the form, used by `ConfirmForm`. The component test renders it with typed values and an error to check R7.4, R7.5 and R7.7 in static markup.
+- `export function ConfirmFields(props: { flags; typed; error; fieldErrors; title; busy; id; onSubmit?; onFieldChange? })` is the markup of the form, used by `ConfirmForm`. `id` is the prefix of the input ids (`useId()` in `ConfirmForm`). The two handlers are optional, so the component test can render it with the data props alone. The test renders it with typed values and an error to check R7.4, R7.5 and R7.7 in static markup.
 - `LinePanel.tsx` also renders `ConfirmForm` with a line's flags. It needs no change: it passes `noticeId` and `flags`, and `title` keeps its default.
 
 ## 6. Skip link
@@ -211,7 +212,7 @@ return new Response(null, { status: 303, headers: { location: open ? `/notices/$
 - Any other test that presses `Try a specimen` on an empty inbox and expects the inbox gets the same change. Tests that post to `/api/specimens` directly send no `open` and are not affected.
 - `README.md` Run it, step 1: "Press Try a specimen, then open the CBP Form 29 notice" becomes "Press Try a specimen; the CBP Form 29 notice opens". A line on the optional ritual sound, off by default, made in the browser with no audio files. Add `ritual-sound-polish` to the spec list and update the feature, ticked and open counts (`test/writeup.test.ts` recounts them).
 - `docs/DEVPOST.md`: the same notes.
-- `design/DESIGN.md`: section 4, a "Sound toggle" entry (ghost button, 44px, `aria-pressed`, `Sound off` / `Sound on`, off by default); section 3.3, the three sounds and when they play, with reduced motion; section 3.2, the skip link text takes `surface`; section 3.3, the paper ghost starts at the card's centre; section 5.1, the phone Upload in the Notices card and Try a specimen opening the notice from the empty inbox; section 4 Confirm form, the conflict alert. Section 6 "Not done if": a sound that plays before the user turns it on, an `AudioContext` before a gesture, a sticky bar over content.
+- `design/DESIGN.md`: section 4, a "Sound toggle" entry (ghost button, 44px, visible text `Ritual sound` as the whole name, state in `aria-pressed`, the speaker icon and the `title`, off by default); section 3.3, the three sounds and when they play, with reduced motion; section 3.2, the skip link text takes `surface`; section 3.3, the paper ghost starts at the card's centre; section 5.1, the phone Upload in the Notices card and Try a specimen opening the notice from the empty inbox; section 4 Confirm form, the conflict alert. Section 6 "Not done if": a sound that plays before the user turns it on, an `AudioContext` before a gesture, a sticky bar over content.
 
 ## 10. Decisions
 1. Web Audio synthesis, not files. No asset to load, nothing on the network, and the graph is testable.
