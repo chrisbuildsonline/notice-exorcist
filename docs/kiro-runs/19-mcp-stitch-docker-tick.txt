@@ -1,0 +1,14 @@
+[tool] Searching for '^- \[.\] 13\.' in tasks.md
+[tool] Reading served.docker.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading tasks.md:55-66
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I ticked task 13 ("Docker serves the stitch") in `.kiro/specs/mcp-stitch/tasks.md` and changed nothing else.
+
+The task asks for three things, and your facts cover each:
+- **Chip assertion:** `e2e/served.docker.ts` already checks for `[data-testid=source-chip][data-via=tariff-mcp]` in the "Line details" panel after the specimen walk. Your `docker:check` run passed with it.
+- **Static checks:** `test/docker.test.ts` passes in `bun run test`.
+- **Image build and serve:** the image built, started and passed `docker:check`. You used `docker build` and `docker run` directly instead of `bun run docker:build` and `docker:serve`, which I took as the same thing.

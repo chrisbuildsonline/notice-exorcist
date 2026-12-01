@@ -55,7 +55,7 @@ All tasks are open. The order matters: the shared module comes first, then the t
 - [x] 12. [e2e] The chip on the Form 29 specimen.
   - Test first: `e2e/mcp-stitch.spec.ts`. Press Try a specimen, open the Form 29 notice, confirm the flagged value (as `e2e/demo.spec.ts` does), select the disagreeing line, and expect `[data-testid=source-chip]` in both sections to read `via tariff-mcp` with `data-via="tariff-mcp"`, at 1440 wide and at 390 wide. Save a screenshot of each to `test-results/mcp-stitch/`. Fail on any `console` error or `pageerror`. Check no horizontal overflow of the panel at 390 with the helpers in `e2e/helpers.ts`. `e2e/a11y.spec.ts` (unchanged) stays green with the chip on the page, and `e2e/local-mode.spec.ts` stays green (the child opens no outbound connection).
   - Covers R7.1, R7.2, R7.10, R9.3, R11.5.
-- [ ] 13. [e2e] Docker serves the stitch.
+- [x] 13. [e2e] Docker serves the stitch.
   - Test first: add the chip assertion (`via tariff-mcp` after the specimen walk) to the walk in `e2e/served.docker.ts`, and static checks to `test/docker.test.ts`: the `base` stage installs `bun`, copies `packages/tariff-mcp/package.json` and builds the index, and the app stage starts the server from `/app`. Run `bun run docker:build` then `bun run docker:serve` and `bun run docker:check`. If the image needs a change, make it the smallest one and say why in the task.
   - Covers R9.1, R9.4 (the fallback chip without `bun` is covered by task 7 and 9).
 - [x] 14. [unit] Boundary scan and the full run.
