@@ -26,9 +26,10 @@ describe('render.yaml', () => {
     expect(read('Dockerfile')).toMatch(/^HEALTHCHECK .*\/api\/health/m);
   });
 
-  it('the README has the Blueprint deploy link and says the URL is pending deploy', () => {
+  it('the README has the Blueprint deploy link and the live URL', () => {
     const readme = read('README.md');
     expect(readme).toContain('https://render.com/deploy?repo=https://github.com/chrisbuildsonline/notice-exorcist');
-    expect(readme).toMatch(/https:\/\/notice-exorcist\.onrender\.com.{0,40}pending deploy/i);
+    expect(readme).toContain('Live at https://notice-exorcist.onrender.com');
+    expect(readme).not.toMatch(/pending deploy/i);
   });
 });
