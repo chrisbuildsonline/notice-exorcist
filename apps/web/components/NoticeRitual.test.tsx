@@ -100,7 +100,11 @@ describe('NoticeRitual', () => {
     for (const phase of ['haunted', 'playing', 'leaving', 'settled'] as const) expect(text(render(phase))).not.toMatch(/refund|credit|recovered/i);
   });
 
-  it('a long label stays on one line with its full text in a title', () => {
-    expect(render('haunted')).toMatch(/class="[^"]*truncate[^"]*"[^>]*title="Line 1 · Cotton waffle-weave kitchen towels"|title="Line 1 · Cotton waffle-weave kitchen towels"[^>]*class="[^"]*truncate/);
+  // item 4 (pixel pass): a cut-off label hid the goods at 390 and 1440, so a long label wraps and is shown in full
+  it('a long label wraps and is shown in full, with its text in a title too', () => {
+    const html = render('haunted');
+    const p = /<p class="([^"]*)" title="Line 1 · Cotton waffle-weave kitchen towels">Line 1 · Cotton waffle-weave kitchen towels<\/p>/.exec(html);
+    expect(p).not.toBeNull();
+    expect(p![1]).not.toMatch(/truncate|line-clamp/);
   });
 });

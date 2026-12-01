@@ -110,7 +110,7 @@ export function NoticeRitual({ ritual, title, phase }: { ritual: Ritual; title: 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-label uppercase text-text-muted">The notice</p>
-          <h2 className="mt-2 truncate text-body font-medium" title={title}>
+          <h2 className="mt-2 text-body font-medium md:truncate" title={title}>
             {title}
           </h2>
         </div>
@@ -131,7 +131,7 @@ export function NoticeRitual({ ritual, title, phase }: { ritual: Ritual; title: 
             <span aria-hidden="true" className="ritual-fog" />
             <div className="ritual-ink relative min-w-0 md:flex md:items-center md:justify-between md:gap-6">
               <div className="min-w-0 md:flex-1">
-                <p className="truncate text-caption text-text-secondary md:text-body md:text-ink" title={l.label}>
+                <p className="text-caption text-text-secondary md:text-body md:text-ink" title={l.label}>
                   {l.label}
                 </p>
                 {l.state === 'unsupported' ? (
