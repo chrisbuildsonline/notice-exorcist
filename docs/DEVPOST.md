@@ -16,7 +16,7 @@ All accuracy and duty results are in-sample: they come from the three bundled sp
 - **IDE hooks** (`.kiro/hooks/`): four file-edit hooks that ask the agent to check, not fix: `engine-property-tests`, `ui-money-literals`, `spec-task-has-test` and `refresh-fixture-index`. They advise; nothing is blocked. `test/kiro-config.test.ts` checks every hook's shape and that its file patterns match real paths.
 - **MCP** (`.kiro/settings/mcp.json`): registers tariff-mcp, our stdio server with five tools: `lookup_tariff`, `search_rulings`, `explain_rate`, `calculate_duty` and `line_candidates`. Kiro used it to look up real schedule lines and compute line duties with the real engine. `calculate_duty` always asks for approval; a test fails if it is auto-approved.
 
-Who built what, counted by `git blame` at release with `bun scripts/who-built-what.ts`:
+Who built what, counted by `git blame` at commit 9c27539 with `bun scripts/who-built-what.ts`:
 
 | Who | Specs and steering | Code | Tests | Docs | Total | Share |
 |---|---:|---:|---:|---:|---:|---:|

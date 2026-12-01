@@ -122,7 +122,7 @@ The `.kiro/` folder holds the steering, specs, hooks and MCP config used to buil
 
 **Run transcripts** ([docs/kiro-runs/](docs/kiro-runs/)). The unedited output of real kiro-cli runs from 2026-11-30: a chat in which Kiro calls `lookup_tariff` and `calculate_duty` on tariff-mcp (the JSON events hold the server's raw results), the run that wrote the `kiro-run-evidence` spec with only the file tools trusted, and the `engine-property-tests` hook command run by hand. The folder's README gives the date and exact command of each run, and `test/kiro-runs.test.ts` checks that the files are there and show the tool calls.
 
-**Who built what.** Lines in the repo by `git blame`, counted with `bun scripts/who-built-what.ts` (the script says how each line is placed; data snapshots, recordings and run transcripts are not counted):
+**Who built what.** Lines in the repo by `git blame` at commit 9c27539 (before the last docs pass), counted with `bun scripts/who-built-what.ts` (the script says how each line is placed; data snapshots, recordings and run transcripts are not counted):
 
 | Who | Specs and steering | Code | Tests | Docs | Total | Share |
 |---|---:|---:|---:|---:|---:|---:|
