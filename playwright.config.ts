@@ -21,6 +21,12 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
+    // F29: the inbox lists only the notices of the browser's visitor cookie. Every context here (browser.newPage
+    // included) starts as the same visitor, so the specs keep sharing one store; visitor-inbox.spec.ts clears this.
+    storageState: {
+      cookies: [{ name: 'nx_visitor', value: '00000000-0000-4000-8000-0000000000e2', domain: 'localhost', path: '/', expires: -1, httpOnly: true, secure: false, sameSite: 'Lax' }],
+      origins: [],
+    },
   },
   // empty-inbox.spec.ts and inbox.spec.ts check the empty store, so they run (in that order) before every spec that
   // files notices.
