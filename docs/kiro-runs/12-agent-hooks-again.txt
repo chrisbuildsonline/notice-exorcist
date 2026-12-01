@@ -1,0 +1,19 @@
+[tool] Reading notice-specs.json:1, notice-builder.json:1, notice-specs.json:1, notice-builder.json:1
+[tool] status: Completed
+Outside the `hooks` block, each draft matches its current file, so I'm writing both files now.
+[tool] Editing notice-specs.json
+[tool] Editing notice-builder.json
+[tool] status: Completed
+[tool] status: Completed
+I updated `.kiro/agents/notice-specs.json` and `.kiro/agents/notice-builder.json`. I wrote no other file and ran no commands.
+
+Both files now use the draft's `hooks` block:
+- `userPromptSubmit` runs `bun scripts/spec-check.ts --hook userPromptSubmit`.
+- `postToolUse` (matcher `fs_write`) runs `bun scripts/spec-check.ts --hook postToolUse`.
+- `stop` runs `bun scripts/spec-check.ts --hook stop`.
+
+Each hook keeps its 30000 ms timeout. These replace the old `agentSpawn` and `stop` hooks. The old `stop` hook ran `git status --short`.
+
+I compared the drafts with the current files by reading them. The only difference I found was the `hooks` block. I did not use a copy command or a diff tool, since you asked for no commands. I applied the change as an edit to the `hooks` block rather than a byte copy. If the draft files differ in trailing newline or whitespace, the output could differ slightly from a straight `cp`. I did not re-run `kiro-cli agent validate` on the written files.
+
+No hook gave me context before this message, so I have no last line to quote.

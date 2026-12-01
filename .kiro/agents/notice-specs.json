@@ -134,22 +134,22 @@
     ]
   },
   "hooks": {
-    "agentSpawn": [
+    "userPromptSubmit": [
       {
-        "command": "bun scripts/spec-check.ts",
+        "command": "bun scripts/spec-check.ts --hook userPromptSubmit",
         "timeout_ms": 30000
       }
     ],
     "postToolUse": [
       {
         "matcher": "fs_write",
-        "command": "bun scripts/spec-check.ts",
+        "command": "bun scripts/spec-check.ts --hook postToolUse",
         "timeout_ms": 30000
       }
     ],
     "stop": [
       {
-        "command": "git status --short",
+        "command": "bun scripts/spec-check.ts --hook stop",
         "timeout_ms": 30000
       }
     ]
