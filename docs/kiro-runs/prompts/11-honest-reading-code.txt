@@ -1,0 +1,10 @@
+Write the code for the honest-reading feature so that its tests pass. Read .kiro/specs/honest-reading/requirements.md, design.md and tasks.md, then the tests the test agent wrote before you started: apps/web/lib/reading.test.ts, apps/web/lib/manual-entry.test.ts, apps/web/components/ReadingChip.test.tsx, apps/web/components/ManualEntryForm.test.tsx, apps/web/app/api/notices/[id]/manual/manual.test.ts, e2e/honest-reading.spec.ts and e2e/fake-model.ts. Read the e2e spec closely too: it drives the form, the failure card and the chips in a real browser, so the code must meet it even though you cannot run it.
+
+Do tasks 1 to 12 in order; task 13 is for a human. You may write only these files: apps/web/lib/reading.ts, apps/web/lib/manual-entry.ts, apps/web/lib/intake.ts, apps/web/lib/notice-view.ts, apps/web/components/ReadingChip.tsx, apps/web/components/ManualEntryForm.tsx, apps/web/components/InboxRow.tsx, apps/web/app/api/notices/[id]/manual/route.ts, apps/web/app/notices/[id]/page.tsx, apps/web/app/notices/[id]/enter/page.tsx and .kiro/specs/honest-reading/tasks.md. Match the style of the code around them: read a neighbouring file before you write a new one, use the tokens and classes from design/DESIGN.md and apps/web/app/globals.css, and keep the existing behaviour of every file you change apart from what the spec asks.
+
+After each task run: bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test
+When the unit tests pass, run: bunx vitest run apps/web
+and then: bun run typecheck
+Fix what fails in your files. If a test outside the honest-reading files fails because of the new behaviour the spec asks for, do not work around it: name the test and the change in your final message, for the human task 13.
+
+Tick tasks 1 to 7 in tasks.md only when their named unit test passes. Leave tasks 8 to 13 unticked: they are checked by e2e, which a human runs after you. Do not change any test. If a test looks wrong, say which one and why in your final message. Write plain, short comments: no bold text, no marketing words, no emoji.

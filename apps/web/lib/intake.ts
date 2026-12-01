@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { type Config, extractNotice, type ExtractResult, readConfig } from '@notice-exorcist/notice-extract';
 import { dataDir, type Db, getDb, repoRoot, SPECIMENS } from './db';
 import { MAX_BYTES } from './limits';
+import { modelReachable } from './reading';
 import { checkUpload } from './upload-check';
 
 export type Source = 'upload' | 'email' | 'specimen';
@@ -47,10 +48,29 @@ export function confirmBelow(): number | undefined {
   return process.env.CONFIRM_BELOW && v > 0 && v <= 1 ? v : undefined;
 }
 
+/**
+ * F27: the reading path. A specimen replays its recording. With EXTRACT_MODE set, that mode is used as is. With it
+ * unset: replay a recording if there is one, else read live (Bedrock with no probe; the local model only when the probe
+ * finds it), else fail as model_unreachable. A failed replay other than no_fixture is kept as it is.
+ */
+async function extractFor(bytes: Uint8Array, source: Source): Promise<ExtractResult> {
+  const c = readConfig();
+  const deps = { fixturesDir: fixturesDir(), threshold: confirmBelow() };
+  const run = (mode: Config['mode']) => extractNotice({ bytes }, { ...deps, config: { ...c, mode } });
+  if (source === 'specimen') return run('fixture');
+  if (process.env.EXTRACT_MODE) return run(c.mode);
+  const replay = await run('fixture');
+  if (replay.ok || replay.reason !== 'no_fixture') return replay;
+  if (c.provider === 'bedrock') return run('live');
+  // An unreachable local model never switches the reading to Bedrock.
+  if (!(await modelReachable(c))) return { ok: false, reason: 'model_unreachable', hash: replay.hash };
+  return run('live');
+}
+
 async function read(db: Db, id: string, bytes: Uint8Array, source: Source): Promise<void> {
   let result: ExtractResult;
   try {
-    result = await extractNotice({ bytes }, { config: extractConfig(source), fixturesDir: fixturesDir(), threshold: confirmBelow() });
+    result = await extractFor(bytes, source);
   } catch {
     result = { ok: false, reason: 'model_unreachable', hash: '' };
   }

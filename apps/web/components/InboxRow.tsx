@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ago } from '../lib/inbox';
 import type { NoticeView } from '../lib/notice-view';
 import { Figure } from './Figure';
+import { ReadingChip } from './ReadingChip';
 import { StatusPill } from './StatusPill';
 
 /** A haunted notice's icon takes the haunt hues and glows (DESIGN.md 3.1); its pill still says why. */
@@ -52,6 +53,7 @@ export function InboxRow({ v }: { v: NoticeView }) {
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 md:mt-0 md:shrink-0 md:flex-nowrap md:gap-5">
           {stake ? <Figure value={stake.value} prov={stake.prov} source={stake.source} /> : <span className="text-number num text-text-muted">—</span>}
           <StatusPill notice={status} />
+          {v.reading ? <ReadingChip reading={v.reading} /> : null}
           <span className="ml-auto whitespace-nowrap text-caption text-text-muted md:ml-0 md:w-16 md:text-right">{time}</span>
         </div>
       </div>

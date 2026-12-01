@@ -2,10 +2,11 @@ import type { ExtractResult, FailureReason } from '@notice-exorcist/notice-extra
 import { type Assessment, assess } from './assess';
 import { applyConfirmations, type Confirmation } from './confirm';
 import type { NoticeRow } from './intake';
+import { type Reading, readingOf, type StoredMeta } from './reading';
 
 const FAILURES: Record<FailureReason, string> = {
-  no_fixture: 'No recorded reading for this file. Set EXTRACT_MODE=live and start Ollama to read new notices.',
-  model_unreachable: 'The local model is not running. Start Ollama and try again.',
+  no_fixture: 'No recorded reading for this file, and this server only replays recordings.',
+  model_unreachable: 'No recorded reading for this file, and no local model is running to read it.',
   timeout: 'Reading took too long. Try again, or upload a clearer copy.',
   not_json: 'The reader could not make sense of this file. Try a clearer copy.',
   schema_invalid: 'The reader could not make sense of this file. Try a clearer copy.',
@@ -32,6 +33,8 @@ export type NoticeView = {
   /** As printed on the notice (stated fields, not money). */
   header?: { entryNumber: string | null; noticeDate: string | null; respondBy: string | null };
   assessment?: Assessment;
+  /** Where the reading came from (F27). Only on a read notice; never on one that is reading or failed. */
+  reading?: Reading;
 };
 
 /**
@@ -67,5 +70,7 @@ export function noticeView(row: NoticeRow, confirmations: Confirmation[] = []): 
   const r = { ...read, notice: applyConfirmations(read.notice, confirmations) };
   const n = r.notice;
   const header = { entryNumber: n.entryNumber.value, noticeDate: n.dates.notice.value, respondBy: n.dates.responseDeadline.value };
-  return { ...base, title: TITLES[n.kind] ?? n.kind, summary: summary(r), header, assessment: assess(r) };
+  // From the stored meta only. The meta is read as StoredMeta, since a manual notice stores provider `manual`.
+  const reading = readingOf(read.meta as StoredMeta);
+  return { ...base, title: TITLES[n.kind] ?? n.kind, summary: summary(r), header, assessment: assess(r), ...(reading ? { reading } : {}) };
 }

@@ -1,0 +1,160 @@
+I'll start by reading the spec and the tests.
+[tool] status: Failed
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Reading reading.test.ts:1, manual-entry.test.ts:1
+[tool] status: Completed
+[tool] Reading ReadingChip.test.tsx:1, ManualEntryForm.test.tsx:1, manual.test.ts:1
+[tool] status: Completed
+[tool] Reading honest-reading.spec.ts:1, fake-model.ts:1
+[tool] status: Completed
+Now the existing code I'll change or build on.
+[tool] Reading intake.ts:1, notice-view.ts:1, confirm-value.ts:1
+[tool] Finding apps/web/{app,components,lib}/**/*
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading page.tsx:1, InboxRow.tsx:1, ConfirmForm.tsx:1, route.ts:1, route.ts:1
+[tool] status: Completed
+[tool] Reading helpers.ts:1, page.tsx:1, db.ts:1
+[tool] status: Completed
+[tool] Reading route-guard.test.ts:1, route.ts:1, provenance-guard.ts:1-60
+[tool] status: Completed
+[tool] Searching for 'source' in assess.ts
+[tool] Reading common.ts:1
+[tool] Finding packages/notice-extract/src/{index.ts,schema/*.ts,test/st...
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading base.ts:1, form29.ts:1, courier.ts:1, field.ts:1, config.ts:1, index.ts:1
+[tool] status: Completed
+[tool] Searching for 'export (type|async function|function)|FailureReason =|Ext...' in extract.ts
+[tool] status: Completed
+[tool] Reading extract.ts:2-91
+[tool] status: Completed
+I have enough context. Task 1 and 2: `reading.ts`.
+[tool] Creating reading.ts
+[tool] status: Completed
+Task 3: the reading path in `intake.ts` and the view.
+[tool] Editing intake.ts
+[tool] Editing intake.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing notice-view.ts
+[tool] Editing notice-view.ts
+[tool] Editing notice-view.ts
+[tool] Editing notice-view.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test
+[tool] status: Completed
+The reading path tests pass (38 of 38). Task 4: `manual-entry.ts`.
+[tool] Creating manual-entry.ts
+[tool] status: Completed
+Task 5: the route.
+[tool] Creating route.ts
+[tool] status: Completed
+Task 6: the chip. First a look at the provenance chip in `Figure.tsx` for its classes.
+[tool] Reading Figure.tsx:1
+[tool] status: Completed
+[tool] Searching for '--color-(line|surface-muted|text-secondary|ink)\b|sr-only...' in globals.css
+[tool] status: Completed
+[tool] Creating ReadingChip.tsx
+[tool] status: Completed
+Task 7: the form. I'll reuse the input, error and pill styles from `ConfirmForm.tsx` and the notice page.
+[tool] Creating ManualEntryForm.tsx
+[tool] status: Completed
+The `shiftErrors` helper came out convoluted. I'll rewrite it plainly; the `Number(` ban applies only to `manual-entry.ts`.
+[tool] Editing ManualEntryForm.tsx
+[tool] Editing ManualEntryForm.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test
+[tool] status: Completed
+[tool] Searching for 'stated' in assess.ts
+[tool] status: Completed
+[tool] Reading assess.ts:61-200
+[tool] status: Completed
+The stated duty comes back as `'150'`, not `'150.00'`. `figJson` in `assess.ts` calls `f.value.toString()` on a Decimal. Let me check how other tests expect stated figures with trailing zeros.
+[tool] Searching for 'stated: \{ value: '|prov: 'stated', source|makeFig' in web
+[tool] status: Completed
+[tool] Reading stub-server.ts:1
+[tool] status: Completed
+Two failures. First I'll check whether the 2 s timing failure is load-related by running `reading.test` alone.
+[tool] status: Failed
+Only the exact commands are allowed, so I'll rerun the full unit command.
+[tool] Running: bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test
+[tool] status: Completed
+The timing case passed on the rerun; the first run was slower while modules were transformed. The remaining failure is `'150'` against `'150.00'`. Let me see what `makeFig` stores.
+[tool] Searching for 'export function makeFig' in src
+[tool] status: Completed
+[tool] Reading provenance.ts:61-100
+[tool] status: Completed
+[tool] Searching for 'value: '\d+(\.\d0)?'' in web
+[tool] status: Completed
+[tool] Editing InboxRow.tsx
+[tool] Editing InboxRow.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing page.tsx
+[tool] Editing page.tsx
+[tool] Editing page.tsx
+[tool] Editing page.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the enter page. A look at `Haunt` and `Page` first.
+[tool] Reading Haunt.tsx:1, Page.tsx:1
+[tool] status: Completed
+[tool] Creating page.tsx
+[tool] status: Completed
+[tool] Running: bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test
+[tool] status: Completed
+[tool] Running: bunx vitest run apps/web
+[tool] status: Completed
+Everything else in `apps/web` passes (632 of 633). Now the typecheck.
+[tool] Running: bun run typecheck
+[tool] status: Completed
+Typecheck passes. One unit test fails, and the cause is outside my files. I'll tick the tasks whose named tests pass: 1, 2, 3, 4, 6 and 7. Task 5 stays open.
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I wrote all ten code files for tasks 1 to 12, but one unit test still fails, so task 5 stays unticked. The cause is in `assess.ts`, which I'm not allowed to edit. Everything else passes: 144 of the 145 feature unit tests, 632 of 633 in `bunx vitest run apps/web`, and `bun run typecheck`. I couldn't run e2e, so tasks 8 to 12 are untested in a real browser.
+
+**The failing test:** `apps/web/app/api/notices/[id]/manual/manual.test.ts`, case "the typed duty stays stated and disagrees with the engine". The line does disagree with the engine, but `l.stated.value` comes back as `'150'` where the test expects `'150.00'`.
+- **Cause:** the route stores `'150.00'` correctly. The trailing zeros are dropped later, when `figJson` in `apps/web/lib/assess.ts` builds the API value with decimal.js `toString()`. This happens to every figure on every notice that ends in zeros, not just manual ones. The screen is unaffected, because the figure component formats the amount itself and shows $150.00.
+- **Probably also affected:** the next check in the same test expects the computed duty as `'165.00'`. It never ran because the earlier check failed, but it goes through the same function, so it should come back `'165'`. The API check in the e2e test "typing in a Form 29 … with the engine's 165.00" should fail the same way.
+- **Fix, one of these:**
+  - Change `figJson` in `assess.ts` to return two decimals for money (`toFixed(2)`). This changes the JSON for all figures, so other tests may need updating.
+  - Change both tests to expect `'150'` and `'165'`.
+
+  I didn't work around it in my files.
+
+**What I built:**
+- **Reading path:** `intake.ts` replays a recording first, then checks whether a local model is running and reads the file live if it is. Otherwise it stores `model_unreachable`.
+- **Reading label:** each read notice gets a reading label in its view and its API JSON, with the two new failure messages.
+- **Chip:** the label shows as a chip beside the status pill, in the notice header and in each inbox row.
+- **Failure card:** it now has "Type it in yourself" as the one near-black pill, "Try reading again" and the line about starting Ollama.
+- **Enter page:** `/notices/[id]/enter` shows the form and is light. A notice that isn't failed redirects to its page; an unknown id gets the not-found page.
+- **Manual entry API:** `POST /api/notices/[id]/manual` stores the typed notice as stated values, checked with the same function the form uses.
+
+**For task 13, beyond the list in the design:**
+- **Flaky timing case:** in `reading.test.ts`, "is false within 2 s for a server that accepts and never answers" measured 2424 ms on the first run and passed on the next two. The probe gives up at 1500 ms, and the first run was slower while modules were being compiled. On a slow or busy machine the 2 s limit is tight.
+- **Existing tests:** `notice-api.test.ts` and `read/read.test.ts` still pass. On a machine running Ollama with `qwen2.5vl:7b`, they would now read the file live instead of failing. Pin them as the design describes.
+- **Stderr warning:** `bunx vitest run apps/web` prints `tariff-mcp: line_candidates failed: IndexNotBuiltError`. The tariff index isn't built on this machine. It isn't caused by this feature, and the tests still pass.
+
+**Choices the e2e will check:**
+- The radios sit inside their labels, and each label is at least 44px tall, so they pass the e2e tap-target check.
+- If the server answers 400 and names a field, that field shows "This value was not accepted. Check it against the notice." and gets focus.
+- Any other failure shows "Could not save. Check the connection and press Check these figures again." as an alert, and every typed value is kept.

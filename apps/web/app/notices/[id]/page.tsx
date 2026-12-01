@@ -11,6 +11,7 @@ import { HauntedLine } from '../../../components/HauntedLine';
 import { LinePanel } from '../../../components/LinePanel';
 import { Page } from '../../../components/Page';
 import { Paper } from '../../../components/Paper';
+import { ReadingChip } from '../../../components/ReadingChip';
 import { SidePanelDrawer } from '../../../components/SidePanelDrawer';
 import { StatusPill } from '../../../components/StatusPill';
 import type { FigureJson } from '../../../lib/assess';
@@ -24,6 +25,7 @@ import { lineTariffs } from '../../../lib/tariff-mcp';
 export const dynamic = 'force-dynamic';
 
 const PILL = 'items-center justify-center gap-2 rounded-full px-6 text-body font-medium';
+const FAILURE_HINT = 'To read it with a model, start Ollama with qwen2.5vl:7b on this machine, then press Try reading again.';
 
 /** "2026-11-16" -> "16 Nov 2026". Dates as printed on the notice, never money. */
 const date = (iso: string | null) =>
@@ -146,6 +148,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
                 <span data-testid="notice-status">
                   <StatusPill notice={status} />
                 </span>
+                {v.reading ? <ReadingChip reading={v.reading} /> : null}
               </div>
               {meta.length ? <p className="mt-2 font-mono text-mono text-text-muted">{meta.join(' · ')}</p> : null}
             </div>
@@ -158,11 +161,23 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
             <h2 className="text-heading">{v.failure ? 'This notice could not be read' : 'Reading the notice…'}</h2>
             <p className="mt-2 text-body text-text-secondary">{v.failure?.message ?? 'Figures appear once every line is read and checked.'}</p>
             {v.failure ? (
-              <form method="post" action={`/api/notices/${v.id}/read`} className="mt-5">
-                <button type="submit" className={`${PILL} inline-flex h-11 bg-surface text-text-secondary shadow-float transition duration-120 hover:bg-surface-muted active:scale-[.98]`}>
-                  Try reading again
-                </button>
-              </form>
+              <>
+                <p className="mt-2 text-caption text-text-muted">{FAILURE_HINT}</p>
+                {/* F27: a failed reading always has a next step. Typing it in is the one primary pill here. */}
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <Link
+                    href={`/notices/${v.id}/enter`}
+                    className={`${PILL} inline-flex h-11 bg-ink text-white shadow-pill transition duration-120 hover:-translate-y-px hover:bg-ink-hover active:scale-[.98]`}
+                  >
+                    Type it in yourself
+                  </Link>
+                  <form method="post" action={`/api/notices/${v.id}/read`}>
+                    <button type="submit" className={`${PILL} inline-flex h-11 w-full bg-surface text-text-secondary shadow-float transition duration-120 hover:bg-surface-muted active:scale-[.98] sm:w-auto`}>
+                      Try reading again
+                    </button>
+                  </form>
+                </div>
+              </>
             ) : null}
             <RefreshWhileReading active={v.status === 'reading'} />
           </section>
