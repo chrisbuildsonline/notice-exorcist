@@ -1,0 +1,164 @@
+I'll start with the spec files.
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+Now the code and tests the spec names, plus the agent config.
+[tool] status: Failed
+[tool] Finding .kiro/agents/* in notice-exorcist
+[tool] Reading listing lib, listing components, listing app, listing e2e
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading notice-specs.json:1, test-env.ts:1, intake.ts:1, notice-view.ts:1, confirm-value.ts:1, db.ts:1
+[tool] Reading notice-builder.json:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading ConfirmForm.test.tsx:1, notice-api.test.ts:1, read.test.ts:1, route.ts:1, route.ts:1
+[tool] status: Completed
+[tool] Searching for '@testing-library|environment|happy-dom|jsdom' in web
+[tool] Finding {vitest.config.ts,vitest.setup.ts,playwright.config.ts,pa... in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading vitest.config.ts:1, package.json:1, package.json:1, playwright.config.ts:1, DraftEditor.test.tsx:1, Dropzone.test.tsx:1
+[tool] status: Completed
+The component tests here use `renderToStaticMarkup` only. Checking whether any DOM library is installed.
+[tool] Finding {jsdom,happy-dom,@testing-library,react-test-renderer,lin... in node_modules
+[tool] status: Completed
+No DOM library is installed, so component tests can only use `renderToStaticMarkup`. I'll note that in the report. Next: e2e helpers and specs, the notice page, and notice-extract.
+[tool] Reading helpers.ts:1, confirm-truth.spec.ts:1, a11y.ts:1, upload-edge.spec.ts:1
+[tool] status: Completed
+[tool] Reading page.tsx:1, InboxRow.tsx:1
+[tool] Finding {src/**/*.ts,fixtures/*,package.json} in notice-extract
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading index.ts:1, extract.ts:1, fixture.ts:1, ollama.ts:1, config.ts:1, common.ts:1
+[tool] status: Completed
+[tool] Reading base.ts:1, form29.ts:1, courier.ts:1, field.ts:1, notice.ts:1
+[tool] status: Completed
+[tool] Reading assess.ts:1-140
+[tool] status: Completed
+[tool] Reading stub-server.ts:1, image-headers.ts:1, upload-check.ts:1, StatusPill.tsx:1
+[tool] status: Completed
+[tool] Reading a11y.spec.ts:1, a11y-waivers.ts:1, seance.spec.ts:1-80
+[tool] status: Completed
+[tool] Searching for 'ProviderError\(|import\(' in bedrock.ts
+[tool] status: Completed
+I have enough on the extraction side. Two more checks: the notices list route (to find an uploaded notice's id in e2e) and `Figure` formatting.
+[tool] Reading route.ts:1, Figure.tsx:1-60, page.tsx:1-80
+[tool] status: Completed
+I have what I need. Writing `apps/web/lib/reading.test.ts` first (tasks 1 to 3).
+[tool] Creating reading.test.ts
+[tool] status: Completed
+Now `apps/web/lib/manual-entry.test.ts` (task 4).
+[tool] Creating manual-entry.test.ts
+[tool] status: Completed
+Now `apps/web/components/ReadingChip.test.tsx` (task 6).
+[tool] Creating ReadingChip.test.tsx
+[tool] status: Completed
+That last case goes beyond task 6, so I'll drop it.
+[tool] Editing ReadingChip.test.tsx
+[tool] status: Completed
+Now `apps/web/components/ManualEntryForm.test.tsx`. With no DOM library in the repo, it covers what static markup can show. The interactive cases of task 7 go into the e2e spec.
+[tool] Creating ManualEntryForm.test.tsx
+[tool] status: Completed
+A label may wrap its input rather than use `for`. I'll accept both forms.
+[tool] Editing ManualEntryForm.test.tsx
+[tool] Editing ManualEntryForm.test.tsx
+[tool] Editing ManualEntryForm.test.tsx
+[tool] Editing ManualEntryForm.test.tsx
+[tool] Editing ManualEntryForm.test.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the route test, `apps/web/app/api/notices/[id]/manual/manual.test.ts` (task 5).
+[tool] Creating manual.test.ts
+[tool] status: Completed
+The haunted-status assertion is not in R9.3 and depends on how `assess` treats a notice with no fees, so I'll remove it.
+[tool] Editing manual.test.ts
+[tool] status: Completed
+Now the e2e helper `e2e/fake-model.ts`, written in full.
+[tool] Creating fake-model.ts
+[tool] status: Completed
+Checking what `/api/specimens` redirects to, so the e2e spec can find the specimen's id without relying on row order.
+[tool] Reading route.ts:1
+[tool] status: Completed
+Now `e2e/honest-reading.spec.ts` (tasks 7 to 12 in the browser).
+[tool] Creating honest-reading.spec.ts
+[tool] status: Completed
+Two fixes in the spec. Next.js renders its own route announcer with `role="alert"`, so the alert locator needs a text filter. The `release` typing should also be explicit.
+[tool] Editing honest-reading.spec.ts
+[tool] Editing honest-reading.spec.ts
+[tool] status: Completed
+[tool] status: Completed
+All seven files are written. Running the requested command once:
+[tool] Running: bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test
+[tool] status: Completed
+I wrote the seven files and ran the vitest command once. All five unit suites fail at import because `./reading`, `./manual-entry`, `./ReadingChip`, `./ManualEntryForm` and `./route` don't exist yet. I did not run e2e or typecheck, and I ticked no task.
+
+One gap first. The repo has no DOM test library (no jsdom, happy-dom or Testing Library), and every component test renders static markup. So `ManualEntryForm.test.tsx` can only check the first render. I put the interactive cases of task 7 in `e2e/honest-reading.spec.ts`, where a real browser runs them: adding and removing lines, focus, errors after submit, the exact posted JSON, the button disabled while posting, and the 400, 409 and network-error answers. To move them into the component test, a human would add `happy-dom` (or `jsdom`), `@testing-library/react` and `@testing-library/user-event` to the root `package.json`. My allowlist doesn't cover that file. Also, `playwright.config.ts` already sets `EXTRACT_BASE_URL: 'http://127.0.0.1:3219/v1'`, so that part of task 13 is done.
+
+| File | Test cases |
+|---|---|
+| `apps/web/lib/reading.test.ts` | 38 |
+| `apps/web/lib/manual-entry.test.ts` | 56 |
+| `apps/web/components/ReadingChip.test.tsx` | 20 (5 checks × 4 readings) |
+| `apps/web/components/ManualEntryForm.test.tsx` | 11 |
+| `apps/web/app/api/notices/[id]/manual/manual.test.ts` | 20 |
+| `e2e/honest-reading.spec.ts` | 13 (1, plus 6 at each of 1440 and 390) |
+| `e2e/fake-model.ts` | helper, no tests |
+
+What each file needs from the code that the spec doesn't make obvious:
+
+**`reading.test.ts`**
+- It uses `startStub` and `closedPort` from `packages/notice-extract/src/test/stub-server.ts`.
+- A server that sends headers and then stalls the body must still give `false` in under 2 s, so the timeout has to cover reading the body.
+- A host that doesn't resolve (`no-such-host.invalid`) gives `false`.
+- A failure is stored as exactly `{ ok: false, reason, hash }`.
+- A reachable server that doesn't list the model counts as `model_unreachable`, with no chat call.
+- With `EXTRACT_MODE=live`, the recorded Form 29 PNG is read live (provider `ollama`) and there is no probe. A specimen still replays even under `live`.
+- The Bedrock case sets `EXTRACT_MODEL`, because `readConfig` throws without it.
+- A reading or failed view must not have a `reading` key at all (`'reading' in view` is false). For an unknown provider, `view.reading` is `undefined`.
+- The `sourced` guard on `GET /api/notices/[id]` must let `reading` through.
+
+**`manual-entry.test.ts`**
+- `checkManualEntry` returns the normalized entry: text trimmed, amounts in two-decimal form, an empty fee as `null`. A failure is exactly `{ ok: false, field, error }`, the first item of `manualErrors`.
+- Error messages are exactly the ones `checkConfirmValue` returns.
+- `cbp_form_28` is rejected as `kind`, a non-string entry number as `entryNumber`, and `lines` that is not a list as `lines`.
+- `buildManualNotice` must match the design object exactly, with no `box` key and no `needs_confirmation` key.
+- `HTS_PATTERN.source` must equal the R6.7 pattern.
+- The source scan strips comments, then allows only `./confirm-value` as a runtime import. It also forbids `parseInt`, which goes one step past R8.10.
+
+**`ReadingChip.test.tsx`**
+- The chip's outer element carries `data-testid="reading-chip"` and `data-reading`.
+- The detail goes in an element with class `sr-only`.
+- The chip must not use `aria-hidden`, `tabindex`, `hover:` or `focus` classes, `rounded-full`, opacity classes, or the characters `?`, `$` or `%`.
+
+**`ManualEntryForm.test.tsx`**
+- The kind fieldset's legend is exactly `Notice kind`. The `Line 1` fieldset holds exactly 5 inputs.
+- Field labels must match `/entry number/i`, `/description/i`, `/hts/i`, `/value/i`, `/rate/i`, `/duty amount/i`, `/mpf/i` and `/hmf/i`, each exactly once. The e2e spec finds fields by the same patterns.
+- Exactly 4 amount inputs use `inputMode="decimal"` and `autoComplete="off"`.
+- Exactly one element has the `bg-ink` class, and it is the submit button.
+- Every field and button has an `h-11`-or-taller class.
+
+**`manual.test.ts`**
+- A body over 64 KB gets 413 even when it is valid JSON, so the size check comes before parsing.
+- An unknown key is named in `field` (`total`).
+- The stored JSON has exactly the keys `ok`, `notice`, `needsConfirmation`, `honesty` and `meta`.
+- A failure stored with an empty hash gets the sha256 of the original file.
+- The route makes no `console` call.
+- R7.9 is checked by reading the source: `route.ts` must contain `UPDATE notices SET … WHERE id = ? AND status = 'failed'` as one statement.
+
+**`e2e/honest-reading.spec.ts`**
+- The header chip must sit in the same parent `div` as the `h1`, and the inbox chip inside the row's `li`.
+- On the failure card, `inkPills` must return exactly `['Type it in yourself']`, and `Type it in yourself` must come before `Try reading again` in Tab order.
+- At 10 lines the helper text must match "10 … most".
+- The network-error alert must contain "could not save".
+- `/notices/<unknown>/enter` must answer 404.
+
+These spec points have no test:
+- R1.6 (a recording that fails the schema): testing it would mean writing a file into the committed `packages/notice-extract/fixtures/`.
+- R1.3 for an unrecorded upload: with the AWS SDK and credentials installed, it would make a real call to Bedrock.
+- The `Notice.safeParse` failure branch of R7.6: valid input that passes the check can't reach it.
+- The R7.9 race, beyond the source check above.
+
+The task 13 edits to existing tests still apply (`upload-edge.spec.ts`, `notice-api.test.ts`, `read.test.ts`); nobody has made them yet.
