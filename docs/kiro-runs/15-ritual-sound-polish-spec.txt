@@ -1,0 +1,120 @@
+I'll read the honest-reading spec and the code first.
+[tool] Reading listing specs, requirements.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+Now the code files.
+[tool] Reading DraftWorkspace.tsx:1, NoticeRitual.tsx:1, ritual.ts:1, Haunt.tsx:1, useReducedMotion.ts:1, no-js-animation.test.ts:1
+[tool] Reading ConfirmForm.tsx:1, confirm.ts:1, route.ts:1, page.tsx:1, page.tsx:1, page.tsx:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading EmptyInbox.tsx:1, GhostGlyph.tsx:1, route.ts:1
+[tool] Searching for 'skip-link|:root:has\(\.haunt|--color-ink|--color-seance|-...' in globals.css
+[tool] Searching for '^#{1,3} ' in DESIGN.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'skip-link|:root:has\(\.haunt|ghost-glyph' in globals.css
+[tool] Searching for '^#{2,3} ' in DESIGN.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading globals.css:2-111, globals.css:331-400, DESIGN.md:301-412
+[tool] status: Completed
+Next, the honest-reading component tests (to see the static-markup style) and the existing tests that touch confirm and specimens.
+[tool] Reading ManualEntryForm.test.tsx:1-80
+[tool] Searching for 'not_flagged|api/specimens|location.*'/'|Try a specimen' in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+Key fact so far: the empty inbox's Try a specimen already posts `reuse=1`, and `SpecimenPill` is shared with the non-empty inbox. I'll check the tests and helpers that the new behaviour touches.
+[tool] Reading ConfirmForm.test.tsx:1-110, specimens.test.ts:1, EmptyInbox.test.tsx:26-85
+[tool] Searching for '409|already|confirmFields|confirmField\(' in web
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading confirm.test.ts:31-80
+[tool] Searching for 'export function (fileSpecimen|filedSpecimen|restartSpecim...' in intake.ts
+[tool] Searching for 'GhostGlyph|ghost-glyph' in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The two-tab conflict test needs a notice with at least two flagged fields in one form. I'll check which specimens have that.
+[tool] Searching for 'needs_confirmation\\?"?:\s*true|\\"needs_confirmation\\":...' in fixtures
+[tool] Searching for 'export (async )?function (filed|withFlags|flagged|freshDa...' in lib
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading confirm.test.ts:1-29, test-env.ts:1
+[tool] status: Completed
+The strict e2e server flags every field, so it can host the two-tab conflict. Next I'll check the paper ghost's position against the ritual pill, the e2e helpers and the reduced-motion e2e setup.
+[tool] Searching for '\.ritual-ghost|ghost-glyph|\.ghost-body|ritual-pill|--sta...' in globals.css
+[tool] Searching for '^export (const|async function|function)' in helpers.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading globals.css:226-295, helpers.ts:1
+[tool] status: Completed
+[tool] Searching for '@keyframes ritual-ghost|^\s+\d+%\s*\{ opacity|ghost-bob|@...' in globals.css
+[tool] status: Completed
+[tool] Reading globals.css:297-326
+[tool] status: Completed
+[tool] Searching for 'data-|className=' in StatusPill.tsx
+[tool] Searching for 'expectStickyBar|pb-40|pb-32|toHaveURL\('/'\)|toHaveURL\(/...' in e2e
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading demo.spec.ts:89-113, local-mode.spec.ts:37-56, keyboard.spec.ts:41-60, specimen-button.spec.ts:2-31
+[tool] status: Completed
+The 409 body will carry the confirmed value, so I'll check whether the route's `sourced` guard rejects bare figures in a response.
+[tool] Reading provenance-guard.ts:1
+[tool] Searching for '^export function fileSpecimen[\s\S]{0,400}' in intake.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading intake.ts:106-150
+[tool] Searching for '<ConfirmForm|export function UploadButton' in components
+[tool] status: Completed
+[tool] status: Completed
+I have what I need on the code. One last check: whether any existing test pins the skip link's colour or the header's Tab order.
+[tool] Searching for 'skip-link|Skip to|button:Try a specimen|link:Notice Exorcist' in notice-exorcist
+[tool] status: Completed
+[tool] Reading SkipLink.test.tsx:29-58, specimen-button.spec.ts:93-112, empty-inbox.spec.ts:43-56
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] status: Completed
+Now the design.
+[tool] Creating design.md
+[tool] status: Completed
+[tool] Editing design.md
+[tool] Editing design.md
+[tool] Editing design.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the tasks.
+[tool] Creating tasks.md
+[tool] status: Completed
+I'll name the result handler that task 6 tests in the design.
+[tool] Editing design.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I wrote the three files in `.kiro/specs/ritual-sound-polish/`: `requirements.md` (R1 to R12), `design.md` and `tasks.md`. There are 14 tasks, all unticked, in the honest-reading format. I ran no commands. Writing the spec alone will break `test/writeup.test.ts`: the README still says 253 ticked and 13 open, and the 14 new open tasks change that count.
+
+Part B, checked against the code:
+
+1. **Confirm conflict:** still wrong. `sendConfirmation` treats a 409 `not_flagged` as saved, and `confirmFields` has no "same value" check. The spec also turns `not_flagged` into an error that refreshes the page, because it is the same silent drop. That changes one existing test.
+2. **Skip link:** still wrong. In the séance the text is `#fff` on `#f3f0ff`. The fix is `color:var(--color-surface)`, which gives 18.1:1 lit and 16.1:1 in the séance.
+3. **Phone layout:**
+   - The paper ghost does overlap the ritual card's status pill while it peels. It starts at `translateY(34px)` from `bottom:calc(100% - 20px)` at the top right. The design moves its start to the card's centre.
+   - On the phone inbox with notices, Upload is only in the bottom card. The fix is a secondary `Upload a notice` button at the top of the Notices card.
+   - From the classes, the inbox padding (128px against a 96px bar) and the notice padding (160px against a 122 to 140px bar) look enough. The Exorcise bar can't be measured from the classes, so the e2e test decides, and padding changes only where it fails.
+   - I found no overlap between the logo glyph and a status pill, so `GhostGlyph.tsx` changes only if the test finds one.
+4. **Try a specimen:** still wrong. The empty inbox already sends `reuse=1`, which files the specimen and answers 303 to `/`. `SpecimenPill` is shared with the inbox that has notices, so it gets an `open` prop and only the empty inbox sets it.
+
+I had to settle a few things you didn't specify. Each is listed under "Open questions" in `requirements.md`:
+- **Turning sound off:** "stops every sound at once" and "the wind fades out over 0.8 s" pull against each other. I chose: no new sound starts after the press, all sounds fade together over 0.8 s, and the context closes by 0.9 s.
+- **Sound after a reload:** with sound stored as on, the toggle shows `Sound on`, but the context waits for the first click or key outside the toggle. This keeps the rule that no context is made before a user action.
+- **When the thud plays:** each thud lands when the seal reaches the paper, 608 ms after that line's start, taken from the CSS stamp keyframes. The rustle plays when the paper ghost leaves, at `timeline().leaving`.
+- **Toggle name:** the accessible name `Ritual sound` differs from the visible `Sound off` / `Sound on`. That conflicts with WCAG 2.5.3 (label in name). I followed your wording and flagged it.
+- **Single-field conflict:** if the conflicting field was the only one in its form, the refresh removes the form and its alert.
+
+The code needs no file outside the allowlist. Existing tests and docs do; they are in task 14 for a human:
+- `apps/web/components/ConfirmForm.test.tsx`: `not_flagged` is now an error.
+- `e2e/empty-inbox.spec.ts`, `e2e/specimen-button.spec.ts` and `e2e/keyboard.spec.ts`: the toggle becomes a Tab stop after the skip link.
+- `e2e/demo.spec.ts` and `e2e/local-mode.spec.ts`: Try a specimen on the empty inbox now lands on the notice. `e2e/served.docker.ts` should be re-checked.
+- `README.md`, `docs/DEVPOST.md` and `design/DESIGN.md`, including the README task counts.
