@@ -1,0 +1,81 @@
+[tool] Finding .kiro/specs/{mcp-stitch,exorcism-moment}/* in notice-exorcist
+[tool] Finding packages/notice-extract/src/schema/* in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1, requirements.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Reading intake.ts:1, notice-view.ts:1, confirm-value.ts:1, test-env.ts:1, InboxRow.tsx:1, page.tsx:1
+[tool] Reading extract.ts:1, config.ts:1, ollama.ts:1, base.ts:1, form29.ts:1, courier.ts:1, field.ts:1, playwright.config.ts:1, upload-edge.spec.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'No recorded reading|local model is not running|no_fixture...' in notice-exorcist
+[tool] Finding **/* in fixtures
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Failed
+[tool] Reading notice-api.test.ts:2-121, fixture.ts:1
+[tool] status: Completed
+[tool] Searching for 'needsConfirmation|needs_confirmation|confidence|honesty' in lib
+[tool] Searching for 'ProviderName' in types.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading common.ts:1, notice.ts:1
+[tool] status: Completed
+[tool] Searching for '^#{1,3} |surface-muted|text-secondary|Source chip|provena...' in DESIGN.md
+[tool] status: Completed
+[tool] Reading DESIGN.md:31-110
+[tool] status: Completed
+[tool] Searching for 'extractConfig|rereadNotice|fixturesDir\(\)' in notice-exorcist
+[tool] status: Completed
+[tool] Searching for 'Couldn’t read|could not be read|status\)\.toBe\('failed...' in notice-exorcist
+[tool] status: Completed
+[tool] Searching for 'failed|EXTRACT_|no_fixture' in web
+[tool] status: Completed
+[tool] Searching for 'MAX|export|if \(' in prepare-for-model.ts
+[tool] Reading upload-check.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] status: Completed
+[tool] Creating design.md
+[tool] status: Completed
+[tool] Editing design.md
+[tool] Editing design.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing requirements.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+I've written the three spec files for honest-reading. Every task is unticked, and nothing was run or tested. I tried one shell command by mistake; it was refused and did nothing.
+
+- `.kiro/specs/honest-reading/requirements.md`: R1 to R11, in the same EARS style as mcp-stitch.
+- `.kiro/specs/honest-reading/design.md`: a code sketch for each allowed file, the test doubles, and a section on the human changes.
+- `.kiro/specs/honest-reading/tasks.md`: 12 test-first tasks and a last `[manual]` task, task 13.
+
+**What I added or decided beyond your brief:**
+- **Probe:** it does not follow redirects, so it can't leave the configured host (R2.5).
+- **No fallback after a broken recording:** if a recording exists but fails to replay for any reason other than `no_fixture`, the app stores that failure and does not try a live read (R1.6).
+- **Unknown providers:** `readingOf` returns `null` for a provider it doesn't know, so no chip claims a source the app can't name (R3.2).
+- **Chip style:** a neutral provenance-chip style (`surface-muted` fill, `text-secondary` text, a 1px `line` ring). The ring keeps it visible on the inbox row's hover fill. It contrasts above 7:1 in the light theme and 10.3:1 in the séance.
+- **Required form fields:** value and duty amount are required on each line, since both schemas and the engine need them. MPF and HMF stay optional.
+- **API extras:**
+  - 413 for a body over 64 KB.
+  - An unknown key in the body is refused, named by the key.
+  - The status check and the update run as one SQL statement, so a race gives 409.
+  - If the stored hash is empty, the route uses the sha256 of the stored file.
+- **Extra test coverage:**
+  - axe also runs on a notice page with the chip, in the séance (Form 29) and the light theme (Form 28).
+  - `reading.test.ts` also covers `noticeView` and the two new messages.
+
+**Files outside both allowlists that need a human (task 13):**
+- `playwright.config.ts`: add `EXTRACT_BASE_URL: 'http://127.0.0.1:3219/v1'` to `webServer.env`.
+- `e2e/upload-edge.spec.ts`: the "No recorded reading for this file." check needs the new `model_unreachable` text.
+- `apps/web/app/api/notices/[id]/notice-api.test.ts`: the `no_fixture` case now probes `localhost:11434`. Set `EXTRACT_MODE=fixture` in that case, or use a closed port and expect `model_unreachable`.
+- `apps/web/app/api/notices/[id]/read/read.test.ts`: this one wasn't in your list. It files an unrecorded file with `EXTRACT_MODE` unset, so on a machine running Ollama it would read live. Pin `EXTRACT_BASE_URL` to a closed port.
+- `README.md` and `docs/DEVPOST.md`: note the reading label, the new path and manual entry, and add `honest-reading` to the spec list. `test/writeup.test.ts` recounts specs and tasks from the `tasks.md` files, so it will fail as soon as this spec exists, until the README counts are updated.
+- `design/DESIGN.md`: a reading chip entry in section 4, the failure card's action row and the enter page form, and new section 6 "Not done if" lines.
+
+**Open questions:**
+- **Bedrock without consent:** with `EXTRACT_PROVIDER=bedrock` and `EXTRACT_MODE` unset, an unrecorded upload now goes to the cloud with no extra step. The in-app notice that a file goes to a cloud service is still not built.
+- **Wrong message in some setups:** the `model_unreachable` text says "No recorded reading", which isn't accurate under `EXTRACT_MODE=live` or for a Bedrock failure.
