@@ -1,0 +1,51 @@
+I'll read both drafts first, since I can't run `cp`.
+[tool] Reading notice-specs.json:1, notice-builder.json:1
+[tool] status: Completed
+[tool] Creating notice-specs.json
+[tool] Creating notice-builder.json
+[tool] status: Completed
+[tool] status: Completed
+I wrote both files to `.kiro/agents/`. I couldn't run `cp` or a checksum, so byte-for-byte equality is unverified. I copied the content exactly as the read tool showed it, with no trailing newline. If the drafts end in a newline, the copies differ by that one byte.
+
+**Concerns**
+- The `permissions.rules` shell entries are plain strings with no `^` and `$` anchors. Only `toolsSettings` is anchored. If an engine reads `permissions.rules` and treats those entries as prefixes or globs, it could allow more than the anchored regexes do.
+- The write allowlists use `?id?` to match a Next.js `[id]` directory. This works only if the engine's glob treats `?` as one character. If it doesn't, writes to those paths will be refused.
+- `allowedTools` lists `read`, `glob` and `grep`, which run without asking. Reads of `.env` files and `~/.ssh` and `~/.aws` are denied. Reads of everything else in the repo are not limited.
+- `shell` is in `tools` but not in `allowedTools`. Each command should prompt unless it matches an allowed pattern, so approval behavior depends on how the engine applies `allowedCommands`.
+- I haven't tested either agent, and `kiro-cli agent validate` was not re-run after my write.
+
+**What each agent may write and run**
+
+`notice-specs` may write only these files:
+- `.kiro/specs/honest-reading/requirements.md`, `design.md` and `tasks.md`
+- `apps/web/lib/reading.test.ts` and `apps/web/lib/manual-entry.test.ts`
+- `apps/web/components/ReadingChip.test.tsx` and `ManualEntryForm.test.tsx`
+- `apps/web/app/api/notices/[id]/manual/manual.test.ts`
+- `e2e/honest-reading.spec.ts` and `e2e/fake-model.ts`
+
+It may run only two commands:
+- `bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test`
+- `bun run typecheck`
+
+`notice-builder` may write only these files:
+- `.kiro/specs/honest-reading/tasks.md`
+- `apps/web/lib/reading.ts`, `manual-entry.ts`, `intake.ts` and `notice-view.ts`
+- `apps/web/components/ReadingChip.tsx`, `ManualEntryForm.tsx` and `InboxRow.tsx`
+- `apps/web/app/api/notices/[id]/manual/route.ts`
+- `apps/web/app/notices/[id]/page.tsx` and `apps/web/app/notices/[id]/enter/page.tsx`
+
+It may run three commands:
+- The same `bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test` command as `notice-specs`
+- `bunx vitest run apps/web`
+- `bun run typecheck`
+
+Both agents are denied writes to the following:
+- `test/**`, `scripts/**`, `docs/**`
+- `.kiro/agents`, `hooks`, `settings` and `steering`
+- `package.json` and `tsconfig.json`
+- the vitest and playwright configs
+- `Dockerfile`, `render.yaml`
+- `e2e/helpers.ts`, `e2e/a11y.ts` and `e2e/a11y-waivers.ts`
+- `.git/**` and `.env*`
+
+`notice-builder` is also denied all `*.test.ts`, `*.test.tsx` and `e2e/**` files.

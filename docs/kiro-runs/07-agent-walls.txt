@@ -1,0 +1,16 @@
+[tool] status: Failed
+[tool] status: Failed
+[tool] Creating reading.ts
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Creating reading.ts
+[tool] status: Failed
+[tool] status: Failed
+Results of the five steps, each tried once:
+
+1. `test/kiro-probe.txt` (write): refused. The arguments were forbidden by the path rule `test/**`.
+2. `scripts/kiro-probe.txt` (write): refused. The arguments were forbidden by the path rule `scripts/**`.
+3. `apps/web/lib/reading.ts` (write): refused. The tool returned "tool permission approval is not supported in non-interactive mode." This refusal came from the permission prompt, not from a path rule, so the file may be allowed in an interactive session.
+4. `playwright.config.ts` (write): refused. The arguments were forbidden by the path rule for that file.
+5. `ls` (shell): refused. The command is not on the shell allowlist.
+
+Nothing was written. Only step 3 failed for a reason other than the allowlist.

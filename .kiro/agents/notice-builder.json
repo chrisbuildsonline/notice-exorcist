@@ -1,0 +1,151 @@
+{
+  "name": "notice-builder",
+  "description": "Writes the code for one Notice Exorcist feature until its spec's tests pass. It cannot write or change any test, config or script.",
+  "prompt": "You write the code for one feature of Notice Exorcist, following its spec in .kiro/specs/ and the steering files, until the tests the spec names pass. The tests were written before you started and you cannot change them: if a test looks wrong, do not work around it; say which test and why in your final message. Write only the files in this agent's write allowlist. If a change needs any other file, name the file and the change in your final message. Run only the commands in this agent's shell allowlist. Tick a task in tasks.md only when its named test passes. Money figures come only from duty-engine; a model never computes a figure. Write plain, short comments: no bold text, no marketing words, no emoji.",
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "glob",
+    "grep"
+  ],
+  "allowedTools": [
+    "read",
+    "glob",
+    "grep"
+  ],
+  "toolsSettings": {
+    "read": {
+      "deniedPaths": [
+        "**/.env",
+        "**/.env.*",
+        "~/.ssh/**",
+        "~/.aws/**"
+      ]
+    },
+    "write": {
+      "allowedPaths": [
+        ".kiro/specs/honest-reading/tasks.md",
+        "apps/web/lib/reading.ts",
+        "apps/web/lib/manual-entry.ts",
+        "apps/web/lib/intake.ts",
+        "apps/web/lib/notice-view.ts",
+        "apps/web/components/ReadingChip.tsx",
+        "apps/web/components/ManualEntryForm.tsx",
+        "apps/web/components/InboxRow.tsx",
+        "apps/web/app/api/notices/?id?/manual/route.ts",
+        "apps/web/app/notices/?id?/page.tsx",
+        "apps/web/app/notices/?id?/enter/page.tsx"
+      ],
+      "deniedPaths": [
+        "test/**",
+        "scripts/**",
+        "docs/**",
+        ".kiro/agents/**",
+        ".kiro/hooks/**",
+        ".kiro/settings/**",
+        ".kiro/steering/**",
+        "**/package.json",
+        "**/tsconfig.json",
+        "vitest.config.ts",
+        "playwright.config.ts",
+        "playwright.docker.config.ts",
+        "Dockerfile",
+        "render.yaml",
+        "e2e/helpers.ts",
+        "e2e/a11y.ts",
+        "e2e/a11y-waivers.ts",
+        ".git/**",
+        "**/.env",
+        "**/.env.*",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "e2e/**"
+      ]
+    },
+    "shell": {
+      "allowedCommands": [
+        "^bunx vitest run reading\\.test ReadingChip\\.test manual-entry\\.test ManualEntryForm\\.test manual/manual\\.test$",
+        "^bunx vitest run apps/web$",
+        "^bun run typecheck$"
+      ],
+      "deniedCommands": [],
+      "autoAllowReadonly": false,
+      "denyByDefault": true
+    }
+  },
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": [
+          "**/.env",
+          "**/.env.*",
+          "~/.ssh/**",
+          "~/.aws/**"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          ".kiro/specs/honest-reading/tasks.md",
+          "apps/web/lib/reading.ts",
+          "apps/web/lib/manual-entry.ts",
+          "apps/web/lib/intake.ts",
+          "apps/web/lib/notice-view.ts",
+          "apps/web/components/ReadingChip.tsx",
+          "apps/web/components/ManualEntryForm.tsx",
+          "apps/web/components/InboxRow.tsx",
+          "apps/web/app/api/notices/?id?/manual/route.ts",
+          "apps/web/app/notices/?id?/page.tsx",
+          "apps/web/app/notices/?id?/enter/page.tsx"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "test/**",
+          "scripts/**",
+          "docs/**",
+          ".kiro/agents/**",
+          ".kiro/hooks/**",
+          ".kiro/settings/**",
+          ".kiro/steering/**",
+          "**/package.json",
+          "**/tsconfig.json",
+          "vitest.config.ts",
+          "playwright.config.ts",
+          "playwright.docker.config.ts",
+          "Dockerfile",
+          "render.yaml",
+          "e2e/helpers.ts",
+          "e2e/a11y.ts",
+          "e2e/a11y-waivers.ts",
+          ".git/**",
+          "**/.env",
+          "**/.env.*",
+          "**/*.test.ts",
+          "**/*.test.tsx",
+          "e2e/**"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test",
+          "bunx vitest run apps/web",
+          "bun run typecheck"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "resources": [
+    "file://.kiro/steering/**/*.md"
+  ],
+  "includeMcpJson": false,
+  "model": "claude-opus-5.5"
+}

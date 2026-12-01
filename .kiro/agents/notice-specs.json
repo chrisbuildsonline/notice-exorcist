@@ -1,0 +1,141 @@
+{
+  "name": "notice-specs",
+  "description": "Writes the Kiro spec and then the failing tests for one Notice Exorcist feature. It cannot write app code.",
+  "prompt": "You write the spec and then the failing tests for one feature of Notice Exorcist. Follow the steering files and the format of the existing specs in .kiro/specs/. Write only the files in this agent's write allowlist. If the feature needs any other file, do not work around it: name the file and the change in your final message. Never edit an existing test. Run only the commands in this agent's shell allowlist. Write plain, short sentences: no bold text, no marketing words, no emoji.",
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "glob",
+    "grep"
+  ],
+  "allowedTools": [
+    "read",
+    "glob",
+    "grep"
+  ],
+  "toolsSettings": {
+    "read": {
+      "deniedPaths": [
+        "**/.env",
+        "**/.env.*",
+        "~/.ssh/**",
+        "~/.aws/**"
+      ]
+    },
+    "write": {
+      "allowedPaths": [
+        ".kiro/specs/honest-reading/requirements.md",
+        ".kiro/specs/honest-reading/design.md",
+        ".kiro/specs/honest-reading/tasks.md",
+        "apps/web/lib/reading.test.ts",
+        "apps/web/lib/manual-entry.test.ts",
+        "apps/web/components/ReadingChip.test.tsx",
+        "apps/web/components/ManualEntryForm.test.tsx",
+        "apps/web/app/api/notices/?id?/manual/manual.test.ts",
+        "e2e/honest-reading.spec.ts",
+        "e2e/fake-model.ts"
+      ],
+      "deniedPaths": [
+        "test/**",
+        "scripts/**",
+        "docs/**",
+        ".kiro/agents/**",
+        ".kiro/hooks/**",
+        ".kiro/settings/**",
+        ".kiro/steering/**",
+        "**/package.json",
+        "**/tsconfig.json",
+        "vitest.config.ts",
+        "playwright.config.ts",
+        "playwright.docker.config.ts",
+        "Dockerfile",
+        "render.yaml",
+        "e2e/helpers.ts",
+        "e2e/a11y.ts",
+        "e2e/a11y-waivers.ts",
+        ".git/**",
+        "**/.env",
+        "**/.env.*"
+      ]
+    },
+    "shell": {
+      "allowedCommands": [
+        "^bunx vitest run reading\\.test ReadingChip\\.test manual-entry\\.test ManualEntryForm\\.test manual/manual\\.test$",
+        "^bun run typecheck$"
+      ],
+      "deniedCommands": [],
+      "autoAllowReadonly": false,
+      "denyByDefault": true
+    }
+  },
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": [
+          "**/.env",
+          "**/.env.*",
+          "~/.ssh/**",
+          "~/.aws/**"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          ".kiro/specs/honest-reading/requirements.md",
+          ".kiro/specs/honest-reading/design.md",
+          ".kiro/specs/honest-reading/tasks.md",
+          "apps/web/lib/reading.test.ts",
+          "apps/web/lib/manual-entry.test.ts",
+          "apps/web/components/ReadingChip.test.tsx",
+          "apps/web/components/ManualEntryForm.test.tsx",
+          "apps/web/app/api/notices/?id?/manual/manual.test.ts",
+          "e2e/honest-reading.spec.ts",
+          "e2e/fake-model.ts"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "test/**",
+          "scripts/**",
+          "docs/**",
+          ".kiro/agents/**",
+          ".kiro/hooks/**",
+          ".kiro/settings/**",
+          ".kiro/steering/**",
+          "**/package.json",
+          "**/tsconfig.json",
+          "vitest.config.ts",
+          "playwright.config.ts",
+          "playwright.docker.config.ts",
+          "Dockerfile",
+          "render.yaml",
+          "e2e/helpers.ts",
+          "e2e/a11y.ts",
+          "e2e/a11y-waivers.ts",
+          ".git/**",
+          "**/.env",
+          "**/.env.*"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test",
+          "bun run typecheck"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "resources": [
+    "file://.kiro/steering/**/*.md"
+  ],
+  "includeMcpJson": false,
+  "model": "claude-opus-5.5"
+}

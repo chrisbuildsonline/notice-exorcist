@@ -1,0 +1,43 @@
+[tool] Reading notice-specs.json:1, notice-builder.json:1
+[tool] status: Completed
+[tool] Introspecting
+[tool] Finding apps/web/app/**/\[id\] in notice-exorcist
+[tool] Finding .kiro/agents/* in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I did not write either file, because three things in the drafts don't match the documented Kiro agent format. I wrote nothing and ran no commands.
+
+**Problems (identical in both drafts)**
+1. `permissions.rules` is not a documented agent field. The Kiro docs list name, description, prompt, tools, allowedTools, toolsSettings, resources, hooks, mcpServers, toolAliases, useLegacyMcpJson, model, keyboardShortcut and welcomeMessage. They also say a config with unsupported fields can be rejected, and then Kiro falls back to the default agent. That may be what happened on your first run. This block is also redundant, because it repeats the write and read lists already in `toolsSettings`. If the field were ignored, the `toolsSettings` lists would still be the only enforcement.
+2. `includeMcpJson` is not documented. The only documented switch is `useLegacyMcpJson`, which loads the legacy `~/.aws/amazonq/mcp.json` and `.amazonq/mcp.json`, not `.kiro/settings/mcp.json`.
+3. `toolsSettings.read.deniedPaths` is not documented. The docs show `allowedPaths` for read and say nothing about a read denylist. The `.env`, `~/.ssh` and `~/.aws` protection therefore may not apply.
+
+**Things I could not verify**
+- The model id `claude-opus-5.5`. The docs say the backend validates it, so a wrong id only fails when the agent starts.
+- That `?` works as a single-character wildcard in write path globs. The docs describe `?` only for `allowedTools`. The pattern `?id?` is the right length for `[id]`, but it would also match a folder like `xidx`.
+- Whether the `[id]` folders exist. A glob for them found nothing, so the app routes may not be there yet.
+
+**What passed**
+- Every shell entry is anchored and is one exact command.
+- Every write path is an exact file path, with `?` standing in for the brackets of `[id]`.
+- The `denyByDefault` and `allowedCommands` fields are documented.
+- `.kiro/agents/` has no existing files, so nothing would be overwritten.
+
+**What the drafts intend**
+- **notice-specs** may write:
+  - the three `honest-reading` spec files in `.kiro/specs/`;
+  - the five test files: `reading.test.ts`, `manual-entry.test.ts`, `ReadingChip.test.tsx`, `ManualEntryForm.test.tsx` and `manual/manual.test.ts`;
+  - `e2e/honest-reading.spec.ts` and `e2e/fake-model.ts`.
+- **notice-specs** may run only `bunx vitest run` on those five test names, and `bun run typecheck`.
+- **notice-specs** may not write app code, `test/`, `scripts/`, `docs/`, agents, hooks, settings, steering, any `package.json` or `tsconfig.json`, the Vitest and Playwright configs, `Dockerfile`, `render.yaml`, the shared e2e helpers, `.git`, or `.env` files. It may not run any other command.
+- **notice-builder** may write:
+  - `tasks.md` of the `honest-reading` spec;
+  - four files in `apps/web/lib/` and `apps/web/components/`: `reading.ts`, `manual-entry.ts`, `intake.ts` and `notice-view.ts`;
+  - the three components `ReadingChip.tsx`, `ManualEntryForm.tsx` and `InboxRow.tsx`;
+  - the manual API route and the notice page and enter page.
+- **notice-builder** may run only the same `bunx vitest run` on the five test names, `bunx vitest run apps/web`, and `bun run typecheck`.
+- **notice-builder** may not write any test file, anything under `e2e/`, or any of the paths denied for notice-specs. It may not run any other command.
+- Both agents read, glob and grep without asking, and both ask before each write or shell call.
+
+If you remove the three fields and confirm the model id, I'll write the files. They would then no longer match the drafts byte for byte, so I need your go-ahead before I change anything.

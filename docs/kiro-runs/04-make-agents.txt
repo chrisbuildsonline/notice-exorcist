@@ -1,0 +1,43 @@
+[tool] Reading notice-specs.json:1, notice-builder.json:1
+[tool] status: Completed
+I wrote nothing. Both configs have the same problem: the shell `allowedCommands` are not anchored regexes.
+
+Kiro matches these entries as regexes, and none of the entries in either file has `^` or `$`. An unanchored entry matches anywhere in a command line. For example, `bun run typecheck` would also allow `bun run typecheck; rm -rf x`. That breaks the "one exact command" requirement and weakens `denyByDefault`.
+
+- **`notice-specs.json`:** `bun run typecheck` and the long `bunx vitest run reading\\.test …` line are unanchored.
+- **`notice-builder.json`:** the same two lines, plus `bunx vitest run apps/web`. That one is also a prefix, so it would match `bunx vitest run apps/web --update` and anything else appended. Its `.` and `/` need escaping too.
+
+Suggested fix for each entry:
+- `^bun run typecheck$`
+- `^bunx vitest run reading\\.test ReadingChip\\.test manual-entry\\.test ManualEntryForm\\.test manual/manual\\.test$`
+- `^bunx vitest run apps/web$` (builder only)
+
+The rest of the format checks out:
+- The required fields are present in both files.
+- Every write path is an exact file path, with `?id?` standing in for `[id]`.
+- The read and write deny lists are globs.
+- `permissions.rules` repeats the toolsSettings lists.
+
+I can't confirm that `claude-opus-5.5` is a valid model id, so check that too.
+
+If you want the fixed versions, tell me to apply the three changes above and I'll write both files. That would no longer be byte for byte, so I need your approval first.
+
+**What each agent would be allowed to do once fixed**
+
+`notice-specs`:
+- **May write:** the three `honest-reading` spec files (requirements, design, tasks). It may also write five test files: `reading.test.ts`, `manual-entry.test.ts`, `ReadingChip.test.tsx`, `ManualEntryForm.test.tsx` and the manual route test. Two e2e files are also allowed: `honest-reading.spec.ts` and `fake-model.ts`.
+- **May run:** the one Vitest command for those test files, and `bun run typecheck`.
+- **May read:** anything except `.env` files, `~/.ssh` and `~/.aws`.
+- **May not write:** app code, `test/`, `scripts/`, `docs/`, `.kiro/agents`, hooks, settings and steering, any `package.json` or `tsconfig.json`, the Vitest and Playwright configs, the Dockerfile, `render.yaml`, the e2e helper files, `.git` and `.env` files.
+- **May not run:** any other command.
+
+`notice-builder`:
+- **May write:** `tasks.md` of the `honest-reading` spec, and these files:
+  - `reading.ts`, `manual-entry.ts`, `intake.ts`, `notice-view.ts`
+  - `ReadingChip.tsx`, `ManualEntryForm.tsx`, `InboxRow.tsx`
+  - the manual `route.ts`
+  - the notice `page.tsx` and `enter/page.tsx`
+- **May run:** the same Vitest command, `bunx vitest run apps/web`, and `bun run typecheck`.
+- **May read:** anything except `.env` files, `~/.ssh` and `~/.aws`.
+- **May not write:** any test file (`*.test.ts` or `*.test.tsx`) or anything under `e2e/`. It also may not write anything on the same deny list as `notice-specs`.
+- **May not run:** any other command.
