@@ -142,6 +142,10 @@ bun run specimens:generate                      # writes fixtures/specimens/ (ne
 
 `fixtures/specimens/` holds, per specimen, a PDF, a PNG of page 1 and a `*.fields.json` ground truth (every figure as stated on the document; the two planted errors carry the engine's figure as `expectedDuty` / `expectedFee`), plus `specimen-2-form29.photo.jpg`, a seeded phone photo of the Form 29. The fields JSON is the stable contract; PDF and image bytes can change between runs or Chromium versions. The files are committed and `bun run test` does not regenerate them. The specimens are MIT (see `fixtures/specimens/LICENSE.txt`); the tariff data they quote is public domain.
 
+## Credits
+
+Five landing components come from [Magic UI](https://magicui.design/) (MIT), installed with the shadcn CLI into `apps/web/components/ui/`: `number-ticker` (the specimen's printed and recomputed duty), `border-beam` (the one call-to-action card), `animated-beam` (notice → reader → duty-engine → reply), `blur-fade` (sections below the fold) and `magic-card` (the how-it-works cards). Each was changed so the server renders the final state and nothing moves with reduced motion; the changes are noted at the top of each file. Built on Next.js, Tailwind CSS, Motion, decimal.js, Zod, the MCP TypeScript SDK and Playwright.
+
 ## License
 
 MIT, see LICENSE.

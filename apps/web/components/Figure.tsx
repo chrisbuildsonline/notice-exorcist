@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { NumberTicker } from './ui/number-ticker';
 
 export type FigureProv = 'stated' | 'computed' | 'tariff';
 
@@ -9,6 +10,10 @@ export type FigureProps = {
   /** Where the figure came from: notice page and box, engine formula, or HTS edition. */
   source: string;
   size?: 'display' | 'lg' | 'number';
+  /** Counts up to the value once when it comes into view (Magic UI number-ticker); still with reduced motion. */
+  tick?: boolean;
+  /** The provenance tag as text, not a button: for a figure in a heading-like block that must not be a Tab stop. */
+  plain?: boolean;
 };
 
 /** "$1,234.50" or "−$1,234.50": 2 decimals (half up), comma grouping, a true minus. */
@@ -38,7 +43,7 @@ export function figureAmount({ value, prov, source }: Pick<FigureProps, 'value' 
 const SIZE = { display:'text-display', lg: 'text-number-lg', number: 'text-number' } as const;
 
 /** The only place money is drawn. A figure without provenance is never shown. */
-export function Figure({ value, prov, source, size = 'number' }: FigureProps) {
+export function Figure({ value, prov, source, size = 'number', tick = false, plain = false }: FigureProps) {
   const id = useId();
   if (!prov || !source) {
     if (process.env.NODE_ENV !== 'production') throw new Error('Unsourced figure: Figure needs prov and source');
@@ -51,10 +56,34 @@ export function Figure({ value, prov, source, size = 'number' }: FigureProps) {
       </span>
     );
   }
+  // A ticking amount: screen readers get the final text once; the counting digits are hidden from them.
+  const positive = /^\d+(\.\d+)?$/.test(value.trim());
+  const amount =
+    tick && positive ? (
+      <>
+        <span className="sr-only">{money(value)}</span>
+        <span aria-hidden="true">
+          $<NumberTicker value={value} decimalPlaces={2} />
+        </span>
+      </>
+    ) : (
+      money(value)
+    );
+  if (plain) {
+    return (
+      <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+        <span className={`${SIZE[size]} num`}>{amount}</span>
+        <span className="rounded-xs bg-surface-muted px-1.5 text-[11px] leading-4 font-semibold text-text-secondary">
+          {prov}
+          <span className="sr-only">: {source}</span>
+        </span>
+      </span>
+    );
+  }
   // Hover (pointer devices) or keyboard focus shows the source in a tooltip; a tap or click opens the popover.
   return (
     <span className="group/fig inline-flex items-baseline gap-1.5 whitespace-nowrap">
-      <span className={`${SIZE[size]} num`}>{money(value)}</span>
+      <span className={`${SIZE[size]} num`}>{amount}</span>
       <span className="relative inline-flex">
         <button
           type="button"

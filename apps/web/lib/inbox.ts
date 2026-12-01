@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { computeTotal, type FeeResult, makeFig } from '@notice-exorcist/duty-engine';
 import { extractNotice } from '@notice-exorcist/notice-extract';
-import { type Assessment, assess, type FigureJson, figJson } from './assess';
+import { type AssessedLine, type Assessment, assess, type FigureJson, figJson, type Totals } from './assess';
 import { SPECIMENS } from './db';
 import { extractConfig, fixturesDir } from './intake';
 import type { NoticeView } from './notice-view';
@@ -59,4 +59,35 @@ export function specimenPreview(): Promise<Assessment | null> {
     return r.ok ? assess(r) : null;
   })();
   return preview;
+}
+
+/**
+ * The landing's stake (item 4, first 10 seconds): the specimen Form 29's printed total against the engine's
+ * recomputation, the first disagreeing line, and the date the notice asks for a reply by. Every figure is the engine's
+ * or the notice's, from the same recorded reading the specimen replays; nothing here is typed. Null when the specimen
+ * cannot be read or has no disagreeing line.
+ */
+export type SpecimenStake = {
+  totals: Pick<Totals, 'name' | 'statedTotal' | 'computedTotal' | 'difference' | 'direction'>;
+  line: Pick<AssessedLine, 'label' | 'description' | 'hts' | 'rateText' | 'stated' | 'computed' | 'difference' | 'direction'>;
+  respondBy: string | null;
+};
+
+let stake: Promise<SpecimenStake | null> | undefined;
+export function specimenStake(): Promise<SpecimenStake | null> {
+  stake ??= (async () => {
+    const bytes = new Uint8Array(readFileSync(SPECIMENS[0]!.path));
+    const r = await extractNotice({ bytes }, { config: extractConfig('specimen'), fixturesDir: fixturesDir() });
+    if (!r.ok) return null;
+    const a = assess(r);
+    const l = a.lines.find((x) => x.state === 'disagrees');
+    const t = a.totals;
+    if (!l || !t.statedTotal || !t.computedTotal || !t.difference) return null;
+    return {
+      totals: { name: t.name, statedTotal: t.statedTotal, computedTotal: t.computedTotal, difference: t.difference, direction: t.direction },
+      line: { label: l.label, description: l.description, hts: l.hts, rateText: l.rateText, stated: l.stated, computed: l.computed, difference: l.difference, direction: l.direction },
+      respondBy: r.notice.dates.responseDeadline.value,
+    };
+  })();
+  return stake;
 }

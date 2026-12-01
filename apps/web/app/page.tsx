@@ -3,12 +3,13 @@ import { Dropzone } from '../components/Dropzone';
 import { EmptyInbox, InboxHeading, PILL, SpecimenPill, UploadIcon, WHITE } from '../components/EmptyInbox';
 import { GhostGlyph } from '../components/GhostGlyph';
 import { Haunt } from '../components/Haunt';
+import { HowItWorks } from '../components/HowItWorks';
 import { InboxRow } from '../components/InboxRow';
 import { Page } from '../components/Page';
 import { SoundToggle } from '../components/SoundToggle';
 import { confirmationsFor } from '../lib/confirm';
 import { inboxToken } from '../lib/db';
-import { inboxCaption, specimenPreview, totalAtStake } from '../lib/inbox';
+import { inboxCaption, specimenPreview, specimenStake, totalAtStake } from '../lib/inbox';
 import { listNotices } from '../lib/intake';
 import { noticeView } from '../lib/notice-view';
 import { inboxFog } from '../lib/states';
@@ -20,6 +21,7 @@ export default async function InboxPage() {
   const empty = views.length === 0;
   const total = totalAtStake(views);
   const preview = empty ? await specimenPreview() : null;
+  const stake = empty ? await specimenStake() : null;
   const address = `notices+${inboxToken()}@${process.env.INBOUND_DOMAIN || 'in.noticeexorcist.app'}`;
 
   const fog = inboxFog(views.map((v) => v.assessment?.status.kind ?? (v.status === 'failed' ? 'failed' : 'reading')));
@@ -60,7 +62,7 @@ export default async function InboxPage() {
           {/* Empty: the hero sits straight on the séance canvas, no card under it (DESIGN.md 3.2). */}
           <section
             aria-labelledby="notices-label"
-            className={`rounded-lg p-5 md:p-6 lg:col-span-8 ${empty ? 'seance-hero' : 'bg-surface shadow-float'}`}
+            className={`rounded-lg p-5 md:p-6 ${empty ? 'seance-hero lg:col-span-12' : 'bg-surface shadow-float lg:col-span-8'}`}
           >
             <div className="flex items-center justify-between gap-3">
               <p id="notices-label" className="text-label uppercase text-text-muted">
@@ -75,7 +77,7 @@ export default async function InboxPage() {
               )}
             </div>
             {empty ? (
-              <EmptyInbox preview={preview} />
+              <EmptyInbox preview={preview} stake={stake} />
             ) : (
               <ul className="mt-3 divide-y divide-line">
                 {views.map((v) => (
@@ -84,6 +86,9 @@ export default async function InboxPage() {
               </ul>
             )}
           </section>
+
+          {/* Empty: under the hero, three cards say how it works (Magic UI magic-card, blur-fade), beside Add a notice. */}
+          {empty ? <HowItWorks /> : null}
 
           <section aria-labelledby="add-label" className="rounded-lg bg-surface p-5 shadow-float md:p-6 lg:col-span-4 lg:self-start">
             <h2 id="add-label" className="text-heading">

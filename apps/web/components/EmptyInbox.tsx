@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import type { Assessment, FigureJson } from '../lib/assess';
+import type { SpecimenStake } from '../lib/inbox';
 import { UploadButton } from './ClientBits';
 import { Figure } from './Figure';
 import { GhostGlyph } from './GhostGlyph';
 import { SpecimenCard } from './SpecimenCard';
+import { StakeHero } from './StakeHero';
+import { BorderBeam } from './ui/border-beam';
 
 // No display class here: each use sets its own, so `hidden md:inline-flex` never fights it.
 export const PILL = 'items-center justify-center gap-2 rounded-full px-6 text-body font-medium transition duration-120 ease-out active:scale-[.98]';
@@ -87,32 +90,45 @@ export function InboxHeading({ total, caption, action, hero = false }: { total: 
 }
 
 /**
- * The empty Inbox (DESIGN.md 5.1, R4): one headline, one line, one primary pill (`Try a specimen`), then
- * `Upload a notice` as secondary. On a phone the same pill sits in the sticky thumb bar; it stays first in the DOM,
- * so Tab reaches it right after the skip link. The specimen card is decorative: hidden and inert.
+ * The empty Inbox (DESIGN.md 5.1, R4, item 4 "first 10 seconds"): the stake first (the specimen's printed duty against
+ * the engine's, StakeHero), then the one call to action in a card with a Magic UI border beam: one headline, one line,
+ * one primary pill (`Try a specimen`, which opens that notice) and `Upload a notice` as secondary. On a phone the same
+ * pill sits in the sticky thumb bar; it stays first in the DOM, so Tab reaches it right after the header. The specimen
+ * card is decorative: hidden and inert. 
  */
-export function EmptyInbox({ preview }: { preview: Assessment | null }) {
+export function EmptyInbox({ preview, stake }: { preview: Assessment | null; stake?: SpecimenStake | null }) {
   return (
-    <div className="grid grid-cols-1 items-center gap-12 pt-8 pb-6 md:grid-cols-2 md:gap-8 md:py-12">
-      <div className="flex flex-col items-center text-center md:items-start md:text-left">
-        <GhostGlyph />
-        <h2 className="mt-6 text-heading">Exorcise your customs notice</h2>
-        <p data-testid="empty-line" className="mt-2 max-w-md text-body text-text-secondary">
-          Forward or upload a CBP Form 28, 29 or courier duty invoice. We check every figure and draft a cited reply you approve.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
-          <SpecimenPill open />
-          <UploadButton className={`${PILL} ${WHITE} inline-flex h-13`}>
-            <UploadIcon />
-            Upload a notice
-          </UploadButton>
+    <div className="grid grid-cols-1 gap-10 pt-2 pb-6 lg:grid-cols-12 lg:gap-12 lg:pt-4">
+      <div className="min-w-0 lg:col-span-7">
+        {stake ? <StakeHero stake={stake} /> : null}
+        <div data-testid="cta-card" className="relative mt-8 rounded-lg bg-surface p-5 shadow-float md:p-6">
+          <BorderBeam />
+          <div className="flex items-start gap-4">
+            <GhostGlyph size={44} />
+            <div className="min-w-0">
+              <h2 className="text-heading">Exorcise your customs notice</h2>
+              <p data-testid="empty-line" className="mt-1 max-w-md text-body text-text-secondary">
+                Forward or upload a CBP Form 28, 29 or courier duty invoice. We check every figure and draft a cited reply you approve.
+              </p>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <SpecimenPill open />
+            <UploadButton className={`${PILL} ${WHITE} inline-flex h-13`}>
+              <UploadIcon />
+              Upload a notice
+            </UploadButton>
+          </div>
+          <p className="mt-3 text-caption text-text-muted">Try a specimen opens this Form 29. No key, no sign-up.</p>
         </div>
       </div>
-      {preview ? (
-        <div aria-hidden="true" inert>
-          <SpecimenCard a={preview} />
-        </div>
-      ) : null}
+      <div className="min-w-0 lg:col-span-5">
+        {preview ? (
+          <div aria-hidden="true" inert>
+            <SpecimenCard a={preview} />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
