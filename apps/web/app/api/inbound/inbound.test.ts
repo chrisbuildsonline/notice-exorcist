@@ -71,10 +71,13 @@ describe('POST /api/inbound', () => {
     dir = freshDataDir();
     process.env.INBOUND_SECRET = SECRET;
     process.env.INBOX_TOKEN = 'demo';
+    // F27: with the mode unset an unrecorded file would probe a local model; these cases are about intake, not reading
+    process.env.EXTRACT_MODE = 'fixture';
     fetchSpy = vi.spyOn(globalThis, 'fetch');
     for (const m of ['log', 'info', 'warn', 'error', 'debug'] as const) vi.spyOn(console, m).mockImplementation((...a) => void logs.push(a));
   });
   afterEach(() => {
+    delete process.env.EXTRACT_MODE;
     vi.restoreAllMocks();
     // nothing sent anywhere, and no subject, body or attachment bytes in the logs
     expect(fetchSpy).not.toHaveBeenCalled();

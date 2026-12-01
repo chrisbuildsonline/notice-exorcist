@@ -75,7 +75,7 @@ test('a tall and a wide image are accepted, read, and a failed reading offers a 
   await expect(row.getByText('Couldn’t read')).toBeVisible({ timeout: 15_000 });
   await row.getByRole('link').first().click();
   await expect(page.getByRole('heading', { name: 'This notice could not be read' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('No recorded reading for this file.', { exact: false })).toBeVisible();
+  await expect(page.getByText('No recorded reading for this file, and no local model is running to read it.', { exact: false })).toBeVisible();
   // no partial figures
   await expect(page.getByTestId('summary')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('$');

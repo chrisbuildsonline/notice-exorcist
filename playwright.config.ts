@@ -33,6 +33,8 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 180_000,
-    env: { NOTICE_DATA_DIR: DATA_DIR, INBOUND_SECRET: 'e2e-secret', INBOX_TOKEN: 'e2e', EXTRACT_MODE: '' },
+    // F27: uploads with no recording try a live model; here that is the fake one honest-reading.spec.ts starts on
+    // 3219, never a real Ollama on this machine. With the fake down, nothing answers there.
+    env: { NOTICE_DATA_DIR: DATA_DIR, INBOUND_SECRET: 'e2e-secret', INBOX_TOKEN: 'e2e', EXTRACT_MODE: '', EXTRACT_BASE_URL: 'http://127.0.0.1:3219/v1' },
   },
 });

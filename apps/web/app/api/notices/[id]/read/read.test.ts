@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { pngHeader } from '../../../../../../../packages/notice-extract/src/test/image-headers';
 import { fileNotice, getNotice } from '../../../../../lib/intake';
 import { freshDataDir, specimenBytes, storedFiles } from '../../../../../lib/test-env';
@@ -12,6 +12,11 @@ describe('POST /api/notices/[id]/read: read a failed notice again (R6.7)', () =>
   let dir: string;
   beforeEach(() => {
     dir = freshDataDir();
+    // F27: an unrecorded file tries a live model; a closed port here, so no test reaches a real Ollama
+    process.env.EXTRACT_BASE_URL = 'http://127.0.0.1:9/v1';
+  });
+  afterEach(() => {
+    delete process.env.EXTRACT_BASE_URL;
   });
 
   it('re-reads the stored original, unchanged, and redirects back to the notice', async () => {

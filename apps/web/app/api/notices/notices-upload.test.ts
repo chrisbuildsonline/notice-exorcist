@@ -17,9 +17,12 @@ describe('POST /api/notices', () => {
   const logs: unknown[][] = [];
   beforeEach(() => {
     dir = freshDataDir();
+    // F27: an unrecorded file tries a live model; a closed port here, so no test reaches a real Ollama
+    process.env.EXTRACT_BASE_URL = 'http://127.0.0.1:9/v1';
     for (const m of ['log', 'info', 'warn', 'error', 'debug'] as const) vi.spyOn(console, m).mockImplementation((...a) => void logs.push(a));
   });
   afterEach(() => {
+    delete process.env.EXTRACT_BASE_URL;
     vi.restoreAllMocks();
     // no file names, contents or error text in the logs (R6.11)
     const logged = JSON.stringify(logs);

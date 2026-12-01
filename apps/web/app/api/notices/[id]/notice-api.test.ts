@@ -102,6 +102,8 @@ describe('GET /api/notices/[id] (fixture mode)', () => {
   });
 
   it('a file with no recorded reading fails with a plain reason and no figures', async () => {
+    // F27: recordings only, so the reason stays no_fixture (with the mode unset it would try a live model first)
+    process.env.EXTRACT_MODE = 'fixture';
     const b = await fileAndGet('specimen-1-form28.png');
     expect(b.status).toBe('failed');
     expect(b.failure).toEqual({ reason: 'no_fixture', message: expect.stringMatching(/no recorded reading/i) });
