@@ -1,0 +1,14 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec). Deploy: https://render.com/deploy?repo=https://github.com/chrisbuildsonline/notice-exorcist
+# The free plan has no Ollama and no disk: the specimens replay their recorded readings (labelled Recorded reading
+# (demo)), an upload with no recording offers Type it in yourself, and the notice store starts empty on each deploy.
+services:
+  - type: web
+    name: notice-exorcist
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: INBOUND_SECRET
+        generateValue: true

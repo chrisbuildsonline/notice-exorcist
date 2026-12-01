@@ -40,4 +40,6 @@ FROM base AS app
 RUN bun run build
 ENV PORT=3000
 EXPOSE 3000
+# Render checks /api/health itself (render.yaml); this is the same check for a plain docker run.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD curl -fsS "http://localhost:${PORT:-3000}/api/health" || exit 1
 CMD ["sh", "-c", "exec bun run start -H 0.0.0.0 --port \"${PORT:-3000}\""]
