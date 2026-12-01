@@ -18,7 +18,8 @@
     "docker:serve": "docker run --rm -p 3000:3000 notice-exorcist",
     "docker:test": "docker build --target test -t notice-exorcist-test . && docker run --rm notice-exorcist-test",
     "docker:check": "playwright test -c playwright.docker.config.ts",
-    "rates:sweep": "vitest run packages/duty-engine/src/rate-text-sweep.test.ts --silent=false"
+    "rates:sweep": "vitest run packages/duty-engine/src/rate-text-sweep.test.ts --silent=false",
+    "thumbnails": "bun run build && bun scripts/thumbnails.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
