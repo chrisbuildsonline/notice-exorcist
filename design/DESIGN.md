@@ -368,6 +368,8 @@ Reduced motion: no ritual: approval goes straight to settled (no ghost) and the 
   - Line level: Disagrees, Unverified, Verified, Confirm, Not checked.
   - Notice level: `! Haunted · 2`, `? Unverified`, `✓ At peace`.
   - Draft level: Draft, `✓ Approved`.
+- **Sound toggle** (F28, `components/SoundToggle.tsx`): a ghost button at the right end of the header on the inbox, the notice page and the Exorcise page. Its visible text `Ritual sound` is its whole accessible name; the state is `aria-pressed`, a speaker icon (waves on, a cross off) and the title `Ritual sound is on` / `off`. Height 44. Off by default; the choice is kept in `localStorage` and read after hydration. No AudioContext exists until the user turns it on.
+- **Confirm conflict** (F28): if a value was confirmed elsewhere with a different value, the confirm form shows one `role=alert` line inside the form naming the field and the confirmed value, refreshes, and keeps what the user typed in the fields still flagged.
 - **Reading chip** (F27, `components/ReadingChip.tsx`): says where a notice's reading came from, beside the status pill in the notice header and in each inbox row. One of `Recorded reading (demo)` (a saved model reply replayed for this exact file), `Read live by a local model` (or `a cloud model` with Bedrock) and `Typed in by you`; the detail sentence is read with it by screen readers. Height 16, px 6, `rounded-xs`, 11/16 600, `surface-muted` fill, `text-secondary` text and a 1px `line` ring, so it reads lit and in the séance (above 7:1 lit, 10:1 séance). It is provenance, not a status: no status hue, no glyph, not focusable. A notice that is reading or failed has no chip.
 - **Failure card** (F27, notice view): `This notice could not be read`, the plain reason, then an action row: `Type it in yourself` (the screen's one near-black pill, to `/notices/{id}/enter`) and `Try reading again` (secondary), and one line on starting Ollama with `qwen2.5vl:7b`. A failure is never a dead end.
 - **Enter page** (F27, `/notices/{id}/enter`, light canvas): `Type in the notice`, one line saying no model read the file, then the form: notice kind radios in a fieldset, entry number, 1 to 10 lines (each a fieldset `Line N` with description, HTS code, value, duty rate as printed and duty amount), MPF and HMF as printed (optional). Every control is at least 44px tall with a visible label; errors sit under their field with `aria-invalid`, and focus goes to the first bad field. `Check these figures` is the one near-black pill.
@@ -410,6 +412,8 @@ Reduced motion: no ritual: approval goes straight to settled (no ghost) and the 
 - **Toast:** bottom-centre (phone: above the thumb bar). `ink` bg, white text, radius `md`, `overlay`, max 420px. Slides up 12px and fades in over 200ms. Auto-dismiss after 5s, except errors and "approval cleared", which stay until dismissed. `role=status`.
 
 ## 5. Screens
+
+**Sound (F28, optional, off by default).** Web Audio only: no files, no network. A soft wind (filtered noise, low gain, slow swell) plays while the screen is a séance and fades out over 0.8 s when it ends; each wax seal lands with a short low thud; the paper ghost leaves with a short rustle. With reduced motion there is no wind and the end state gets one thud. The paper ghost starts from the centre of the notice card, so it never crosses the status pill.
 
 ### 5.1 Inbox (first screen)
 
@@ -562,6 +566,11 @@ Use this checklist against screenshots.
 - [ ] A read notice has no reading chip, or a reading or failed notice has one.
 - [ ] A recorded replay is not labelled `Recorded reading (demo)`.
 - [ ] A failure card offers no next step (`Type it in yourself` and `Try reading again`).
+
+**Sound and phone (F28)**
+- [ ] Any sound plays before the user turns `Ritual sound` on, or keeps playing after it is turned off.
+- [ ] The skip link's text is unreadable in the séance (its text must use the swapped `surface` token).
+- [ ] At 390 a sticky bar covers the last line or button of a page, or the inbox with notices has no Upload near the top.
 
 **Actions and colour**
 - [ ] A screen has more than one near-black pill. A primary action is green, orange or violet.

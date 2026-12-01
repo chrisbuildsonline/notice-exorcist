@@ -91,6 +91,9 @@ for (const [vp, size] of [
 
     await test.step('When I try a specimen, then the haunted Form 29 is filed with the money at stake', async () => {
       await page.getByRole('button', { name: 'Try a specimen' }).click();
+      // F28: it opens the haunted notice in one click; the inbox lists it with the money at stake
+      await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
+      await page.goto('/');
       await expect(row.getByText('Haunted · 1')).toBeVisible();
       await expect(page.getByTestId('at-stake')).toContainText('$');
       await fits();

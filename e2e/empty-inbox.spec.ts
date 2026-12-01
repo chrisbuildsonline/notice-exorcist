@@ -44,9 +44,11 @@ for (const [vp, size] of [
     await expect(card.locator('xpath=..')).toHaveAttribute('inert', '');
     await expect(page.getByRole('button', { name: /^(stated|computed):/ })).toHaveCount(0);
 
-    // keyboard: the skip link, then the pill
+    // keyboard: the skip link, the sound toggle in the header (F28), then the pill
     await page.keyboard.press('Tab');
     expect(await focused(page)).toBe('a:Skip to main content');
+    await page.keyboard.press('Tab');
+    expect(await focused(page)).toBe('button:Ritual sound');
     await page.keyboard.press('Tab');
     expect(await focused(page)).toBe('button:Try a specimen');
 

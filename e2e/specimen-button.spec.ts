@@ -99,11 +99,12 @@ test('populated inbox at 390: Try a specimen is the one ink pill, in the sticky 
 
   // Tab reaches the pill with the header, right after the amount at stake's source tag and before any row
   const stops: (string | undefined)[] = [];
-  for (let i = 0; i < 3; i++) {
+  // F28: the header's Ritual sound toggle comes right after the skip link
+  for (let i = 0; i < 4; i++) {
     await page.keyboard.press('Tab');
     stops.push(await page.evaluate(() => document.activeElement?.textContent?.trim()));
   }
-  expect(stops).toEqual(['Skip to main content', 'computed', 'Try a specimen']);
+  expect(stops).toEqual(['Skip to main content', 'Ritual sound', 'computed', 'Try a specimen']);
 
   await page.screenshot({ path: 'test-results/f19/inbox-390.png', animations: 'disabled' });
   expect(errors).toEqual([]);

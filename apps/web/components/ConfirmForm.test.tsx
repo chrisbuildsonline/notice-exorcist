@@ -72,9 +72,15 @@ describe('sendConfirmation (Confirm fields)', () => {
     expect(JSON.parse(String(init.body))).toEqual({ values });
   });
 
-  it('treats 409 "already confirmed" as success: the value is on the server, so the page just refreshes', async () => {
+  // F28 (ritual-sound-polish R7.3): the server saves all or none, so a 409 not_flagged saved nothing. It is no longer
+  // a success: the form says so, refreshes and keeps what the user typed.
+  it('a 409 "no longer flagged" saved nothing: it says so and asks for a refresh', async () => {
     const post = reply(409, { error: 'not_flagged', path: 'lines[0].rateText' });
-    expect(await sendConfirmation('n1', values, flags, post)).toEqual({ ok: true });
+    expect(await sendConfirmation('n1', values, flags, post)).toEqual({
+      ok: false,
+      refresh: true,
+      error: 'Line 1 rate: this value no longer needs confirming, so nothing was saved. Check the values below and press Confirm values again.',
+    });
   });
 
   it('a value the server refuses names its field', async () => {

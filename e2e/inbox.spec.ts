@@ -97,6 +97,10 @@ test('Try a specimen files the haunted Form 29 with no key, checked by the engin
   await page.setViewportSize(desktop);
   await page.goto('/');
   await page.getByRole('button', { name: 'Try a specimen' }).click();
+  // F28: from the empty inbox it opens the haunted notice in one click; the inbox then lists it
+  await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
+  await page.goto('/');
   const row = page.getByRole('listitem').filter({ hasText: 'CBP Form 29 · Notice of Action' });
   await expect(row).toBeVisible();
   await expect(row.getByText('Haunted · 1')).toBeVisible();

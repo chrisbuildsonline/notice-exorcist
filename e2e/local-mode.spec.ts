@@ -41,6 +41,9 @@ test('the specimen flow runs to an exported PDF with no network but localhost', 
   await page.setViewportSize(desktop);
   await page.goto(LOCAL);
   await page.getByRole('button', { name: 'Try a specimen' }).click();
+  // F28: the empty inbox's Try a specimen opens the notice; back to the inbox to see its row
+  await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
+  await page.goto(LOCAL);
   const row = page.getByRole('listitem').filter({ hasText: 'CBP Form 29 · Notice of Action' });
   await expect(row.getByText('Haunted · 1')).toBeVisible();
 

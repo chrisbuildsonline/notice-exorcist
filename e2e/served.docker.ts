@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 import { approveBox, exportPill } from './helpers';
 
 // Run by `bun run docker:check` against the app container (playwright.docker.config.ts), not by `bun run e2e`.
-// Try a specimen files a copy and goes back to the inbox, or opens a copy filed earlier that is not confirmed yet
-// (on a reused container). Either way the copy starts at the confirm step.
+// Try a specimen on the empty inbox opens the notice it files (F28); on a populated inbox it files a copy and goes back
+// to the inbox, or opens a copy filed earlier that is not confirmed yet. Either way the copy starts at the confirm step.
 test('the container serves the inbox and the specimen flow to a PDF, with no key', async ({ page }) => {
   await page.goto('/');
   const rows = page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' });
