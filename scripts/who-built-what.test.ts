@@ -12,7 +12,7 @@ describe('who-built-what classify', () => {
   });
 
   it('leaves out data, recordings, the lockfile, images and the run transcripts', () => {
-    for (const f of ['packages/tariff-data/data/hts/ch61.json', 'fixtures/specimens/specimen-2-form29.fields.json', 'packages/notice-extract/fixtures/abc.json', 'bun.lock', 'docs/thumbnail.png', 'docs/kiro-runs/11-honest-reading-code.txt'])
+    for (const f of ['packages/tariff-data/data/hts/ch61.json', 'fixtures/specimens/specimen-2-form29.fields.json', 'packages/notice-extract/fixtures/abc.json', 'bun.lock', 'packages/duty-engine/data/sources/cbp-user-fee-table.html', 'docs/thumbnail.png', 'docs/kiro-runs/11-honest-reading-code.txt'])
       expect(classify(f, false), f).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 # Kiro run transcripts
 
-This folder holds the raw output of real runs made in this repo on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`): kiro-cli chat runs and one hook command run by hand. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
+This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 (runs 04 to 19), the runs in which two custom Kiro agents built F27 and F28, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
 
 ## Unedited
 
@@ -57,6 +57,33 @@ bunx vitest run packages/duty-engine > docs/kiro-runs/03-hook-engine-property-te
 
 What it shows: the command that the `engine-property-tests` hook (`.kiro/hooks/engine-property-tests.kiro.hook`) asks the agent to run passes, with 17 test files and 145 tests in the duty-engine suite, which includes the fast-check property tests. This is the hook's command run by hand, not the Kiro hook runner reacting to a file edit. When its output goes to a file instead of a terminal, Vitest prints only the summary, so there are no per-test lines.
 
+## Runs of 2026-12-01: F27 and F28 built by custom agents
+
+kiro-cli 2.33.0, v2 engine, from the repo root, captured with the same Bun redirect as above (stdout and stderr to one file, stdin closed). The exact prompt of each run is in [prompts/](prompts/) under the same number; each command below passes that file's text as the one argument, written here as `"$(cat docs/kiro-runs/prompts/NN-….txt)"`. The prompts of runs 04 to 07 were sent inline and written down after the runs from the commands as sent; the later ones were saved before the run. The agents are `.kiro/agents/notice-specs.json` (spec, then failing tests) and `.kiro/agents/notice-builder.json` (code; cannot write tests, configs, `scripts/` or `.kiro/agents/`); their model is `claude-opus-5.5` unless a run says `--model`.
+
+| Run | Command | What it shows |
+|---|---|---|
+| [04](04-make-agents.txt) | `kiro-cli chat --no-interactive --trust-tools=fs_read,fs_write "$(cat docs/kiro-runs/prompts/04-make-agents.txt)"` | Kiro reviews our two agent drafts and refuses to write them: the shell rules are not anchored. |
+| [05](05-make-agents-again.txt) | same, prompt 05 | It refuses again, citing fields its docs do not list. |
+| [06](06-write-agents.txt) | same, prompt 06 | Told that `kiro-cli agent validate` passed, it writes both agents. |
+| [07](07-agent-walls.txt) | `kiro-cli chat --no-interactive --agent notice-specs --model claude-haiku-5.5 "$(cat …/07-agent-walls.txt)"` | The walls: writes to `test/`, `scripts/`, `apps/web/lib/reading.ts` and `playwright.config.ts` and the shell `ls` are all refused. |
+| [08](08-honest-reading-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/08-honest-reading-spec.txt)"` | F27: Kiro writes `.kiro/specs/honest-reading/` (13 tasks). |
+| [09](09-honest-reading-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/09-honest-reading-tests.txt)"` | F27: Kiro writes seven test files and runs them once: they fail at import, as they should. |
+| [10](10-agent-hooks.txt) | `kiro-cli chat --no-interactive --trust-tools=fs_read,fs_write "$(cat …/10-agent-hooks.txt)"` | Kiro adds hooks to both agents. |
+| [11](11-honest-reading-code.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/11-honest-reading-code.txt)"` | F27: Kiro writes ten code files; 144 of 145 unit tests pass and it names the one test it believes is wrong. |
+| [12](12-agent-hooks-again.txt) | same as 10, prompt 12 | The hooks move to `userPromptSubmit`, `postToolUse` and `stop` with `--hook` logging (a probe showed `agentSpawn` does not fire in `--no-interactive` runs). |
+| [13](13-honest-reading-ticks.txt) | `kiro-cli chat --no-interactive --agent notice-builder --model claude-sonnet-5.5 "$(cat …/13-honest-reading-ticks.txt)"` | Kiro reruns the unit tests and ticks the tasks e2e proved; it quotes the hook's context line. |
+| [14](14-agents-for-f28.txt) | same as 10, prompt 14 | Kiro points both agents at the F28 files. |
+| [15](15-ritual-sound-polish-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/15-ritual-sound-polish-spec.txt)"` | F28 spec (14 tasks); Kiro flags that our toggle's accessible name broke WCAG 2.5.3. |
+| [16](16-ritual-sound-polish-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/16-ritual-sound-polish-tests.txt)"` | F28: seven test files, 79 unit and 21 e2e cases, failing first. |
+| [17](17-ritual-sound-polish-code.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/17-ritual-sound-polish-code.txt)"` | F28 code; 95 of 95 unit tests pass. |
+| [18](18-ritual-sound-polish-ticks.txt) | same as 13, prompt 18 | Kiro ticks the F28 tasks e2e proved. |
+| [19](19-mcp-stitch-docker-tick.txt) | `kiro-cli chat --no-interactive --model claude-sonnet-5.5 --trust-tools=fs_read,fs_write "$(cat …/19-mcp-stitch-docker-tick.txt)"` | Kiro ticks the mcp-stitch Docker task after the image passed `docker:check`. |
+
+[hooks.log](hooks.log) is not a transcript: it is the agents' hooks writing one line each time they fire (`scripts/spec-check.ts --hook <event>`), because kiro-cli keeps hook output out of its own output.
+
+Each run's output was committed as Kiro wrote it, in a commit whose subject starts with `kiro:` for code and tests; fixes by Claude Code came in later commits, and the commit messages say so.
+
 ## What this folder does not show
 
-It shows that Kiro ran these commands in this repo on 2026-11-30 and what they printed. It does not show that every file in the repo came from Kiro, and it holds no record of the earlier sessions in which the app was built.
+It shows that Kiro ran these commands in this repo and what they printed. It does not show that every file came from Kiro (`bun scripts/who-built-what.ts` counts who wrote each line), and it holds no record of the earlier sessions (F1 to F26), which Claude Code built from Kiro's specs.

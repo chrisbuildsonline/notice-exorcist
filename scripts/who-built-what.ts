@@ -5,7 +5,7 @@
 //     was written, before any fix).
 //   Magic UI: apps/web/components/ui/ (installed from the Magic UI registry, then adapted by Claude Code).
 //   Claude Code: every other line. Fixes to Kiro's output land in later commits, so they count here.
-//   Not counted: generated or third-party data (the tariff and ruling snapshot, specimen fixtures, recorded model
+//   Not counted: generated or third-party data (the tariff and ruling snapshot, the fee-table source pages, specimen fixtures, recorded model
 //   replies, snapshots, the lockfile) and the kiro-cli run transcripts in docs/kiro-runs/.
 // git blame cannot tell a person's edit from an agent's: every commit carries the owner's git name, so no line is
 // counted to the human. The human's part is the brief, the decisions and the approvals.
@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 export type Row = 'kiro' | 'magic-ui' | 'claude';
 export type Kind = 'code' | 'tests' | 'specs and steering' | 'docs';
 
-const SKIP = /^(packages\/tariff-data\/data|fixtures|packages\/notice-extract\/fixtures|packages\/notice-extract\/eval\/results|docs\/kiro-runs)\/|(^|\/)bun\.lock$|__snapshots__|\.(png|jpe?g|pdf|ico|woff2?|sqlite)$/;
+const SKIP = /^(packages\/tariff-data\/data|packages\/duty-engine\/data\/sources|fixtures|packages\/notice-extract\/fixtures|packages\/notice-extract\/eval\/results|docs\/kiro-runs)\/|(^|\/)bun\.lock$|__snapshots__|\.(png|jpe?g|pdf|ico|woff2?|sqlite)$/;
 
 /** Which row and kind a line of this file counts in, or null when the file is not counted. */
 export function classify(file: string, kiroCommit: boolean): { row: Row; kind: Kind } | null {

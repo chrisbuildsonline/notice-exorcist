@@ -2,7 +2,11 @@
 
 Scan the customs notice that haunts your small import business; every duty figure is recomputed by code, never guessed by the model, and every reply is a cited draft you approve.
 
-Built for [Kiroween 2026](https://kiroween.devpost.com/). Submissions close 2026-12-04.
+Built for [Kiroween 2026](https://kiroween.devpost.com/), category Frankenstein. Submissions close 2026-12-04.
+
+![The notice says $385.02. The tariff says $442.98. The haunted notice beside the exorcised reply.](docs/thumbnail.png)
+
+The bundled specimen, a CBP Form 29, says the duty is $648.36. Recomputed from the values and rates printed on that same notice, it is $706.32: $57.96 apart, all on line 1, where 9.2% of the goods' value is $442.98 and the notice prints $385.02. A small importer has to answer by the date on the notice and cannot see that on paper. Those figures come from the app's engine, and they are the first thing the app shows (`bun run thumbnails` renders these images from the running app).
 
 ## What it does
 
@@ -25,6 +29,8 @@ At 1440px, with the bundled specimens. `e2e/readme-shots.spec.ts` takes them fro
 | ![After approval: line 1 carries a red wax seal reading under $57.96, the other lines are checked, and the room is lit](docs/screenshots/exorcised.png) | |
 
 Phone (390px): [Inbox](docs/screenshots/inbox-390.png) · [Notice view](docs/screenshots/notice-390.png)
+
+Gallery, 3:2 with captions, for Devpost: [docs/gallery/](docs/gallery/) ([captions](docs/gallery/CAPTIONS.md)).
 
 ## Stack
 
@@ -115,6 +121,17 @@ The same commands are in `package.json` as `docker:build`, `docker:serve` and `d
 The `.kiro/` folder holds the steering, specs, hooks and MCP config used to build this repo. The Devpost write-up, including how Kiro was used, is in `docs/DEVPOST.md`.
 
 **Run transcripts** ([docs/kiro-runs/](docs/kiro-runs/)). The unedited output of real kiro-cli runs from 2026-11-30: a chat in which Kiro calls `lookup_tariff` and `calculate_duty` on tariff-mcp (the JSON events hold the server's raw results), the run that wrote the `kiro-run-evidence` spec with only the file tools trusted, and the `engine-property-tests` hook command run by hand. The folder's README gives the date and exact command of each run, and `test/kiro-runs.test.ts` checks that the files are there and show the tool calls.
+
+**Who built what.** Lines in the repo by `git blame`, counted with `bun scripts/who-built-what.ts` (the script says how each line is placed; data snapshots, recordings and run transcripts are not counted):
+
+| Who | Specs and steering | Code | Tests | Docs | Total | Share |
+|---|---:|---:|---:|---:|---:|---:|
+| Kiro (kiro-cli) | 5284 | 1271 | 4005 | 0 | 10560 | 27% |
+| Claude Code | 0 | 10843 | 15651 | 842 | 27336 | 71% |
+| Magic UI (installed, adapted) | 0 | 596 | 0 | 0 | 596 | 2% |
+| Human | 0 | 0 | 0 | 0 | 0 | 0% |
+
+kiro-cli wrote all fifteen specs and the steering. Claude Code built the tasks of the first thirteen specs (F1 to F26) from those specs. Kiro's two custom agents built the last two, honest-reading and ritual-sound-polish, end to end: 25 tasks, spec, failing tests and code, with 2 more tasks of human steps (config lines, existing tests, docs) done by Claude Code. Claude Code's fixes to Kiro's output are separate commits that say so. The human (the repo owner) set the brief, made the calls and approves the submission; git blame cannot tell a person's line from an agent's, so no line is counted to the human.
 
 **Custom agents** (`.kiro/agents/`). F27 (honest reading) and F28 (ritual sound and polish) were built by two kiro-cli agents, one after the other, each run saved in `docs/kiro-runs/`: `notice-specs` writes the spec and then the failing tests, and `notice-builder` writes the code until those tests pass. Each may write only the files listed for the feature (exact paths) and run only the listed commands (anchored, exact). Neither can write `package.json`, `tsconfig.json`, the Vitest or Playwright configs, `scripts/`, `test/` or `.kiro/agents/`, and the builder cannot write any test. Run 07 shows the walls holding (writes to `test/`, `scripts/` and `playwright.config.ts` and a shell `ls` are all refused). Their hooks run `scripts/spec-check.ts` on each prompt, after each file write and when the agent stops; kiro-cli keeps hook output out of its transcripts, so each firing appends a line to `docs/kiro-runs/hooks.log`. The allowlists are guard rails, not a sandbox: both agents can write `.ts` files and then run Vitest or typecheck, which executes that code. Run kiro-cli in a throwaway container if you do not trust the spec.
 
