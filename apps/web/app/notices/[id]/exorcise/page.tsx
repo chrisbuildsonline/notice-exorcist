@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { DraftWorkspace } from '../../../../components/DraftWorkspace';
 import { GhostGlyph } from '../../../../components/GhostGlyph';
 import { Page } from '../../../../components/Page';
+import { SoundToggle } from '../../../../components/SoundToggle';
 import { confirmationsFor } from '../../../../lib/confirm';
 import { skippedLines } from '../../../../lib/draft-builder';
 import { draftView, ensureDraft } from '../../../../lib/drafts';
@@ -30,6 +31,7 @@ export default async function ExorcisePage(props: { params: Promise<{ id: string
           <GhostGlyph size={24} />
           Notice Exorcist
         </Link>
+        <SoundToggle />
       </header>
       <Page>
         <Link href={`/notices/${id}`} className="-ml-2 inline-flex h-11 items-center gap-1 rounded-full px-2 text-body font-medium text-accent hover:text-accent-700">

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DraftView } from '../lib/draft';
 import { type Ritual, type RitualRun, runRitual } from '../lib/ritual';
+import { ritualCues, scheduleCues, sound } from '../lib/sound';
 import { ApprovalCard, ApprovalCheck, type Exported, ExportPill, exportedFile } from './ApprovalCard';
 import type { Skipped } from '../lib/draft-builder';
 import { DraftEditor } from './DraftEditor';
@@ -67,17 +68,28 @@ export function DraftWorkspace({
   const reduced = useReducedMotion();
   const [run, setRun] = useState<RitualRun>('done');
   const cancelRun = useRef<() => void>(() => {});
+  // F28: the ritual's sounds, timed from the same constants. sound.cue does nothing while sound is off.
+  const cancelCues = useRef<() => void>(() => {});
   const card = useRef<HTMLDivElement>(null);
-  useEffect(() => () => cancelRun.current(), []);
+  useEffect(
+    () => () => {
+      cancelRun.current();
+      cancelCues.current();
+    },
+    [],
+  );
   const phase: RitualPhase = !approved ? 'haunted' : run === 'done' ? 'settled' : run;
   function startRitual() {
     cancelRun.current();
+    cancelCues.current();
     if (!notice) return;
     cancelRun.current = runRitual(notice.ritual.count, notice.ritual.sealed, reduced, setRun);
+    cancelCues.current = scheduleCues(ritualCues(notice.ritual, reduced), (k) => sound.cue(k));
     if (card.current) revealGently(card.current, reduced);
   }
   function stopRitual() {
     cancelRun.current();
+    cancelCues.current();
     setRun('done');
   }
 

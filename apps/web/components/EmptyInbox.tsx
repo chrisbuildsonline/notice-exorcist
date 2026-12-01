@@ -20,15 +20,17 @@ export function UploadIcon() {
 
 /**
  * "Try a specimen" is a plain form POST, so it works without JavaScript. `reuse` asks the server to open the
- * specimen notice already filed rather than add a copy each click.
+ * specimen notice already filed rather than add a copy each click. `open` asks it to open a newly filed specimen too,
+ * instead of going back to the inbox (the empty inbox, F28).
  */
-export function TrySpecimen({ className, children }: { className: string; children: string }) {
+export function TrySpecimen({ className, children, open = false }: { className: string; children: string; open?: boolean }) {
   return (
     <form action="/api/specimens" method="post">
       <button type="submit" className={className}>
         {children}
       </button>
       <input type="hidden" name="reuse" value="1" />
+      {open ? <input type="hidden" name="open" value="1" /> : null}
     </form>
   );
 }
@@ -37,13 +39,15 @@ export function TrySpecimen({ className, children }: { className: string; childr
  * The Inbox's one primary pill, `Try a specimen`, empty or not (DESIGN.md 5.1): inline from md up, in the sticky thumb
  * bar on a phone. It is one element either way, so it keeps its place in the DOM and Tab reaches it where it reads.
  */
-export function SpecimenPill() {
+export function SpecimenPill({ open = false }: { open?: boolean }) {
   return (
     <div
       data-testid="thumb-bar"
       className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:bg-gradient-to-t max-md:from-canvas max-md:via-canvas/90 max-md:to-transparent max-md:px-4 max-md:pt-6 max-md:pb-[max(16px,env(safe-area-inset-bottom))]"
     >
-      <TrySpecimen className={`${PILL} ${INK} flex h-14 w-full md:inline-flex md:h-13 md:w-auto`}>Try a specimen</TrySpecimen>
+      <TrySpecimen open={open} className={`${PILL} ${INK} flex h-14 w-full md:inline-flex md:h-13 md:w-auto`}>
+        Try a specimen
+      </TrySpecimen>
     </div>
   );
 }
@@ -97,7 +101,7 @@ export function EmptyInbox({ preview }: { preview: Assessment | null }) {
           Forward or upload a CBP Form 28, 29 or courier duty invoice. We check every figure and draft a cited reply you approve.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
-          <SpecimenPill />
+          <SpecimenPill open />
           <UploadButton className={`${PILL} ${WHITE} inline-flex h-13`}>
             <UploadIcon />
             Upload a notice

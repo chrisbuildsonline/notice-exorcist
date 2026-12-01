@@ -18,6 +18,7 @@ export const POST = sourced(async (req: Request, ctx: { params: Promise<{ id: st
   const values: unknown[] = Array.isArray(body?.values) ? body.values : [body];
   if (!values.length || values.length > 50 || !values.every(isPair)) return Response.json({ error: 'path and value are required' }, { status: 400 });
   const r = confirmFields(id, values);
-  if (!r.ok) return Response.json({ error: r.error, path: r.path }, { status: r.status });
+  // A conflict also says what was confirmed elsewhere, as stored, with its provenance.
+  if (!r.ok) return Response.json({ error: r.error, path: r.path, ...(r.confirmed ? { confirmed: r.confirmed } : {}) }, { status: r.status });
   return Response.json(noticeView(getNotice(id)!, confirmationsFor(id)));
 });

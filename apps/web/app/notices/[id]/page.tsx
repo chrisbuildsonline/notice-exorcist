@@ -13,6 +13,7 @@ import { Page } from '../../../components/Page';
 import { Paper } from '../../../components/Paper';
 import { ReadingChip } from '../../../components/ReadingChip';
 import { SidePanelDrawer } from '../../../components/SidePanelDrawer';
+import { SoundToggle } from '../../../components/SoundToggle';
 import { StatusPill } from '../../../components/StatusPill';
 import type { FigureJson } from '../../../lib/assess';
 import { confirmationsFor } from '../../../lib/confirm';
@@ -132,6 +133,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
           <GhostGlyph size={24} />
           Notice Exorcist
         </Link>
+        <SoundToggle />
       </header>
 
       <Page>

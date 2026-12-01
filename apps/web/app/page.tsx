@@ -5,6 +5,7 @@ import { GhostGlyph } from '../components/GhostGlyph';
 import { Haunt } from '../components/Haunt';
 import { InboxRow } from '../components/InboxRow';
 import { Page } from '../components/Page';
+import { SoundToggle } from '../components/SoundToggle';
 import { confirmationsFor } from '../lib/confirm';
 import { inboxToken } from '../lib/db';
 import { inboxCaption, specimenPreview, totalAtStake } from '../lib/inbox';
@@ -26,17 +27,18 @@ export default async function InboxPage() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-32 md:px-8 md:pb-16">
       <Haunt level={fog} />
-      <header className="flex h-16 items-center">
+      <header className="flex h-16 items-center justify-between">
         <span className="flex items-center gap-2 text-body font-semibold tracking-tight">
           <GhostGlyph size={24} />
           Notice Exorcist
         </span>
+        <SoundToggle />
       </header>
 
       <Page>
         {/* Empty: the hero holds the one pill and Upload as secondary, so the header carries no action (R4.2). With
             notices the header holds the same pair (F19): Upload a notice secondary, Try a specimen the one pill, which
-            moves to the thumb bar on a phone, where upload is the dropzone in the Add a notice card. */}
+            moves to the thumb bar on a phone, where Upload a notice sits at the top of the Notices card (F28). */}
         <InboxHeading
           total={total}
           caption={inboxCaption(views)}
@@ -60,9 +62,18 @@ export default async function InboxPage() {
             aria-labelledby="notices-label"
             className={`rounded-lg p-5 md:p-6 lg:col-span-8 ${empty ? 'seance-hero' : 'bg-surface shadow-float'}`}
           >
-            <p id="notices-label" className="text-label uppercase text-text-muted">
-              Notices
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p id="notices-label" className="text-label uppercase text-text-muted">
+                Notices
+              </p>
+              {/* F28: on a phone the header has no Upload, so the card carries it, secondary, with the same picker. */}
+              {empty ? null : (
+                <UploadButton className={`${PILL} ${WHITE} inline-flex h-11 md:hidden`}>
+                  <UploadIcon />
+                  Upload a notice
+                </UploadButton>
+              )}
+            </div>
             {empty ? (
               <EmptyInbox preview={preview} />
             ) : (

@@ -1,0 +1,159 @@
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Reading sound.test.ts:1, SoundToggle.test.tsx:1
+[tool] Reading confirm-conflict.test.ts:1, ConfirmForm.conflict.test.tsx:1, open.test.ts:1, skip-link-contrast.test.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading sound-and-polish.spec.ts:1
+[tool] status: Completed
+[tool] status: Failed
+[tool] Reading ritual.ts:1, confirm.ts:1, ConfirmForm.tsx:1
+[tool] Reading route.ts:1, route.ts:1, EmptyInbox.tsx:1, DraftWorkspace.tsx:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading page.tsx:1, page.tsx:1, page.tsx:1
+[tool] Searching for 'skip-link|ritual-ghost|ritual-seal|ritual-stamp|@theme st...' in globals.css
+[tool] status: Completed
+[tool] status: Completed
+Now the CSS sections I need.
+[tool] Searching for 'skip-link|ritual-ghost|ritual-seal|@keyframes ritual-stam...' in globals.css
+[tool] status: Completed
+[tool] Reading globals.css:1
+[tool] status: Completed
+[tool] Reading NoticeRitual.tsx:1, useReducedMotion.ts:1, no-js-animation.test.ts:1
+[tool] status: Completed
+[tool] Reading provenance-guard.ts:1, confirm-value.ts:1
+[tool] status: Completed
+Now writing `lib/sound.ts`.
+[tool] Creating sound.ts
+[tool] status: Completed
+[tool] Running: bunx vitest run sound.test SoundToggle.test confirm-conflict.test ConfirmForm.conflict.test specimens/open.test skip-link-contrast.test
+[tool] status: Completed
+`sound.test.ts` passes (tasks 1 to 3). Now the toggle.
+[tool] Creating SoundToggle.tsx
+[tool] status: Completed
+Now the confirm server side.
+[tool] Editing confirm.ts
+[tool] Editing confirm.ts
+[tool] Editing route.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'from '.*ConfirmForm'|SpecimenPill|TrySpecimen' in web
+[tool] status: Completed
+[tool] Reading ConfirmForm.test.tsx:1, EmptyInbox.test.tsx:1
+[tool] status: Completed
+[tool] Editing ConfirmForm.tsx
+[tool] status: Completed
+Now split the markup into `ConfirmFields` and keep typed values.
+[tool] Editing ConfirmForm.tsx
+[tool] Editing ConfirmForm.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing EmptyInbox.tsx
+[tool] Editing EmptyInbox.tsx
+[tool] Editing route.ts
+[tool] Searching for 'export (async )?function (fileSpecimen|fileNotice|filedSp...' in intake.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading intake.ts:111-125
+[tool] status: Completed
+Good, `id` is returned. Now the skip link and DraftWorkspace.
+[tool] Editing globals.css
+[tool] Editing DraftWorkspace.tsx
+[tool] Editing DraftWorkspace.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run sound.test SoundToggle.test confirm-conflict.test ConfirmForm.conflict.test specimens/open.test skip-link-contrast.test
+[tool] status: Completed
+[tool] Searching for 'export function UploadButton|Upload a notice|aria-label' in components
+[tool] status: Completed
+[tool] Reading ClientBits.tsx:1-20
+[tool] status: Completed
+[tool] Searching for 'variant|className=' in ApprovalCard.tsx
+[tool] status: Completed
+[tool] Reading ApprovalCard.tsx:21-180
+[tool] status: Completed
+[tool] Searching for 'HELPER_(OPEN|SHUT) =|function short|function fingerprint' in ApprovalCard.tsx
+[tool] status: Completed
+[tool] Reading StatusPill.tsx:1
+[tool] status: Completed
+[tool] Editing globals.css
+[tool] status: Completed
+[tool] Searching for 'right:24px|right:44px|ritual-ghost \{|color:#fff' in notice-exorcist
+[tool] status: Completed
+Now the three page headers and the phone upload.
+[tool] status: Failed
+[tool] Editing page.tsx
+[tool] Editing page.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing page.tsx
+[tool] Editing page.tsx
+[tool] Editing page.tsx
+[tool] Editing page.tsx
+[tool] Editing page.tsx
+[tool] Editing page.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing page.tsx
+[tool] status: Completed
+[tool] Running: bunx vitest run sound.test SoundToggle.test confirm-conflict.test ConfirmForm.conflict.test specimens/open.test skip-link-contrast.test
+[tool] Running: bunx vitest run apps/web
+[tool] status: Completed
+[tool] status: Completed
+The only failure is the one task 14 expects (`not_flagged` is no longer a success). Typecheck next.
+[tool] Running: bun run typecheck
+[tool] status: Completed
+Typecheck passes. Ticking tasks 1 to 8.
+[tool] Reading tasks.md:1-12
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Final check after ticking:
+[tool] Running: bunx vitest run sound.test SoundToggle.test confirm-conflict.test ConfirmForm.conflict.test specimens/open.test skip-link-contrast.test
+[tool] status: Completed
+I've written the code for tasks 1 to 13 and ticked tasks 1 to 8; their six tests pass (95 of 95). `bun run typecheck` passes. `bunx vitest run apps/web` has one failure, and it is the one task 14 already lists. I didn't run e2e (it isn't in my shell allowlist), so tasks 9 to 13 are written against `e2e/sound-and-polish.spec.ts` but not checked, and stay unticked.
+
+**What changed**
+- **Sound:** `lib/sound.ts` makes the wind, thud and rustle with Web Audio only. The sound engine creates no audio context until the user turns sound on. `SoundToggle.tsx` sits at the right end of the header on the inbox, the notice page and the Exorcise page. `DraftWorkspace.tsx` schedules the ritual's sounds when an approval is accepted and cancels them wherever it cancels the ritual.
+- **Confirm conflict:** `confirm.ts` now skips a value that was already confirmed as the same thing, and refuses a different one with a 409 `already_confirmed` that carries the stored value. The route passes that value through. `ConfirmForm.tsx` shows the alert, refreshes the page and keeps what the user typed.
+- **Try a specimen:** on the empty inbox it now sends `open=1`, and the route answers 303 to the new notice. Without `open=1` it still goes back to the inbox.
+- **CSS:** the skip link text is now `var(--color-surface)`, which the séance swaps along with the ink background. The paper ghost now starts at the card's centre, so it no longer passes over the status pill.
+- **Phone inbox:** with notices, the Notices card has an `Upload a notice` button below 768px.
+- **Bottom padding:** I left the inbox, notice and Exorcise padding as it was. Adding up the classes, each page's padding is already taller than its thumb bar. The Exorcise page is closest: about 186px of bar under 200px of padding. If the phone-layout e2e fails there, raise that padding.
+
+**Where I departed from the design**
+- After a reload with sound stored as on, the toggle waits for the first `click` or `keydown` rather than `pointerdown`. Browsers don't count a touch `pointerdown` as a user gesture, so on a phone the audio context would start suspended. Click is one of the gestures the spec allows.
+- Turning sound off cancels pending ritual sounds through a list kept inside `sound.ts`, because `SoundEngine` has no method for it. That is what R1.5 asks for.
+
+**For the human, task 14**
+- `apps/web/components/ConfirmForm.test.tsx`, "treats 409 already confirmed as success", now fails because of R7.3. The new result is exactly the text task 14 gives: `{ ok: false, refresh: true, error: 'Line 1 rate: this value no longer needs confirming, so nothing was saved. Check the values below and press Confirm values again.' }`.
+- The e2e Tab-order and Try-a-specimen changes in task 14 still apply: the toggle is now the first Tab stop after the skip link, and Try a specimen on the empty inbox opens the notice.
+
+No test looked wrong, and I changed none. During `vitest run apps/web` the log also printed `tariff-mcp: line_candidates failed: IndexNotBuiltError` twice. Those tests still passed because the app reads the index in-process when tariff-mcp fails; the message suggests the tariff index wasn't built for that run.
+
+Last line of the hook context: "spec check: every ticked task names a test that exists".

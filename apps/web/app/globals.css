@@ -264,13 +264,14 @@ html:has(.calc-drawer[open]) { overflow:hidden; }
 .seal-ring { stroke:var(--seal-ring); stroke-width:1.2; }
 .seal-word { fill:var(--seal-ink); font-family:var(--font-sans); font-size:7.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
 .seal-amount { fill:var(--seal-ink); font-family:var(--font-sans); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
-/* The paper ghost: its hem overlaps the paper's top edge, so it rises out of the notice. */
+/* The paper ghost: its hem overlaps the paper's top edge, so it rises out of the notice. It starts at the card's centre,
+   left of the status pill, so its peel never covers the pill (F28). */
 .ritual-ghost {
-  position:absolute; right:24px; bottom:calc(100% - 20px); z-index:5; width:76px; overflow:visible; pointer-events:none; opacity:0;
+  position:absolute; left:calc(50% - 38px); right:auto; bottom:calc(100% - 20px); z-index:5; width:76px; overflow:visible; pointer-events:none; opacity:0;
   transform-origin:50% 100%; filter:drop-shadow(0 0 16px var(--seance-halo)) drop-shadow(0 10px 14px rgba(4,3,12,.3));
   animation:ritual-ghost var(--ghost) var(--ease-in-out) calc((var(--n) - 1) * var(--stagger) + var(--line)) both;
 }
-@media (min-width: 768px) { .ritual-ghost { width:96px; right:44px; } }
+@media (min-width: 768px) { .ritual-ghost { width:96px; left:calc(50% - 48px); } }
 .ghost-sheet { fill:var(--ghost-paper); stroke:var(--ghost-edge); stroke-width:1; }
 .ghost-fold { fill:var(--ghost-fold); }
 .ghost-eye { fill:var(--ghost-ink); }
@@ -377,10 +378,11 @@ body {
   mask-image:var(--noise-b), linear-gradient(to top, #000 0%, rgba(0,0,0,.8) 45%, rgba(0,0,0,.3) 100%);
 }
 /* /séance */
-/* Skip link: off-screen until focused, then an ink pill top-left above everything. */
+/* Skip link: off-screen until focused, then an ink pill top-left above everything. Its text takes surface, which the
+   séance swaps with ink, so it reads lit and in the séance (F28). */
 .skip-link {
   position:fixed; top:12px; left:12px; z-index:50; display:inline-flex; align-items:center; height:44px; padding:0 20px;
-  border-radius:9999px; background:var(--color-ink); color:#fff; box-shadow:var(--shadow-pill);
+  border-radius:9999px; background:var(--color-ink); color:var(--color-surface); box-shadow:var(--shadow-pill);
   font-size:var(--text-body); font-weight:500; text-decoration:none;
   transform:translateY(-200%); transition:transform 120ms var(--ease-out);
 }
