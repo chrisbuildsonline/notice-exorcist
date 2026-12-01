@@ -1,8 +1,10 @@
-// Read-only spec check, run by the Kiro agents' hooks (.kiro/agents/*.json) and by hand: `bun scripts/spec-check.ts [spec]`.
+// Spec check, run by the Kiro agents' hooks (.kiro/agents/*.json) and by hand: `bun scripts/spec-check.ts [spec]`.
 // For each .kiro/specs/<spec>/tasks.md it prints the ticked and open task counts, and names every ticked task whose
-// test file cannot be found (a path from the repo root or from its package, or a bare file name). It writes nothing
-// and always exits 0: it is advice for the agent, the same rule as the spec-task-has-test hook.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+// test file cannot be found (a path from the repo root or from its package, or a bare file name). It changes no
+// source file and always exits 0: it is advice for the agent, the same rule as the spec-task-has-test hook.
+// With `--hook <event>` it also appends one line per firing to docs/kiro-runs/hooks.log (SPEC_CHECK_LOG overrides),
+// because kiro-cli keeps hook output out of its transcripts.
+import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 const TEST = /`([^`\s]+\.(?:test|spec)\.tsx?)`/g;
@@ -40,7 +42,10 @@ function repoFiles(root: string, dir = '', out: string[] = []): string[] {
 if (import.meta.main) {
   const root = join(import.meta.dir, '..');
   const specsDir = join(root, '.kiro', 'specs');
-  const only = process.argv[2];
+  const args = process.argv.slice(2);
+  const at = args.indexOf('--hook');
+  const hook = at >= 0 ? args.splice(at, 2)[1] : undefined;
+  const only = args[0];
   const names = readdirSync(specsDir).filter((s) => (!only || s === only) && existsSync(join(specsDir, s, 'tasks.md')));
   const files = repoFiles(root);
   // a spec names a test from the repo root, from its own package (`app/x.test.ts`) or by file name alone
@@ -53,5 +58,13 @@ if (import.meta.main) {
     console.log(`${s}: ${tasks.filter((t) => t.ticked).length} ticked, ${tasks.filter((t) => !t.ticked).length} open`);
     for (const t of missing) console.log(`  task ${t.n} is ticked but its test is missing: ${t.tests.join(', ')}`);
   }
-  console.log(problems ? `spec check: ${problems} ticked task(s) without their test` : 'spec check: every ticked task names a test that exists');
+  const summary = problems ? `spec check: ${problems} ticked task(s) without their test` : 'spec check: every ticked task names a test that exists';
+  console.log(summary);
+  if (hook) {
+    const counts = names.map((s) => {
+      const t = parseTasks(readFileSync(join(specsDir, s, 'tasks.md'), 'utf8'));
+      return `${s} ${t.filter((x) => x.ticked).length}/${t.length}`;
+    });
+    appendFileSync(process.env.SPEC_CHECK_LOG || join(root, 'docs', 'kiro-runs', 'hooks.log'), `${new Date().toISOString()} ${hook}: ${summary} (${counts.join(', ')})\n`);
+  }
 }

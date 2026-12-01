@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { missingTests, parseTasks } from './spec-check';
@@ -33,5 +35,15 @@ describe('spec-check', () => {
     const out = execFileSync('bun', [join(import.meta.dirname, 'spec-check.ts')], { encoding: 'utf8' });
     expect(out).toMatch(/^duty-calculator: \d+ ticked, \d+ open$/m);
     expect(out).toMatch(/^spec check: /m);
+  });
+
+  it('with --hook, appends one line naming the event to the hook log', () => {
+    const log = join(mkdtempSync(join(tmpdir(), 'spec-check-')), 'hooks.log');
+    const run = () => execFileSync('bun', [join(import.meta.dirname, 'spec-check.ts'), '--hook', 'stop', 'duty-calculator'], { encoding: 'utf8', env: { ...process.env, SPEC_CHECK_LOG: log } });
+    run();
+    run();
+    const lines = readFileSync(log, 'utf8').trim().split('\n');
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/^\d{4}-\d\d-\d\dT\S+ stop: spec check: .* \(duty-calculator \d+\/\d+\)$/);
   });
 });
