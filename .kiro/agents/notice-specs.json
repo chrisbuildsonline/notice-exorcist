@@ -25,16 +25,16 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/honest-reading/requirements.md",
-        ".kiro/specs/honest-reading/design.md",
-        ".kiro/specs/honest-reading/tasks.md",
-        "apps/web/lib/reading.test.ts",
-        "apps/web/lib/manual-entry.test.ts",
-        "apps/web/components/ReadingChip.test.tsx",
-        "apps/web/components/ManualEntryForm.test.tsx",
-        "apps/web/app/api/notices/?id?/manual/manual.test.ts",
-        "e2e/honest-reading.spec.ts",
-        "e2e/fake-model.ts"
+        ".kiro/specs/ritual-sound-polish/requirements.md",
+        ".kiro/specs/ritual-sound-polish/design.md",
+        ".kiro/specs/ritual-sound-polish/tasks.md",
+        "apps/web/lib/sound.test.ts",
+        "apps/web/components/SoundToggle.test.tsx",
+        "apps/web/lib/confirm-conflict.test.ts",
+        "apps/web/components/ConfirmForm.conflict.test.tsx",
+        "apps/web/app/api/specimens/open.test.ts",
+        "apps/web/app/skip-link-contrast.test.ts",
+        "e2e/sound-and-polish.spec.ts"
       ],
       "deniedPaths": [
         "test/**",
@@ -61,7 +61,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run reading\\.test ReadingChip\\.test manual-entry\\.test ManualEntryForm\\.test manual/manual\\.test$",
+        "^bunx vitest run sound\\.test SoundToggle\\.test confirm-conflict\\.test ConfirmForm\\.conflict\\.test specimens/open\\.test skip-link-contrast\\.test$",
         "^bun run typecheck$"
       ],
       "deniedCommands": [],
@@ -84,16 +84,16 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/honest-reading/requirements.md",
-          ".kiro/specs/honest-reading/design.md",
-          ".kiro/specs/honest-reading/tasks.md",
-          "apps/web/lib/reading.test.ts",
-          "apps/web/lib/manual-entry.test.ts",
-          "apps/web/components/ReadingChip.test.tsx",
-          "apps/web/components/ManualEntryForm.test.tsx",
-          "apps/web/app/api/notices/?id?/manual/manual.test.ts",
-          "e2e/honest-reading.spec.ts",
-          "e2e/fake-model.ts"
+          ".kiro/specs/ritual-sound-polish/requirements.md",
+          ".kiro/specs/ritual-sound-polish/design.md",
+          ".kiro/specs/ritual-sound-polish/tasks.md",
+          "apps/web/lib/sound.test.ts",
+          "apps/web/components/SoundToggle.test.tsx",
+          "apps/web/lib/confirm-conflict.test.ts",
+          "apps/web/components/ConfirmForm.conflict.test.tsx",
+          "apps/web/app/api/specimens/open.test.ts",
+          "apps/web/app/skip-link-contrast.test.ts",
+          "e2e/sound-and-polish.spec.ts"
         ],
         "effect": "allow"
       },
@@ -126,7 +126,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test",
+          "bunx vitest run sound.test SoundToggle.test confirm-conflict.test ConfirmForm.conflict.test specimens/open.test skip-link-contrast.test",
           "bun run typecheck"
         ],
         "effect": "allow"

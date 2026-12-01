@@ -25,17 +25,21 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/honest-reading/tasks.md",
-        "apps/web/lib/reading.ts",
-        "apps/web/lib/manual-entry.ts",
-        "apps/web/lib/intake.ts",
-        "apps/web/lib/notice-view.ts",
-        "apps/web/components/ReadingChip.tsx",
-        "apps/web/components/ManualEntryForm.tsx",
-        "apps/web/components/InboxRow.tsx",
-        "apps/web/app/api/notices/?id?/manual/route.ts",
+        ".kiro/specs/ritual-sound-polish/tasks.md",
+        "apps/web/lib/sound.ts",
+        "apps/web/components/SoundToggle.tsx",
+        "apps/web/components/DraftWorkspace.tsx",
+        "apps/web/components/NoticeRitual.tsx",
+        "apps/web/lib/confirm.ts",
+        "apps/web/components/ConfirmForm.tsx",
+        "apps/web/app/api/notices/?id?/confirm/route.ts",
+        "apps/web/app/api/specimens/route.ts",
+        "apps/web/components/EmptyInbox.tsx",
+        "apps/web/components/GhostGlyph.tsx",
+        "apps/web/app/globals.css",
+        "apps/web/app/page.tsx",
         "apps/web/app/notices/?id?/page.tsx",
-        "apps/web/app/notices/?id?/enter/page.tsx"
+        "apps/web/app/notices/?id?/exorcise/page.tsx"
       ],
       "deniedPaths": [
         "test/**",
@@ -65,7 +69,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run reading\\.test ReadingChip\\.test manual-entry\\.test ManualEntryForm\\.test manual/manual\\.test$",
+        "^bunx vitest run sound\\.test SoundToggle\\.test confirm-conflict\\.test ConfirmForm\\.conflict\\.test specimens/open\\.test skip-link-contrast\\.test$",
         "^bunx vitest run apps/web$",
         "^bun run typecheck$"
       ],
@@ -89,17 +93,21 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/honest-reading/tasks.md",
-          "apps/web/lib/reading.ts",
-          "apps/web/lib/manual-entry.ts",
-          "apps/web/lib/intake.ts",
-          "apps/web/lib/notice-view.ts",
-          "apps/web/components/ReadingChip.tsx",
-          "apps/web/components/ManualEntryForm.tsx",
-          "apps/web/components/InboxRow.tsx",
-          "apps/web/app/api/notices/?id?/manual/route.ts",
+          ".kiro/specs/ritual-sound-polish/tasks.md",
+          "apps/web/lib/sound.ts",
+          "apps/web/components/SoundToggle.tsx",
+          "apps/web/components/DraftWorkspace.tsx",
+          "apps/web/components/NoticeRitual.tsx",
+          "apps/web/lib/confirm.ts",
+          "apps/web/components/ConfirmForm.tsx",
+          "apps/web/app/api/notices/?id?/confirm/route.ts",
+          "apps/web/app/api/specimens/route.ts",
+          "apps/web/components/EmptyInbox.tsx",
+          "apps/web/components/GhostGlyph.tsx",
+          "apps/web/app/globals.css",
+          "apps/web/app/page.tsx",
           "apps/web/app/notices/?id?/page.tsx",
-          "apps/web/app/notices/?id?/enter/page.tsx"
+          "apps/web/app/notices/?id?/exorcise/page.tsx"
         ],
         "effect": "allow"
       },
@@ -135,7 +143,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run reading.test ReadingChip.test manual-entry.test ManualEntryForm.test manual/manual.test",
+          "bunx vitest run sound.test SoundToggle.test confirm-conflict.test ConfirmForm.conflict.test specimens/open.test skip-link-contrast.test",
           "bunx vitest run apps/web",
           "bun run typecheck"
         ],
