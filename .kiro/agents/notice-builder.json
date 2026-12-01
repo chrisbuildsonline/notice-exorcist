@@ -143,6 +143,27 @@
       }
     ]
   },
+  "hooks": {
+    "agentSpawn": [
+      {
+        "command": "bun scripts/spec-check.ts",
+        "timeout_ms": 30000
+      }
+    ],
+    "postToolUse": [
+      {
+        "matcher": "fs_write",
+        "command": "bun scripts/spec-check.ts",
+        "timeout_ms": 30000
+      }
+    ],
+    "stop": [
+      {
+        "command": "git status --short",
+        "timeout_ms": 30000
+      }
+    ]
+  },
   "resources": [
     "file://.kiro/steering/**/*.md"
   ],

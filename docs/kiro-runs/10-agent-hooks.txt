@@ -1,0 +1,18 @@
+[tool] Reading notice-specs.json:1, notice-builder.json:1, notice-specs.json:1, notice-builder.json:1
+[tool] status: Completed
+The only difference in each pair is the new `hooks` block. I'm writing both files now.
+[tool] Creating notice-specs.json
+[tool] Creating notice-builder.json
+[tool] status: Completed
+[tool] status: Completed
+I wrote both agent files. I read each draft and its current file first, and the only difference in either pair was the new `hooks` block. I did not run any commands, so I haven't checked the copies byte for byte. I also didn't change the `.kiro/agents` files for any reason other than this update.
+
+I wrote the content out by hand, so there may be small differences such as a trailing newline. A `diff` against the drafts would confirm the copies match.
+
+Both agents now have the same three hooks, and each has a 30-second timeout:
+
+- **Agent start:** `bun scripts/spec-check.ts` runs when the agent starts. It prints the ticked and open tasks of every spec in `.kiro/specs`. It also names any ticked task whose test file is missing.
+- **After a file write:** The same `bun scripts/spec-check.ts` runs after every `fs_write` tool call. That shows right away if an edit to `tasks.md` ticks a task with no test file.
+- **Agent stop:** `git status --short` runs when the agent stops. It lists the files changed during the session.
+
+All three commands only read files.
