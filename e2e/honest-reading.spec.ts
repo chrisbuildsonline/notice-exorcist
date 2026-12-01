@@ -396,8 +396,9 @@ for (const [vp, size] of [
     expect(body.reading).toMatchObject({ kind: 'manual', label: 'Typed in by you' });
     expect(body.assessment!.lines[0]).toMatchObject({
       state: 'disagrees',
-      stated: { value: '150.00', prov: 'stated', source: 'typed in by you' },
-      computed: { value: '165.00', prov: 'computed' },
+      // plain decimals in the API (assess figJson), so 150.00 comes back as '150'
+      stated: { value: '150', prov: 'stated', source: 'typed in by you' },
+      computed: { value: '165', prov: 'computed' },
     });
 
     // the enter page is only for a failed notice; an unknown id is not found

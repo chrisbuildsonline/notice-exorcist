@@ -368,6 +368,9 @@ Reduced motion: no ritual: approval goes straight to settled (no ghost) and the 
   - Line level: Disagrees, Unverified, Verified, Confirm, Not checked.
   - Notice level: `! Haunted · 2`, `? Unverified`, `✓ At peace`.
   - Draft level: Draft, `✓ Approved`.
+- **Reading chip** (F27, `components/ReadingChip.tsx`): says where a notice's reading came from, beside the status pill in the notice header and in each inbox row. One of `Recorded reading (demo)` (a saved model reply replayed for this exact file), `Read live by a local model` (or `a cloud model` with Bedrock) and `Typed in by you`; the detail sentence is read with it by screen readers. Height 16, px 6, `rounded-xs`, 11/16 600, `surface-muted` fill, `text-secondary` text and a 1px `line` ring, so it reads lit and in the séance (above 7:1 lit, 10:1 séance). It is provenance, not a status: no status hue, no glyph, not focusable. A notice that is reading or failed has no chip.
+- **Failure card** (F27, notice view): `This notice could not be read`, the plain reason, then an action row: `Type it in yourself` (the screen's one near-black pill, to `/notices/{id}/enter`) and `Try reading again` (secondary), and one line on starting Ollama with `qwen2.5vl:7b`. A failure is never a dead end.
+- **Enter page** (F27, `/notices/{id}/enter`, light canvas): `Type in the notice`, one line saying no model read the file, then the form: notice kind radios in a fieldset, entry number, 1 to 10 lines (each a fieldset `Line N` with description, HTS code, value, duty rate as printed and duty amount), MPF and HMF as printed (optional). Every control is at least 44px tall with a visible label; errors sit under their field with `aria-invalid`, and focus goes to the first bad field. `Check these figures` is the one near-black pill.
 - **Source chip** (F26, line panel): says where the HTS candidates and CROSS rulings came from. One sits beside the `Candidate HTS codes` label and one beside `CROSS rulings`, once a lookup ran. Height 20, px 8, `rounded-full`, 11/16 600, no icon and no number. It is not a control, so it has no hover and no target size.
   - `via tariff-mcp`: `accent-50` fill and `accent` text (5.4:1); in the séance `seance-accent-50` and `seance-accent` (6.7:1). It is a citation-style chip, so it stays within the accent's "citation chips" use: it names the source of the cited lines.
   - `in-process`: `surface-muted` fill and `text-secondary` text (7.5:1); in the séance `seance-surface-muted` (10.3:1). It shows when the web server read the index itself because the tariff-mcp server did not answer. The chip says `tariff-mcp` only when the server answered and its result passed the check, so a fallback never wears the accent.
@@ -554,6 +557,11 @@ Use this checklist against screenshots.
 - [ ] The séance glow or mist stops partway down a tall page while scrolling.
 - [ ] A white card sits on a white page, or cards are drawn with borders instead of shadow `float`.
 - [ ] A surface radius is outside 16–20px.
+
+**Reading (F27)**
+- [ ] A read notice has no reading chip, or a reading or failed notice has one.
+- [ ] A recorded replay is not labelled `Recorded reading (demo)`.
+- [ ] A failure card offers no next step (`Type it in yourself` and `Try reading again`).
 
 **Actions and colour**
 - [ ] A screen has more than one near-black pill. A primary action is green, orange or violet.

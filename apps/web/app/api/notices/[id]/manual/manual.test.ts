@@ -156,9 +156,10 @@ describe('POST /api/notices/[id]/manual: a stored manual notice (R7.6 to R7.11, 
     const l = a.lines[0]!;
     expect(l.confirm).toEqual([]);
     expect(l.state).toBe('disagrees');
-    expect(l.stated).toEqual({ value: '150.00', prov: 'stated', source: 'typed in by you' });
+    // the API writes figures as plain decimals (assess figJson: Decimal toString), so 150.00 comes back as '150'
+    expect(l.stated).toEqual({ value: '150', prov: 'stated', source: 'typed in by you' });
     // hand-worked: 1000.00 × 16.5% = 165.00
-    expect(l.computed).toMatchObject({ value: '165.00', prov: 'computed' });
+    expect(l.computed).toMatchObject({ value: '165', prov: 'computed' });
   });
 
   it('a second POST gets 409 and changes nothing', async () => {
