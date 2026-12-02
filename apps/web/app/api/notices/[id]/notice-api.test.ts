@@ -13,7 +13,7 @@ type Body = {
   assessment?: {
     status: { kind: string; count?: number };
     atStake: Fig | null;
-    lines: { label: string; state: string; stated: Fig | null; computed: Fig | null; difference: Fig | null; calc: Calc | null }[];
+    lines: { label: string; state: string; stated: Fig | null; computed: Fig | null; difference: Fig | null; direction?: string | null; calc: Calc | null }[];
     totals: { computedTotal: Fig | null; calc: Calc | null };
   };
 };
