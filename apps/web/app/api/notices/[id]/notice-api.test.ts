@@ -43,19 +43,21 @@ describe('GET /api/notices/[id] (fixture mode)', () => {
     delete process.env.EXTRACT_MODE;
   });
 
-  it('Form 29: the planted wrong duty line disagrees with the engine, the rest verify', async () => {
+  it('Form 29: the planted wrong Merchandise Processing Fee disagrees with the engine, the duty lines verify', async () => {
     const b = await fileAndGet('specimen-2-form29.pdf');
     expect(b.status).toBe('ready');
     expect(b.kind).toBe('cbp_form_29');
     const states = b.assessment!.lines.map((l) => l.state);
-    expect(states).toEqual(['disagrees', 'verified', 'verified', 'verified', 'verified']);
-    const bad = b.assessment!.lines[0]!;
-    expect(bad.stated).toMatchObject({ value: '774.18', prov: 'stated' });
-    expect(bad.computed).toMatchObject({ value: '442.98', prov: 'computed' });
-    expect(bad.difference).toMatchObject({ value: '331.2', prov: 'computed' });
+    expect(states).toEqual(['verified', 'verified', 'verified', 'verified', 'disagrees']);
+    const bad = b.assessment!.lines[4]!;
+    expect(bad.label).toBe('Merchandise Processing Fee');
+    expect(bad.stated).toMatchObject({ value: '1038.23', prov: 'stated' });
+    expect(bad.computed).toMatchObject({ value: '670.86', prov: 'computed' });
+    expect(bad.difference).toMatchObject({ value: '367.37', prov: 'computed' });
+    expect(bad.direction).toBe('over');
     expect(b.assessment!.status).toEqual({ kind: 'haunted', count: 1 });
     // engine total of the four line duties and the MPF
-    expect(b.assessment!.atStake).toMatchObject({ prov: 'computed', value: '750.82' });
+    expect(b.assessment!.atStake).toMatchObject({ prov: 'computed', value: '17151.72' });
   });
 
   it('each computed line and the recomputed total carry the engine trail for the drawer', async () => {
@@ -67,7 +69,7 @@ describe('GET /api/notices/[id] (fixture mode)', () => {
       formula: 'duty = entered value × rate',
       rate: { text: '9.2%', prov: 'stated' },
       rounding: 'half-up to cents, once',
-      result: { value: '442.98', prov: 'computed' },
+      result: { value: '10336.2', prov: 'computed' },
     });
     expect(bad.calc!.inputs.map((i) => [i.key, i.prov])).toEqual([
       ['enteredValue', 'stated'],
@@ -76,8 +78,8 @@ describe('GET /api/notices/[id] (fixture mode)', () => {
     const mpf = a.lines.find((l) => l.label === 'Merchandise Processing Fee')!;
     expect(mpf.calc).toMatchObject({ formulaId: 'fee.mpf', rate: { prov: 'tariff' } });
     expect(a.totals.calc).toMatchObject({ formulaId: 'total.sum', result: a.totals.computedTotal! });
-    // the printed total is a duty total, so it sums the duty lines, each labelled
-    expect(a.totals.calc!.inputs.map((i) => i.label)).toEqual(a.lines.filter((l) => l.label.startsWith('Line ')).map((l) => l.label));
+    // the printed total is the total amount due, so it sums the duty lines and the fee, each labelled
+    expect(a.totals.calc!.inputs.map((i) => i.label)).toEqual(a.lines.map((l) => l.label));
   });
 
   it('a line the engine cannot check has no trail', async () => {

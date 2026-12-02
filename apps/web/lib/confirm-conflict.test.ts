@@ -213,6 +213,7 @@ describe('POST /api/notices/[id]/confirm on a conflict (R6.10)', () => {
     const body = (await res.json()) as { id: string; assessment: { flags: { path: string }[]; lines: { state: string }[] } };
     expect(body.id).toBe(id);
     expect(body.assessment.flags.map((f) => f.path)).not.toContain(TOTAL);
-    expect(body.assessment.lines[0]!.state).toBe('disagrees');
+    expect(body.assessment.lines[0]!.state).toBe('verified');
+    expect(body.assessment.lines[4]!.state).toBe('disagrees');
   });
 });

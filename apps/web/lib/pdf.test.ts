@@ -71,8 +71,8 @@ describe('pdf.ts', () => {
     expect(all).toContain('Response to CBP Form 29 · Notice of Action');
     expect(all).toContain('Dear Officer,');
     // figures are printed from their provenance records with the tag; tokens never leak
-    expect(all).toContain('$774.18 (stated)');
-    expect(all).toContain('$442.98 (computed)');
+    expect(all).toContain('$1,038.23 (stated)');
+    expect(all).toContain('$670.86 (computed)');
     expect(all).not.toMatch(/\{\{|\}\}/);
     // footnote markers for every citation, and the sources list with each label
     expect(all).toContain('Sources');
@@ -84,10 +84,10 @@ describe('pdf.ts', () => {
     // the trail: line, formula, inputs with source, rate text with HTS edition, notice vs recomputed, rounding
     expect(doc.trail.length).toBeGreaterThanOrEqual(1);
     expect(all).toContain('Calculation trail');
-    const line1 = doc.trail.find((t) => t.label.startsWith('Line 1'))!;
+    const line1 = doc.trail.find((t) => t.label === 'Merchandise Processing Fee')!;
     expect(line1.status).toBe('Mismatch');
     expect(all).toContain(line1.label);
-    expect(all).toContain('duty = entered value × rate');
+    expect(all).toContain('fee = entered value × rate, at least the minimum and at most the maximum');
     expect(all).toContain(line1.calc.rate!.text);
     expect(all).toContain(line1.calc.rate!.source);
     for (const i of line1.calc.inputs) expect(all).toContain(i.source);

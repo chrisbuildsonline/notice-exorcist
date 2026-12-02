@@ -72,7 +72,7 @@ describe('draft GET and PUT', () => {
 
   it.each([
     ['a typed amount', (p: string[]) => p.map((x, i) => (i === 0 ? 'Dear Officer, you owe us $57.96.' : x))],
-    ['a figure token removed', (p: string[]) => p.map((x) => x.replace(/\{\{fig:line1\.computed\}\}/, 'a lot'))],
+    ['a figure token removed', (p: string[]) => p.map((x) => x.replace(/\{\{fig:line5\.computed\}\}/, 'a lot'))],
     ['a hand-made figure token', (p: string[]) => p.map((x, i) => (i === 0 ? 'Dear Officer, {{fig:57.96}}' : x))],
     ['a paragraph added', (p: string[]) => [...p, 'One more.']],
     ['not strings', () => [1, 2]],

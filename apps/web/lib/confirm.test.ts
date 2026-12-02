@@ -32,31 +32,32 @@ describe('confirm flow (R4.9)', () => {
     const before = view(id).assessment!;
     expect(before.lines[0]).toMatchObject({ state: 'confirm', computed: null, difference: null });
     expect(before.lines[0]!.confirm).toEqual([{ path: 'lines[0].rateText', label: 'Duty rate', read: '9.2%', source: 'page 1' }]);
-    expect(before.status).toEqual({ kind: 'unverified' });
+    expect(before.status).toEqual({ kind: 'haunted', count: 1 });
     // the printed total is shown, but nothing is recomputed while a line in it is unconfirmed
-    expect(before.totals.statedTotal).toMatchObject({ value: '1037.52', prov: 'stated' });
+    expect(before.totals.statedTotal).toMatchObject({ value: '17519.09', prov: 'stated' });
     expect(before.totals.computedTotal).toBeNull();
 
     expect(confirmField(id, 'lines[0].rateText', '9.2%')).toEqual({ ok: true });
     const after = view(id).assessment!;
-    expect(after.lines[0]).toMatchObject({ state: 'disagrees', confirm: [] });
-    expect(after.lines[0]!.stated).toMatchObject({ value: '774.18', prov: 'stated' });
-    expect(after.lines[0]!.computed).toMatchObject({ value: '442.98', prov: 'computed' });
+    expect(after.lines[0]).toMatchObject({ state: 'verified', confirm: [] });
+    expect(after.lines[0]!.stated).toMatchObject({ value: '10336.2', prov: 'stated' });
+    expect(after.lines[0]!.computed).toMatchObject({ value: '10336.2', prov: 'computed' });
+    expect(after.lines[4]).toMatchObject({ state: 'disagrees' });
     expect(after.totals).toMatchObject({
-      name: 'Total duty',
-      statedTotal: { value: '1037.52', prov: 'stated' },
-      computedTotal: { value: '706.32', prov: 'computed' },
-      difference: { value: '331.2', prov: 'computed' },
+      name: 'Total amount due',
+      statedTotal: { value: '17519.09', prov: 'stated' },
+      computedTotal: { value: '17151.72', prov: 'computed' },
+      difference: { value: '367.37', prov: 'computed' },
       flagged: false,
     });
   });
 
   it('a corrected value is used and its source says the user confirmed it', async () => {
     const id = await filed('specimen-2-form29.pdf', ['lines[0].dutyStated']);
-    expect(confirmField(id, 'lines[0].dutyStated', '442.98')).toEqual({ ok: true });
+    expect(confirmField(id, 'lines[0].dutyStated', '10336.20')).toEqual({ ok: true });
     const line = view(id).assessment!.lines[0]!;
     expect(line.state).toBe('verified');
-    expect(line.stated).toMatchObject({ value: '442.98', prov: 'stated', source: 'page 1 · confirmed by you' });
+    expect(line.stated).toMatchObject({ value: '10336.2', prov: 'stated', source: 'page 1 · confirmed by you' });
   });
 
   it('rejects an unknown notice, a field that is not flagged, and a value of the wrong shape', async () => {
@@ -81,26 +82,26 @@ describe('confirm flow (R4.9)', () => {
   });
 
   it('never presents a flagged printed total as the notice total; it is listed as a flagged field', async () => {
-    const id = await filed('specimen-2-form29.pdf', ['statedTotals[1].stated']);
+    const id = await filed('specimen-2-form29.pdf', ['statedTotals[3].stated']);
     const a = view(id).assessment!;
-    expect(a.totals).toMatchObject({ name: 'Total duty', statedTotal: null, difference: null, flagged: true });
-    expect(a.flags).toContainEqual({ path: 'statedTotals[1].stated', label: 'Total duty amount', read: '1037.52', source: 'page 1' });
+    expect(a.totals).toMatchObject({ name: 'Total amount due', statedTotal: null, difference: null, flagged: true });
+    expect(a.flags).toContainEqual({ path: 'statedTotals[3].stated', label: 'Total amount due amount', read: '17519.09', source: 'page 1' });
   });
 
   it('the demo Form 29 asks for its repeated total line once, as the printed number, naming it in the note (F21)', async () => {
     const id = await filed('specimen-2-form29.pdf');
     expect(view(id).assessment!.flags).toEqual([
-      { path: 'statedTotals[2].stated', label: 'Printed total', read: '44.50', source: 'page 1', note: 'Printed as “Merchandise Processing Fee”' },
+      { path: 'statedTotals[2].stated', label: 'Printed total', read: '1038.23', source: 'page 1', note: 'Printed as “Merchandise Processing Fee”' },
     ]);
   });
 
   it('confirming a repeated total confirms its printed name with it, so nothing is left to confirm (F21)', async () => {
     const id = await filed('specimen-2-form29.pdf');
-    expect(confirmFields(id, [{ path: 'statedTotals[2].stated', value: '44.50' }])).toEqual({ ok: true });
+    expect(confirmFields(id, [{ path: 'statedTotals[2].stated', value: '1038.23' }])).toEqual({ ok: true });
     expect(view(id).assessment!.flags).toEqual([]);
     expect(confirmationsFor(id)).toEqual(
       expect.arrayContaining([
-        { path: 'statedTotals[2].stated', value: '44.50' },
+        { path: 'statedTotals[2].stated', value: '1038.23' },
         { path: 'statedTotals[2].name', value: 'Merchandise Processing Fee' },
       ]),
     );
@@ -156,6 +157,7 @@ describe('confirm flow (R4.9)', () => {
     const res = await post({ path: 'lines[0].rateText', value: '9.2%' });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { assessment: { lines: { state: string }[] } };
-    expect(body.assessment.lines[0]!.state).toBe('disagrees');
+    expect(body.assessment.lines[0]!.state).toBe('verified');
+    expect(body.assessment.lines[4]!.state).toBe('disagrees');
   });
 });

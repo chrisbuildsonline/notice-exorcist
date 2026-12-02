@@ -25,6 +25,20 @@ const towels: LineTariff = {
   rulings: [{ number: 'N312345', date: '2020-05-01', title: 'The tariff classification of cotton towels', url: 'https://rulings.cbp.gov/ruling/N312345' }],
 };
 
+/**
+ * The bundled Form 29 only disagrees on its fee line, so a duty line with a rate (and a ruling to cite) is made by hand:
+ * a copy of the view in which line 1 states a duty above what the engine computed.
+ */
+function withLine1Disagreeing(v: NoticeView): NoticeView {
+  const c = structuredClone(v);
+  const l = c.assessment!.lines[0]!;
+  l.state = 'disagrees';
+  l.direction = 'over';
+  l.stated = { value: '11000', prov: 'stated', source: 'page 1' };
+  l.difference = { value: '663.8', prov: 'computed', source: 'duty-engine compare.difference' };
+  return c;
+}
+
 const figIds = (p: string) => segments(p).flatMap((s) => (s.t === 'fig' ? [s.id] : []));
 const citeIds = (p: string) => segments(p).flatMap((s) => (s.t === 'cite' ? [s.id] : []));
 const textOf = (p: string) => segments(p).flatMap((s) => (s.t === 'text' ? [s.s] : [])).join('');
@@ -47,7 +61,7 @@ describe('a line whose rate text the engine rejects (R5)', () => {
     expect(a.flags).toEqual([]);
     expect(a.lines.flatMap((x) => x.confirm)).toEqual([]);
     // the checked lines still give an amount at stake, and the notice says once that one line counts as stated
-    expect(a.lines[0]!.state).toBe('disagrees');
+    expect(a.lines[4]!.state).toBe('disagrees');
     expect(a.atStake).not.toBeNull();
     expect(uncheckedCaption(a)).toBe('1 line is not checked and counts as stated.');
 
@@ -69,10 +83,28 @@ describe('a line whose rate text the engine rejects (R5)', () => {
 
 describe('buildDraft', () => {
   let form29: NoticeView;
+  let feeOnly: NoticeView;
   beforeEach(async () => {
     freshDataDir();
     delete process.env.EXTRACT_MODE;
-    form29 = await view('specimen-2-form29.pdf', { confirm: true });
+    feeOnly = await view('specimen-2-form29.pdf', { confirm: true });
+    form29 = withLine1Disagreeing(feeOnly);
+  });
+
+  it('drafts the bundled Form 29 from its one disagreeing line, the Merchandise Processing Fee, citing the fee table', () => {
+    const d = buildDraft(feeOnly, [null, null, null, null, null]);
+    const fee = d.paragraphs.filter((p) => p.startsWith('Merchandise Processing Fee'));
+    expect(fee).toHaveLength(1);
+    expect(d.paragraphs.some((p) => /^Line \d /.test(p))).toBe(false);
+    const byId = new Map(d.figures.map((f) => [f.id, f]));
+    expect(byId.get('line5.stated')).toMatchObject({ value: '1038.23', prov: 'stated' });
+    expect(byId.get('line5.computed')).toMatchObject({ value: '670.86', prov: 'computed' });
+    expect(byId.get('line5.difference')).toMatchObject({ value: '367.37', prov: 'computed' });
+    expect(byId.get('total.stated')).toMatchObject({ value: '17519.09', prov: 'stated' });
+    expect(byId.get('total.computed')).toMatchObject({ value: '17151.72', prov: 'computed' });
+    const sources = citeIds(fee[0]!).map((id) => d.citations.find((c) => c.id === id)!);
+    expect(sources.find((c) => c.kind === 'hts')).toMatchObject({ href: expect.stringContaining('govinfo.gov'), label: expect.stringContaining('Federal Register') });
+    expect(sources.find((c) => c.kind === 'notice')?.label).toMatch(/^Notice, page \d/);
   });
 
   it('drafts a reply for the disagreeing lines only, with every claim cited', () => {
@@ -126,8 +158,9 @@ describe('buildDraft', () => {
 
   it('drafts without the tariff index, citing the notice alone', () => {
     const d = buildDraft(form29, [null]);
-    expect(d.citations.every((c) => c.kind === 'notice')).toBe(true);
-    expect(d.citations.length).toBeGreaterThan(0);
+    // no ruling and no HTS search link without the index; the fee's own table citation is not from the index
+    expect(d.citations.some((c) => c.kind === 'ruling' || c.href?.includes('hts.usitc.gov'))).toBe(false);
+    expect(d.citations.some((c) => c.kind === 'notice')).toBe(true);
   });
 
   it('accepts model phrasing for the connective slots', () => {

@@ -150,14 +150,27 @@ describe('the built index and the demo draft (F20 R3.4, R3.6)', () => {
     }
   });
 
-  it('the demo draft cites the panel’s first ruling for line 1, a towel ruling, never the exfoliating cloth', async () => {
+  it('the demo draft, whose only disagreeing line is the fee, cites no ruling', async () => {
     const id = await haunted();
     const draft = contentOf((await ensureDraft(id))!);
-    const cited = draft.citations.filter((c) => c.kind === 'ruling').map((c) => c.label);
+    expect(draft.citations.filter((c) => c.kind === 'ruling')).toEqual([]);
+  });
+
+  it('a disagreeing duty line cites the panel’s first ruling for line 1, a towel ruling, never the exfoliating cloth', async () => {
+    const id = await haunted();
+    // the bundled Form 29 is wrong only on its fee, so line 1 is made to disagree in a copy of the view
+    const v = structuredClone(noticeView(getNotice(id)!, confirmationsFor(id)));
+    const l = v.assessment!.lines[0]!;
+    l.state = 'disagrees';
+    l.direction = 'over';
+    l.stated = { value: '11000', prov: 'stated', source: 'page 1' };
+    l.difference = { value: '663.8', prov: 'computed', source: 'duty-engine compare.difference' };
     const db = openTariff()!;
-    const first = rulingsFor(db, specimen.lines[0]!)[0]!;
+    const rulings = rulingsFor(db, specimen.lines[0]!);
     db.close();
-    expect(cited).toEqual([`CROSS ${first.number} · ${first.title}`]);
+    const draft = buildDraft(v, [{ candidates: [], rulings }, ...v.assessment!.lines.slice(1).map(() => ({ candidates: [], rulings: [] }))]);
+    const cited = draft.citations.filter((c) => c.kind === 'ruling').map((c) => c.label);
+    expect(cited).toEqual([`CROSS ${rulings[0]!.number} · ${rulings[0]!.title}`]);
     expect(cited.join(' ')).not.toMatch(/N362359|exfoliating/);
   });
 
