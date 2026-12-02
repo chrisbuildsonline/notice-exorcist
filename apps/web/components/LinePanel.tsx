@@ -15,10 +15,10 @@ const heading = (l: AssessedLine) => l.label.split(' · ')[0] ?? l.label;
 
 /**
  * Where a list came from (DESIGN.md 4 Source chip): `via tariff-mcp` in the accent tint when the tariff-mcp server
- * answered over MCP, `in-process` in the neutral chip style when the web server read the index itself. Screen readers
- * hear the whole sentence once; the visible label is the short form of the same value.
+ * answered over MCP, `in-process` in the neutral chip style when the web server read the index itself. The label is
+ * said once, to sighted readers and screen readers alike (F31 R5).
  */
-function SourceChip({ via, what }: { via: Via; what: string }) {
+export function SourceChip({ via }: { via: Via }) {
   const mcp = via === 'tariff-mcp';
   const label = mcp ? 'via tariff-mcp' : 'in-process';
   return (
@@ -27,17 +27,16 @@ function SourceChip({ via, what }: { via: Via; what: string }) {
       data-via={via}
       className={`inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11px] leading-4 font-semibold ${mcp ? 'bg-accent-50 text-accent' : 'bg-surface-muted text-text-secondary'}`}
     >
-      <span className="sr-only">{`${what} looked up ${label}`}</span>
-      <span aria-hidden="true">{label}</span>
+      {label}
     </span>
   );
 }
 
 /** A section label, with the source chip beside it once a lookup ran. */
-const ListLabel = ({ children, via, what, ran }: { children: string; via?: Via; what: string; ran: boolean }) => (
+const ListLabel = ({ children, via, ran }: { children: string; via?: Via; ran: boolean }) => (
   <div className="flex flex-wrap items-center gap-2">
     <Label>{children}</Label>
-    {ran && via ? <SourceChip via={via} what={what} /> : null}
+    {ran && via ? <SourceChip via={via} /> : null}
   </div>
 );
 
@@ -134,7 +133,7 @@ export function LinePanel(props: {
       {l.hts || l.description ? (
         <>
           <section className="mt-8">
-            <ListLabel via={props.via} what="HTS candidates" ran={tariff !== null}>
+            <ListLabel via={props.via} ran={tariff !== null}>
               Candidate HTS codes
             </ListLabel>
             <p className="mt-1 text-caption text-text-muted">Candidates, not a final classification</p>
@@ -172,9 +171,7 @@ export function LinePanel(props: {
           </section>
 
           <section className="mt-8">
-            <ListLabel via={props.via} what="CROSS rulings" ran={tariff !== null}>
-              CROSS rulings
-            </ListLabel>
+            <Label>CROSS rulings</Label>
             {tariff === null || tariff.rulings.length === 0 ? (
               <p className="mt-3 text-caption text-text-muted">{tariff === null ? 'The tariff index is not built on this server.' : 'No ruling in the index matches these goods.'}</p>
             ) : (

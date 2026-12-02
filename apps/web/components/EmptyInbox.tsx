@@ -57,9 +57,23 @@ export function SpecimenPill({ open = false }: { open?: boolean }) {
 
 /**
  * The Inbox title and caption, with the amount at stake only when the engine computed one (R4.3): no notices means
- * nothing was checked, so no figure, not `$0.00`.
+ * nothing was checked, so no figure, not `$0.00`. When a notice overcharges, the figure is the amount in dispute
+ * instead (F31 R2).
  */
-export function InboxHeading({ total, caption, action, hero = false }: { total: FigureJson | null; caption: string; action?: ReactNode; hero?: boolean }) {
+export function InboxHeading({
+  total,
+  disputed = null,
+  caption,
+  action,
+  hero = false,
+}: {
+  total: FigureJson | null;
+  disputed?: FigureJson | null;
+  caption: string;
+  action?: ReactNode;
+  hero?: boolean;
+}) {
+  const shown = disputed ?? total;
   return (
     <div className="flex items-start justify-between gap-6 pt-4 md:pt-6">
       <div>
@@ -72,13 +86,13 @@ export function InboxHeading({ total, caption, action, hero = false }: { total: 
             Forward or upload a customs notice. Every duty and fee is recomputed in code, and every reply is a cited draft you approve.
           </p>
         ) : null}
-        {total ? (
+        {shown ? (
           <div data-testid="at-stake" role="group" aria-labelledby="at-stake-label" className="mt-6">
             <p id="at-stake-label" className="text-label uppercase text-text-muted">
-              Recomputed duty and fees
+              {disputed ? 'In dispute' : 'Recomputed duty and fees'}
             </p>
             <div className="mt-1">
-              <Figure {...total} size="display" />
+              <Figure {...shown} size="display" />
             </div>
           </div>
         ) : null}

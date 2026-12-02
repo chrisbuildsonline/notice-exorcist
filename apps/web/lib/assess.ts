@@ -64,7 +64,27 @@ export type Assessment = {
   totals: Totals;
   /** Flagged fields that belong to no line (header, totals). */
   flags: Flag[];
+  /**
+   * Fixed sentences about what the reader read that needs no answer, such as a fee row listed twice (F31). `assess`
+   * always sets it; it is optional only so older test fixtures that build an Assessment by hand still typecheck.
+   */
+  notes?: string[];
 };
+
+/** The honesty rule that marks a totals row as a fee row read a second time. */
+const REPEATS_FEE = 'form29_total_repeats_fee';
+
+/** The indexes j of the totals the honesty guard marked as a fee row read twice. */
+function repeatedTotals(r: ExtractOk): number[] {
+  const js = (r.honesty ?? [])
+    .filter((h) => h.rule === REPEATS_FEE)
+    .map((h) => /^statedTotals\[(\d+)\]\.(name|stated)$/.exec(h.path)?.[1])
+    .filter((j): j is string => j !== undefined)
+    .map(Number);
+  return [...new Set(js)].sort((a, b) => a - b);
+}
+
+const repeatNote = (fee: string) => `The reader listed the ${fee} row a second time among the totals. It is the same row, so it is counted once and not asked again.`;
 
 type Leaf<T> = { value: T | null; prov: StatedProv; needs_confirmation?: boolean };
 type AnyLeaf = Leaf<unknown>;
@@ -156,7 +176,11 @@ type Internal = { line: AssessedLine; scope: 'duty' | 'fee'; stated: Fig | null;
  */
 export function assess(r: ExtractOk): Assessment {
   const n = r.notice;
-  const flagged = new Map(leaves(n).filter(([, l]) => l.needs_confirmation === true).map(([p, l]) => [p, l]));
+  // A fee row read twice among the totals is the same row: never a flag, never the printed total (F31 R1).
+  const repeats = n.kind === 'cbp_form_28' ? [] : repeatedTotals(r);
+  const inRepeat = (p: string) => repeats.some((j) => p === `statedTotals[${j}]` || p.startsWith(`statedTotals[${j}].`));
+  const flagged = new Map(leaves(n).filter(([p, l]) => l.needs_confirmation === true && !inRepeat(p)).map(([p, l]) => [p, l]));
+  const notes = n.kind === 'cbp_form_28' ? [] : repeats.map((j) => repeatNote(n.statedTotals[j]?.name.value ?? 'fee'));
   const flagsAt = (paths: string[]): Flag[] =>
     paths.flatMap((p) => {
       const l = flagged.get(p);
@@ -225,7 +249,7 @@ export function assess(r: ExtractOk): Assessment {
 
     // The printed total, and the engine's sum of the same lines: duty lines for a duty total, every line otherwise.
     // Lines the engine cannot check count as stated; a line not yet calculated leaves no recomputation.
-    const pj = n.statedTotals.findLastIndex((t) => /total/i.test(t.name.value ?? '') && !/entered value/i.test(t.name.value ?? ''));
+    const pj = n.statedTotals.findLastIndex((t, i) => !repeats.includes(i) && /total/i.test(t.name.value ?? '') && !/entered value/i.test(t.name.value ?? ''));
     const printed = n.statedTotals[pj];
     if (printed) {
       const name = printed.name.value;
@@ -259,6 +283,7 @@ export function assess(r: ExtractOk): Assessment {
     fog: fogOpacity(states),
     totals,
     flags: mergeTotalNames(flagsAt([...flagged.keys()].filter((p) => !onLines.has(p)))),
+    notes,
   };
 }
 

@@ -198,7 +198,7 @@ export function ApprovalCard({ draft, check }: { draft: DraftView; check: Omit<C
           </li>
           <li className="flex gap-3">
             <span aria-hidden="true" className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-50 font-mono text-[11px] font-semibold text-accent">1</span>
-            Every claim cites an HTS line, a CROSS ruling or a box on the notice.
+            Every claim cites its source: a box on the notice, an HTS line, a CROSS ruling, a Federal Register fee table or a rule in 19 CFR.
           </li>
           <li className="flex gap-3">
             <span aria-hidden="true" className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-muted text-[12px] text-text-secondary">✎</span>

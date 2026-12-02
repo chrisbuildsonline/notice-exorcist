@@ -20,6 +20,25 @@ export function totalAtStake(views: NoticeView[]): FigureJson | null {
   return t.status === 'ok' ? figJson(t.total) : null;
 }
 
+/**
+ * Engine sum of `totals.difference` over the notices that overcharge (F31 R2), or null when none does. The figure
+ * carries its formula id, `notice.disputed`.
+ */
+export function totalDisputed(views: NoticeView[]): (FigureJson & { formulaId: 'notice.disputed' }) | null {
+  const parts: FeeResult[] = views.flatMap((v) => {
+    const t = v.assessment?.totals;
+    if (t?.direction !== 'over' || !t.difference) return [];
+    const fee = makeFig(t.difference.value, { kind: 'computed', formulaId: 'notice.disputed', inputs: {}, rounding: 'none' });
+    return [{ status: 'ok' as const, fee, unrounded: fee.value, formulaId: 'notice.disputed' }];
+  });
+  if (parts.length === 0) return null;
+  const t = computeTotal(parts);
+  if (t.status !== 'ok') return null;
+  const inputs = t.total.prov.kind === 'computed' ? t.total.prov.inputs : {};
+  const fig = makeFig(t.total.value, { kind: 'computed', formulaId: 'notice.disputed', inputs, rounding: 'none' });
+  return { ...figJson(fig), formulaId: 'notice.disputed' };
+}
+
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**

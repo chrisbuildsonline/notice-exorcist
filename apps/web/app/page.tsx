@@ -10,7 +10,7 @@ import { SoundToggle } from '../components/SoundToggle';
 import { approvedNotices } from '../lib/approval';
 import { confirmationsFor } from '../lib/confirm';
 import { inboxToken } from '../lib/db';
-import { inboxCaption, specimenPreview, specimenStake, totalAtStake } from '../lib/inbox';
+import { inboxCaption, specimenPreview, specimenStake, totalAtStake, totalDisputed } from '../lib/inbox';
 import { listNotices } from '../lib/intake';
 import { noticeView } from '../lib/notice-view';
 import { hostedDemo } from '../lib/reading';
@@ -24,6 +24,7 @@ export default async function InboxPage() {
   const views = listNotices(await currentVisitor()).map((row) => noticeView(row, confirmationsFor(row.id)));
   const empty = views.length === 0;
   const total = totalAtStake(views);
+  const disputed = totalDisputed(views);
   const preview = empty ? await specimenPreview() : null;
   const stake = empty ? await specimenStake() : null;
   const address = `notices+${inboxToken()}@${process.env.INBOUND_DOMAIN || 'in.noticeexorcist.app'}`;
@@ -49,6 +50,7 @@ export default async function InboxPage() {
             moves to the thumb bar on a phone, where Upload a notice sits at the top of the Notices card (F28). */}
         <InboxHeading
           total={total}
+          disputed={disputed}
           caption={inboxCaption(views.map((v) => (exorcised.has(v.id) && v.assessment ? { ...v, assessment: { ...v.assessment, status: { kind: 'at_peace' as const } } } : v)))}
           hero={!empty}
           action={

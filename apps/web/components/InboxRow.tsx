@@ -44,12 +44,12 @@ export function InboxRow({ v, exorcised = false }: { v: NoticeView; exorcised?: 
       <div className="min-w-0 flex-1 md:flex md:items-center md:gap-5">
         <div className="min-w-0 md:flex-1">
           {/* The whole row opens the notice; the figure's source tag stays its own button above the link. */}
-          <p data-testid="row-title" className="line-clamp-2 text-body font-medium md:line-clamp-none md:truncate">
+          <p data-testid="row-title" className="line-clamp-2 text-body font-medium md:line-clamp-none">
             <Link href={`/notices/${v.id}`} className="rounded-sm after:absolute after:inset-0 after:rounded-sm after:content-['']">
               {v.title}
             </Link>
           </p>
-          <p data-testid="row-summary" className="mt-0.5 truncate text-caption text-text-muted">
+          <p data-testid="row-summary" className="mt-0.5 text-caption text-text-muted">
             {v.summary}
           </p>
         </div>
