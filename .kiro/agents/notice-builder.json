@@ -25,14 +25,10 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/judge-ready/tasks.md",
+        ".kiro/specs/rate-check/tasks.md",
+        "apps/web/lib/tariff.ts",
         "apps/web/lib/assess.ts",
-        "apps/web/components/ConfirmForm.tsx",
-        "apps/web/components/InboxRow.tsx",
-        "apps/web/lib/inbox.ts",
-        "apps/web/lib/draft-builder.ts",
-        "apps/web/lib/calc.ts",
-        "apps/web/lib/pdf.ts"
+        "apps/web/components/LinePanel.tsx"
       ],
       "deniedPaths": [
         "test/**",
@@ -62,7 +58,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run judge-ready\\.test$",
+        "^bunx vitest run rate-check\\.test$",
         "^bunx vitest run apps/web$",
         "^bun run typecheck$"
       ],
@@ -86,14 +82,10 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/judge-ready/tasks.md",
+          ".kiro/specs/rate-check/tasks.md",
+          "apps/web/lib/tariff.ts",
           "apps/web/lib/assess.ts",
-          "apps/web/components/ConfirmForm.tsx",
-          "apps/web/components/InboxRow.tsx",
-          "apps/web/lib/inbox.ts",
-          "apps/web/lib/draft-builder.ts",
-          "apps/web/lib/calc.ts",
-          "apps/web/lib/pdf.ts"
+          "apps/web/components/LinePanel.tsx"
         ],
         "effect": "allow"
       },
@@ -129,7 +121,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run judge-ready.test",
+          "bunx vitest run rate-check.test",
           "bunx vitest run apps/web",
           "bun run typecheck"
         ],

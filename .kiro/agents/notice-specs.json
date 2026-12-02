@@ -25,10 +25,10 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/judge-ready/requirements.md",
-        ".kiro/specs/judge-ready/design.md",
-        ".kiro/specs/judge-ready/tasks.md",
-        "apps/web/lib/judge-ready.test.tsx"
+        ".kiro/specs/rate-check/requirements.md",
+        ".kiro/specs/rate-check/design.md",
+        ".kiro/specs/rate-check/tasks.md",
+        "apps/web/lib/rate-check.test.ts"
       ],
       "deniedPaths": [
         "test/**",
@@ -55,7 +55,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run judge-ready\\.test$",
+        "^bunx vitest run rate-check\\.test$",
         "^bun run typecheck$"
       ],
       "deniedCommands": [],
@@ -78,10 +78,10 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/judge-ready/requirements.md",
-          ".kiro/specs/judge-ready/design.md",
-          ".kiro/specs/judge-ready/tasks.md",
-          "apps/web/lib/judge-ready.test.tsx"
+          ".kiro/specs/rate-check/requirements.md",
+          ".kiro/specs/rate-check/design.md",
+          ".kiro/specs/rate-check/tasks.md",
+          "apps/web/lib/rate-check.test.ts"
         ],
         "effect": "allow"
       },
@@ -114,7 +114,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run judge-ready.test",
+          "bunx vitest run rate-check.test",
           "bun run typecheck"
         ],
         "effect": "allow"
