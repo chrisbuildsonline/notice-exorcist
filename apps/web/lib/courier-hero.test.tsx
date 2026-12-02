@@ -85,8 +85,10 @@ describe('R5: the reply draft states the fixed fee and cites the fee table', () 
   it('the fee paragraph states $2.77 against $34.58 and cites CBP Dec. 26-14 as a fee', async () => {
     const d = buildDraft(await courierView(), []);
     const all = d.paragraphs.join('\n');
-    expect(all).toContain('$2.77');
-    expect(all).toContain('$34.58');
+    // a draft holds figures as {{fig:id}} tokens, never digits (draft.ts); fixed by Claude Code after run 39
+    const values = d.figures.map((f) => f.value);
+    expect(values).toContain('2.77');
+    expect(values).toContain('34.58');
     expect(all).toContain('This is a billing dispute with the courier that issued it.');
     const fee = d.citations.find((c) => c.kind === 'fee')!;
     expect(fee).toBeDefined();

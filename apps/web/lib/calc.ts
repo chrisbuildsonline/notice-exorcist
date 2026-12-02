@@ -34,6 +34,7 @@ const LABELS: Record<string, string> = {
   dollarsPerUnit: 'Rate per unit',
   minimum: 'Minimum',
   maximum: 'Maximum',
+  amount: 'Informal-entry MPF',
   stated: 'Notice says',
   computed: 'Recomputed',
 };
@@ -53,6 +54,7 @@ const FORMULAS: Record<string, { formula: string; keys: Array<string | [string]>
     keys: [['enteredValue'], ' × ', ['ratePercent'], ', between ', ['minimum'], ' and ', ['maximum']],
   },
   'fee.hmf': { formula: 'fee = entered value × rate', keys: [['enteredValue'], ' × ', ['ratePercent']] },
+  'fee.mpf_informal': { formula: 'fee = the fixed fee for an informal entry, automated and not prepared by CBP', keys: [['amount']] },
   'compare.difference': { formula: 'difference = notice says − recomputed', keys: [['stated'], ' − ', ['computed']] },
 };
 
