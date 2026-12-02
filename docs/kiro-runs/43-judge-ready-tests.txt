@@ -1,0 +1,12 @@
+[tool] Reading requirements.md:1, tasks.md:1, dispute-route.test.ts:1, courier-hero.test.tsx:1, ConfirmForm.tsx:1, pdf.test.ts:1
+[tool] status: Completed
+[tool] Creating judge-ready.test.tsx
+[tool] Running: bunx vitest run judge-ready.test
+[tool] status: Completed
+[tool] status: Completed
+I wrote `apps/web/lib/judge-ready.test.tsx`; 8 of 10 tests fail, but 7 of the 8 fail for the wrong reason.
+1. All seven courier tests fail before any assertion: right after `fileSpecimen('specimen-3-courier')` and `await settled`, `noticeView(...).assessment` is undefined, so reading `.flags` throws a TypeError.
+2. This is a setup problem in my test, not the missing feature. `courier-hero.test.tsx` uses the same steps and gets an assessment. I could not find the difference without reading `intake.ts` or `notice-view.ts`, which are outside the files you listed.
+3. The Form 29 header test fails for the right reason: the draft's first paragraph is `Dear Officer,`, not `To: U.S. Customs and Border Protection, port of ...` (R3.1).
+4. Two Form 29 tests pass, as they should: the formula `total = the sum of the checked lines` and the sentence `while the checked lines add up to` are today's behaviour and must stay (R2.3, R2.4).
+5. The test does not cover the inbox row and heading showing 170.51 (R2.1, R2.2), because I did not read `inbox.ts` for its API. If you allow reads of `intake.ts`, `notice-view.ts` and `inbox.ts`, I can fix the courier setup and add that case.
