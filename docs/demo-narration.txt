@@ -1,0 +1,46 @@
+# Notice Exorcist demo video: the narration, in order (spoken by scripts/demo-video.ts)
+
+[hook]
+A customs notice bills twenty-five thousand dollars. The tariff says seventeen thousand.
+
+[title]
+Notice Exorcist checks a US customs duty notice in code, against the U S I T C tariff, and drafts a reply a person approves.
+
+[landing]
+The live app leads with the stakes. The specimen is synthetic, its error planted. I try it.
+
+[notice]
+The hosted demo replays a recorded reading. Every figure is tagged: stated, computed, or tariff.
+
+[line]
+Line two is charged twenty percent. The tariff says twelve point one cents a kilo, plus four point six. The math is right. The rate is wrong.
+
+[math]
+See the math: the formula, each input's source, and the rounding.
+
+[candidates]
+HTS candidates come through tariff M C P, our M C P server, with their heading.
+
+[exorcise]
+Exorcise drafts a cited reply in code. It spells out the compound rate in full.
+
+[approve]
+Nothing goes out until a person approves this exact text. I tick it. A wax seal, and the room turns light.
+
+[export]
+Then the PDF, with the calculation trail.
+
+[how]
+A model reads the scan, replayed on the hosted demo. Code checks every figure. A person approves the reply.
+
+[mpf]
+A second specimen: the processing fee has no cap. The Federal Register fee table caps it, so the notice is three hundred sixty-seven dollars over.
+
+[limits]
+It does not check Section three oh one or other Chapter ninety-nine duties, and it says so.
+
+[kiro]
+Dot kiro holds twenty-one specs and six steering files. Two walled agents build test first: one writes the spec and tests, the other writes code and can't touch a test. In run seven, the walls refused writes to tests and scripts. Kiro built F thirty-four, this rate check, end to end. Hooks log every firing, and tariff M C P is registered for Kiro and shared with the app. By git blame, Kiro wrote thirty-two percent of the lines, and Claude Code most of the rest.
+
+[outro]
+Notice Exorcist. Check the notice before you pay it. The demo is live, and the code is open source.
