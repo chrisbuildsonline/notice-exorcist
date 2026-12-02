@@ -1,0 +1,66 @@
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Reading open.test.ts:1, confirm-conflict.test.ts:1, sound-and-polish.spec.ts:1, db.ts:1, intake.ts:1
+[tool] Finding apps/web/{lib/test-env.ts,app/api/specimens/route.ts,app/... in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading test-env.ts:1, route.ts:1, route.ts:1, route.ts:1, inbound.test.ts:1-80, notices-upload.test.ts:1-60
+[tool] Finding {e2e/helpers.ts,playwright.config.ts,vitest.config.*,apps... in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for '^export (async )?(function|const) (ensureDraft|recordAppr...' in lib
+[tool] Reading playwright.config.ts:1, vitest.config.ts:1, helpers.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading drafts.ts:1-50, approval.ts:1-55, page.tsx:1
+[tool] status: Completed
+[tool] status: Failed
+[tool] Finding {apps/web/proxy.ts,apps/web/lib/visitor.ts,.kiro/agents/*... in notice-exorcist
+[tool] status: Completed
+[tool] Reading notice-specs.json:1
+[tool] status: Completed
+[tool] status: Failed
+[tool] Finding {package.json,dist/server/web/spec-extension/response.js,... in next
+[tool] status: Completed
+[tool] Reading response.js:1
+[tool] status: Completed
+[tool] Searching for 'from 'next/(server|headers)'' in web
+[tool] status: Completed
+[tool] Searching for 'import\.meta\.url|__dirname|readFileSync\(' in web
+[tool] status: Completed
+[tool] Searching for 'href=|action=' in components
+[tool] status: Completed
+[tool] Creating visitor.test.ts
+[tool] status: Completed
+[tool] Creating visitor-inbox.test.ts
+[tool] status: Completed
+[tool] Creating visitor-inbox.spec.ts
+[tool] status: Completed
+[tool] Editing visitor-inbox.spec.ts
+[tool] Running: bunx vitest run visitor.test visitor-inbox.test
+[tool] status: Completed
+[tool] status: Completed
+I wrote the failing tests for tasks 1 to 6 into the three named files, and no app code. I ran `bunx vitest run visitor.test visitor-inbox.test` once: both files fail. Every failure comes from missing code, not a broken test.
+
+**How they failed:**
+- **`apps/web/lib/visitor.test.ts` (tasks 1 and 2):** the whole file fails to load with `Cannot find module '../proxy'`. Neither `proxy.ts` nor `lib/visitor.ts` exists yet, so 0 tests ran.
+- **`apps/web/lib/visitor-inbox.test.ts` (tasks 3 to 5):** 15 of 16 tests fail. The failures are of three kinds:
+  - **No `visitor` column:** a new store has no `visitor` column or `notices_visitor` index, and a store made before F29 is not migrated. Every check of a row's visitor stops with `no such column: visitor`.
+  - **No filter on the list:** `listNotices(A)` still returns B's copy too.
+  - **No filter on reuse:** `filedSpecimen` and `restartSpecimen` ignore the visitor. They return A's copy for B, and an owner copy for A. `restartSpecimen(undefined, B)` returns A's copy, so it would reset A's work. The route tests fail the same way: B's Try a specimen reuses A's copy, and a request whose cookie is `nx_visitor=bad` gets A's notice.
+
+**Two results to know about:**
+- **The one passing test is meant to pass:** "with no visitor argument, filedSpecimen and restartSpecimen still find A's copy, as today". It checks that calls with no visitor keep today's behaviour (R8.1).
+- **One failure message is misleading:** "B's restart resets B's copy" fails inside the confirm helper with "expected 0 to be greater than 0". Today B's press returns A's copy, which is already confirmed, so B has nothing left to confirm. That is the missing scoping, not a fault in the helper. It will go once B gets its own copy.
+
+**Not run:**
+- **The e2e spec:** I wrote `e2e/visitor-inbox.spec.ts` (task 6) but did not run it, because `bun run e2e` is not in my shell allowlist. It clears the shared cookie with `test.use({ storageState: { cookies: [], origins: [] } })` and checks that each context starts with no cookies. It never expects an inbox to be empty, since other specs and the forwarded email file notices on the main server.
+- **Typecheck:** I did not run `bun run typecheck`. It will fail until the code lands, because the tests pass a `visitor` argument the current signatures don't have and import modules that don't exist yet.
+
+**Additions beyond the task text:**
+- **Two extra checks in `visitor-inbox.test.ts`:**
+  - An owner copy of a specimen is never reopened or restarted for a visitor (R6.5).
+  - `restartSpecimen(undefined, null)` returns null when only A's copy exists (R6.1).
+- **One extra check in `visitor.test.ts`:** a mixed-case id is lower-cased by `parseVisitor`.
+
+No file outside my write allowlist needs a change for these tests.
