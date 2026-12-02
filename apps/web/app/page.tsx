@@ -93,7 +93,7 @@ export default async function InboxPage() {
                     <InboxRow key={v.id} v={v} exorcised={exorcised.has(v.id)} />
                   ))}
                 </ul>
-                <TryOther className="mt-4">Try a specimen files the Form 29 example. Also:</TryOther>
+                <TryOther className="mt-4">Try a specimen files the wrong-rate Form 29. Other examples:</TryOther>
               </>
             )}
           </section>

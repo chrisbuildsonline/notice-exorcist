@@ -39,19 +39,25 @@ export function TrySpecimen({ className, children, open = false }: { className: 
 }
 
 /**
- * The second example, the courier duty invoice: a link-styled button inside a sentence, never a second pill, so the
- * Inbox keeps one primary action and the courier stays one click away, empty or not.
+ * The other examples, the MPF Form 29 and the courier duty invoice: link-styled buttons inside a sentence, never a
+ * second pill, so the Inbox keeps one primary action and every specimen stays one click away, empty or not.
  */
 export function TryOther({ className = '', children }: { className?: string; children: string }) {
+  // one form, two submit buttons: the pressed button's name and value say which specimen to file
+  const BUTTON = 'inline rounded-xs font-medium text-accent underline underline-offset-2';
   return (
     <form action="/api/specimens" method="post" className={`text-caption text-text-muted ${className}`}>
-      <input type="hidden" name="specimen" value="specimen-3-courier" />
       <input type="hidden" name="reuse" value="1" />
       <input type="hidden" name="open" value="1" />
       {children}{' '}
-      <button type="submit" className="inline rounded-xs font-medium text-accent underline underline-offset-2">
-        the courier invoice example
+      <button type="submit" name="specimen" value="specimen-2-form29" className={BUTTON}>
+        the MPF over its cap
+      </button>{' '}
+      or{' '}
+      <button type="submit" name="specimen" value="specimen-3-courier" className={BUTTON}>
+        the courier invoice
       </button>
+      .
     </form>
   );
 }
@@ -151,7 +157,7 @@ export function EmptyInbox({ preview, stake, previewTitle }: { preview: Assessme
               Upload a notice
             </UploadButton>
           </div>
-          <TryOther className="mt-3">Try a specimen opens this Form 29. No key, no sign-up. Also:</TryOther>
+          <TryOther className="mt-3">Try a specimen opens this Form 29. No key, no sign-up. Other examples:</TryOther>
         </div>
       </div>
       <div className="min-w-0 lg:col-span-5">
