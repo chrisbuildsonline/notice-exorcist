@@ -139,7 +139,7 @@ describe('the rate check on each duty line (R2, R3)', () => {
     expect(json).toContain('"prov":"tariff"');
     expect(json).toContain(JSON.stringify(`HTS ${code2} general rate, ${tariff.edition}`));
     expect(l.state).toBe('disagrees');
-    expect(l.stated?.value).toBe('11574.00');
+    expect(l.stated?.value).toBe('11574');
   });
 
   it('line 2 keeps its printed rate, 20%, as stated', () => {

@@ -1,0 +1,1 @@
+In apps/web/lib/rate-check.test.ts, one assertion expects line 2's stated value as '11574.00', but stated figures are stored as plain decimals ('11574'), as the builder reported. Fix that one assertion in your own test, change nothing else, then run exactly 'bunx vitest run rate-check.test' once. Reply in three lines.
