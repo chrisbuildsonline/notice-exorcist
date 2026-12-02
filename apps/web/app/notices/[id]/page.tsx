@@ -288,12 +288,21 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
                     <p className="text-label uppercase text-text-muted">Needs a decision</p>
                     <p className="mt-1 text-body text-text-secondary">These values on the notice were read with low confidence or failed a consistency check.</p>
                     {/* the paper beside the fields, so each value can be checked against what is printed, not guessed */}
-                    <div className={`mt-4 grid gap-4 ${scan ? 'md:grid-cols-2' : ''}`}>
+                    {/* full width: the fields first, then page 1 large enough to read, opening full size on a tap */}
+                    <div className="mt-4">
                       <ConfirmForm noticeId={id} flags={a.flags} title="Confirm fields" />
                       {scan ? (
-                        <a href={scan} target="_blank" rel="noreferrer" className="block self-start rounded-md ring-1 ring-line">
-                          <img src={scan} alt="The notice as scanned, page 1" className="w-full rounded-md" />
-                        </a>
+                        <figure className="mt-5">
+                          <a href={scan} target="_blank" rel="noreferrer" className="block rounded-md ring-1 ring-line">
+                            <img src={scan} alt="The notice as scanned, page 1" className="w-full rounded-md" />
+                          </a>
+                          <figcaption className="mt-2 text-caption text-text-muted">
+                            Page 1 of the scan, to check each value against.{' '}
+                            <a href={scan} target="_blank" rel="noreferrer" className="font-medium text-accent underline underline-offset-2">
+                              Open it full size
+                            </a>
+                          </figcaption>
+                        </figure>
                       ) : null}
                     </div>
                   </section>

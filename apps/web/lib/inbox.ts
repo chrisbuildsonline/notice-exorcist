@@ -127,3 +127,6 @@ export async function specimenStake(now: number = Date.now()): Promise<SpecimenS
   const { noticeDate, ...rest } = s;
   return { ...rest, respondBy: specimenDate(s.respondBy, noticeDate, now) };
 }
+
+/** The title of the specimen that leads (SPECIMENS[0]), for the card beside the landing's stake. */
+export const specimenTitle = () => (SPECIMENS[0]!.id.includes('courier') ? 'Courier duty invoice' : 'CBP Form 29 · Notice of Action');

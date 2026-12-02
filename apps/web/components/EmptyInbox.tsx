@@ -128,7 +128,7 @@ export function InboxHeading({
  * pill sits in the sticky thumb bar; it stays first in the DOM, so Tab reaches it right after the header. The specimen
  * card is decorative: hidden and inert. 
  */
-export function EmptyInbox({ preview, stake }: { preview: Assessment | null; stake?: SpecimenStake | null }) {
+export function EmptyInbox({ preview, stake, previewTitle }: { preview: Assessment | null; stake?: SpecimenStake | null; previewTitle?: string }) {
   return (
     <div className="grid grid-cols-1 gap-10 pt-2 pb-6 lg:grid-cols-12 lg:gap-12 lg:pt-4">
       <div className="min-w-0 lg:col-span-7">
@@ -157,7 +157,7 @@ export function EmptyInbox({ preview, stake }: { preview: Assessment | null; sta
       <div className="min-w-0 lg:col-span-5">
         {preview ? (
           <div aria-hidden="true" inert>
-            <SpecimenCard a={preview} />
+            <SpecimenCard a={preview} title={previewTitle} />
           </div>
         ) : null}
       </div>

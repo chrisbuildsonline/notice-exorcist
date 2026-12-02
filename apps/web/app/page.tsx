@@ -10,7 +10,7 @@ import { SoundToggle } from '../components/SoundToggle';
 import { approvedNotices } from '../lib/approval';
 import { confirmationsFor } from '../lib/confirm';
 import { inboxToken } from '../lib/db';
-import { inboxCaption, specimenPreview, specimenStake, totalAtStake, totalDisputed } from '../lib/inbox';
+import { inboxCaption, specimenPreview, specimenStake, specimenTitle, totalAtStake, totalDisputed } from '../lib/inbox';
 import { listNotices } from '../lib/intake';
 import { noticeView } from '../lib/notice-view';
 import { hostedDemo } from '../lib/reading';
@@ -85,7 +85,7 @@ export default async function InboxPage() {
               )}
             </div>
             {empty ? (
-              <EmptyInbox preview={preview} stake={stake} />
+              <EmptyInbox preview={preview} stake={stake} previewTitle={specimenTitle()} />
             ) : (
               <>
                 <ul className="mt-3 divide-y divide-line">

@@ -68,6 +68,8 @@ for (const [vp, size] of [
       expect((await page.request.post(`/api/drafts/${await draftIdOf(page)}/export`)).status()).toBe(403);
       await expect(status(page)).toHaveCount(0);
 
+      // phone: the bar offers the approval once the draft has been in view
+      if (vp === '390') await page.getByRole('region', { name: 'Reply draft' }).scrollIntoViewIfNeeded();
       await (vp === '390' ? page.getByTestId('thumb-bar') : page).getByRole('checkbox', { name: 'I approve this exact draft' }).check();
       await expect(page.getByTestId('draft-state')).toHaveText('✓Approved');
       await expect.poll(() => inkPills(page)).toEqual(['Export PDF']);

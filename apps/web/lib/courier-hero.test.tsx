@@ -82,7 +82,7 @@ describe('R4: the stake names the courier invoice', () => {
   });
 
   it('SpecimenCard names the courier invoice by its kind, not CBP Form 29', async () => {
-    const t = text(renderToStaticMarkup(<SpecimenCard a={(await courierView()).assessment!} />));
+    const t = text(renderToStaticMarkup(<SpecimenCard a={(await courierView()).assessment!} title="Courier duty invoice" />));
     expect(t).toMatch(/Specimen courier duty invoice/i);
     expect(t).not.toContain('CBP Form 29');
   });

@@ -39,7 +39,7 @@ describe('where the reply goes', () => {
     expect(all).not.toContain('Form 19');
   });
 
-  it('the inbox row counts the figures that disagree', async () => {
-    expect((await view()).summary).toMatch(/^Rate advance on 4 lines · 1 figure disagrees · Entry /);
+  it('the inbox row names the figure that disagrees', async () => {
+    expect((await view()).summary).toMatch(/^Merchandise Processing Fee disagrees · Entry /);
   });
 });

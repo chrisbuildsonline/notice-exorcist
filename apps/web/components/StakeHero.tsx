@@ -46,11 +46,11 @@ export function StakeHero({ stake }: { stake: SpecimenStake }) {
       <div className="mt-3 space-y-1 text-[30px] leading-[38px] font-semibold tracking-tight md:text-[44px] md:leading-[52px]">
         <p data-testid="stake-stated" className="flex flex-wrap items-baseline gap-x-3">
           <span className="text-text-secondary">The {doc} bills</span>
-          <Figure {...t.statedTotal!} size="lg" plain tick />
+          <Figure {...t.statedTotal!} size="lg" plain />
         </p>
         <p data-testid="stake-computed" className="flex flex-wrap items-baseline gap-x-3">
           <span className="text-text-secondary">Recomputed:</span>
-          <Figure {...t.computedTotal!} size="lg" plain tick />
+          <Figure {...t.computedTotal!} size="lg" plain />
         </p>
       </div>
       <p data-testid="stake-covers" className="mt-3 max-w-xl text-caption text-text-muted">

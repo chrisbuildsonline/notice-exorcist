@@ -60,6 +60,7 @@ sup { font-size: 7pt; line-height: 0; vertical-align: super; color: #555555; }
 .fig { white-space: nowrap; font-weight: 500; }
 table { width: 100%; border-collapse: collapse; }
 .trail td { vertical-align: top; padding: 7pt 0; border-top: 0.75pt solid #cccccc; }
+section.trail { break-before: page; }
 .trail tr { break-inside: avoid; }
 .trail td.line { width: 24%; padding-right: 10pt; font-weight: 600; }
 .trail .status { display: block; margin-top: 2pt; font-weight: 500; color: #333333; }

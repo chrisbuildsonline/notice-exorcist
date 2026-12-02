@@ -80,6 +80,18 @@ export function DraftWorkspace({
   );
   const phase: RitualPhase = !approved ? 'haunted' : run === 'done' ? 'settled' : run;
   const played = useRef(false);
+  // Phone: the sticky bar offers the approval only once the draft has come into view, so nobody approves unread text.
+  const [draftSeen, setDraftSeen] = useState(false);
+  useEffect(() => {
+    if (draftSeen) return;
+    const check = () => {
+      const el = document.querySelector('section[aria-label="Reply draft"]');
+      if (el && el.getBoundingClientRect().top < window.innerHeight) setDraftSeen(true);
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, [draftSeen]);
   // Phone: once the moment settles, its summary ("Total off by …") is brought into view above the returning bar.
   useEffect(() => {
     if (run !== 'done' || !played.current || !card.current || !window.matchMedia('(max-width: 767px)').matches) return;
@@ -265,7 +277,17 @@ export function DraftWorkspace({
         data-testid="thumb-bar"
         className={`fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-canvas from-85% to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden ${approved && run !== 'done' ? 'invisible' : ''}`}
       >
-        <ApprovalCheck {...check} draft={draft} variant="bar" />
+        {draftSeen || approved ? (
+          <ApprovalCheck {...check} draft={draft} variant="bar" />
+        ) : (
+          <button
+            type="button"
+            className="flex h-12 w-full items-center justify-center rounded-full bg-surface text-body font-medium text-ink shadow-float"
+            onClick={() => document.querySelector('section[aria-label="Reply draft"]')?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })}
+          >
+            Read the draft to approve it
+          </button>
+        )}
         <ExportPill {...pill} variant="bar" className="mt-2" />
       </div>
 

@@ -56,9 +56,10 @@ function summary(r: Extract<ExtractResult, { ok: true }>, a: Assessment): string
   if (n.kind === 'cbp_form_28') return `Asks for ${n.informationRequested.length} items · Entry ${last4(n.entryNumber.value)}`;
   if (n.kind === 'cbp_form_29') {
     // F30: how many figures disagree, fees included, so 'on 4 lines' never reads as 4 wrong lines
-    const off = a.lines.filter((l) => l.state === 'disagrees').length;
-    const figures = off === 0 ? '' : ` · ${off} ${off === 1 ? 'figure disagrees' : 'figures disagree'}`;
-    return `Rate advance on ${lines}${figures} · Entry ${last4(n.entryNumber.value)}`;
+    // name what disagrees, not the notice's action, so a wrong MPF never reads as a wrong rate on every line
+    const off = a.lines.filter((l) => l.state === 'disagrees').map((l) => l.label.split(' · ')[0]!);
+    const what = off.length === 0 ? `${lines}, all checked` : `${off.join(', ')} ${off.length === 1 ? 'disagrees' : 'disagree'}`;
+    return `${what} · Entry ${last4(n.entryNumber.value)}`;
   }
   return `${n.courier.name.value ?? 'Courier'} · duty and fees, ${lines}`;
 }

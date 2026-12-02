@@ -102,6 +102,8 @@ test('phone: the exorcise screen, before and after approval', async ({ page }) =
   await layoutShot(page, 'exorcise-390');
   await expectStickyBar(page, 'Export PDF');
 
+  // the bar offers the approval once the draft has been in view
+  await page.getByRole('region', { name: 'Reply draft' }).scrollIntoViewIfNeeded();
   await page.getByTestId('thumb-bar').getByRole('checkbox', { name: 'I approve this exact draft' }).check();
   await expect(page.getByTestId('draft-state')).toHaveText('✓Approved');
   await expectPhoneRules(page);
