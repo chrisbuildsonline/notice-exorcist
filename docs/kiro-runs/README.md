@@ -1,6 +1,6 @@
 # Kiro run transcripts
 
-This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 and 2026-12-02 (runs 04 to 39), the runs in which two custom Kiro agents built F27, F28 and F29, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
+This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 and 2026-12-02 (runs 04 to 40), the runs in which two custom Kiro agents built F27, F28 and F29, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
 
 ## Unedited
 
@@ -127,6 +127,7 @@ After run 29 timed out, the prompts got shorter and name the few files to read.
 | [37](37-courier-hero-app-test.txt) | same, prompt 37 | The cut-down task: the app test alone. |
 | [38](38-courier-hero-engine.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/38-courier-hero-engine.txt)"` | F32 engine: `mpf_informal` in the fee table and `computeInformalMpf`. |
 | [39](39-courier-hero-app.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/39-courier-hero-app.txt)"` | F32 app code; it says its R5 test asks for digits a draft never holds, and lists the older tests the hero changed. |
+| [40](40-courier-hero-ticks.txt) | `kiro-cli chat --no-interactive --agent notice-builder --model claude-sonnet-5.5 "$(cat …/40-courier-hero-ticks.txt)"` | After Claude Code's fixes, Kiro reruns the F32 tests and ticks tasks 1 and 5. |
 
 ## What this folder does not show
 

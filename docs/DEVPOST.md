@@ -27,7 +27,7 @@ Who built what, counted by `git blame` at commit fb0fd59 with `bun scripts/who-b
 | Magic UI (installed, adapted) | 0 | 598 | 0 | 0 | 598 | 1% |
 | Human | 0 | 0 | 0 | 0 | 0 | 0% |
 
-By tasks: there are 18 specs (298 tasks). Six have a transcript of Kiro writing them (kiro-run-evidence, honest-reading, ritual-sound-polish, visitor-inbox, demo-polish, courier-hero), fee-cap-dispute has a transcript of its requirements and design only, and the other twelve have none, so the table's count of `.kiro/` lines as Kiro's is by rule, not evidence. Kiro's agents built 36 tasks end to end (spec, failing tests, code): 25 for F27 and F28, 6 for F29 and 5 for F31; Claude Code built the other ticked tasks, including F30's, and did the human-step tasks. The human set the brief and makes the calls; git blame cannot tell a person's line from an agent's, so no line is counted to the human.
+By tasks: there are 19 specs (304 tasks). Six have a transcript of Kiro writing them (kiro-run-evidence, honest-reading, ritual-sound-polish, visitor-inbox, demo-polish, courier-hero), fee-cap-dispute has a transcript of its requirements and design only, and the other twelve have none, so the table's count of `.kiro/` lines as Kiro's is by rule, not evidence. Kiro's agents built 41 tasks end to end (spec, failing tests, code): 25 for F27 and F28, 6 for F29, 5 for F31 and 5 for F32 (two of those ticked in run 40, after Claude Code fixed the mistakes in Kiro's tests); Claude Code built the other ticked tasks, including F30's, and did the human-step tasks. The human set the brief and makes the calls; git blame cannot tell a person's line from an agent's, so no line is counted to the human.
 
 ## What it does
 

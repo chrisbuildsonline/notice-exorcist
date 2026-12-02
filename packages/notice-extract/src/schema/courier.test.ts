@@ -23,7 +23,7 @@ describe('courier duty invoice schema', () => {
     const r = Courier.parse(sample());
     expect(r.statedTotals.map((t) => [t.name.value, t.stated.value, t.stated.prov.kind])).toEqual([
       ['Total entered value', '2180.00', 'stated'],
-      ['Total payable', '175.29', 'stated'],
+      ['Total payable', '202.32', 'stated'],
     ]);
   });
 
