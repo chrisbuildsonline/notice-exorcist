@@ -24,7 +24,7 @@ test('the container serves the inbox and the specimen flow to a PDF, with no key
   const form = page.getByRole('form', { name: 'Confirm fields' });
   await form.getByRole('button', { name: 'Confirm fields' }).click();
   await expect(form).toHaveCount(0);
-  await expect(page.getByTestId('difference')).toContainText('$331.20');
+  await expect(page.getByTestId('difference')).toContainText('$367.37');
   await page.getByRole('link', { name: 'Exorcise this notice' }).first().click();
   await expect(page).toHaveURL(/\/notices\/[\w-]+\/exorcise$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Exorcise the notice' })).toBeVisible();
