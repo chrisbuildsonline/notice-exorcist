@@ -4,11 +4,11 @@ Run `bun run test` and `bun run typecheck` after each task. Each task writes its
 
 Test tags: `[unit]` Vitest on the duty engine alone · `[integration]` Vitest under Node against the store and the recorded courier specimen · `[manual]` done by hand, no test.
 
-Tasks 1 to 6 are open. Tasks 1 to 5 are done by the agents; task 6 is done by a human before the full run.
+Tasks 1 to 5 are ticked; task 6 is open. Tasks 1 to 5 are done by the agents; task 6 is done by a human before the full run.
 
 ---
 
-- [ ] 1. [unit] The informal-entry MPF.
+- [x] 1. [unit] The informal-entry MPF.
   - Test first: `packages/duty-engine/src/mpf-informal.test.ts`. The fee table has one `mpf_informal` entry with amount 2.77 and no rate, and both R1.2 quotes appear in `data/sources/fy2027-user-fees-notice.txt`. `computeInformalMpf` for 2026-10-14 returns 2.77 with `tariff` provenance and formula id `fee.mpf_informal`. For 2026-09-30 it returns unsupported `no_fee_table_for_date`. It is exported from `src/index.ts`.
   - Then change `data/fees.json`, `src/fee-table.ts`, `src/fees.ts` and `src/index.ts` (design 1, 2).
   - Covers R1.1 to R1.5.
@@ -24,7 +24,7 @@ Tasks 1 to 6 are open. Tasks 1 to 5 are done by the agents; task 6 is done by a 
   - Test first: more cases in `apps/web/lib/courier-hero.test.tsx`. The `StakeHero` and `SpecimenCard` markup for the courier stake has `Specimen courier duty invoice`, `The invoice bills`, `Recomputed:`, the R4.3 coverage sentence and the R4.4 why sentence, and not `CBP Form 29`.
   - Then change `apps/web/components/StakeHero.tsx` and `apps/web/components/SpecimenCard.tsx` (design 5).
   - Covers R4.1 to R4.4.
-- [ ] 5. [integration] The reply draft.
+- [x] 5. [integration] The reply draft.
   - Test first: more cases in `apps/web/lib/courier-hero.test.tsx`. `buildDraft` for the courier has a fee paragraph with 34.58 and 2.77 and no rate, and a citation of kind `fee` for the fee table entry. Every figure in the draft has provenance.
   - Then change `feeBasis` and the fee paragraph in `apps/web/lib/draft-builder.ts` (design 6).
   - Covers R5.1, R5.2.
