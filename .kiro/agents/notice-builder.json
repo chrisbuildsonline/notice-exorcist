@@ -25,14 +25,12 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/visitor-inbox/tasks.md",
-        "apps/web/proxy.ts",
-        "apps/web/lib/visitor.ts",
-        "apps/web/lib/db.ts",
-        "apps/web/lib/intake.ts",
-        "apps/web/app/page.tsx",
-        "apps/web/app/api/specimens/route.ts",
-        "apps/web/app/api/notices/route.ts"
+        ".kiro/specs/fee-cap-dispute/tasks.md",
+        "apps/web/lib/inbox.ts",
+        "apps/web/components/StakeHero.tsx",
+        "apps/web/lib/draft-builder.ts",
+        "apps/web/lib/draft.ts",
+        "apps/web/lib/notice-view.ts"
       ],
       "deniedPaths": [
         "test/**",
@@ -62,7 +60,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run visitor\\.test visitor-inbox\\.test$",
+        "^bunx vitest run fee-cap-stake\\.test dispute-route\\.test row-summary\\.test$",
         "^bunx vitest run apps/web$",
         "^bun run typecheck$"
       ],
@@ -86,14 +84,12 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/visitor-inbox/tasks.md",
-          "apps/web/proxy.ts",
-          "apps/web/lib/visitor.ts",
-          "apps/web/lib/db.ts",
-          "apps/web/lib/intake.ts",
-          "apps/web/app/page.tsx",
-          "apps/web/app/api/specimens/route.ts",
-          "apps/web/app/api/notices/route.ts"
+          ".kiro/specs/fee-cap-dispute/tasks.md",
+          "apps/web/lib/inbox.ts",
+          "apps/web/components/StakeHero.tsx",
+          "apps/web/lib/draft-builder.ts",
+          "apps/web/lib/draft.ts",
+          "apps/web/lib/notice-view.ts"
         ],
         "effect": "allow"
       },
@@ -129,7 +125,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run visitor.test visitor-inbox.test",
+          "bunx vitest run fee-cap-stake.test dispute-route.test row-summary.test",
           "bunx vitest run apps/web",
           "bun run typecheck"
         ],

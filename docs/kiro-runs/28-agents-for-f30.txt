@@ -1,0 +1,40 @@
+[tool] Reading notice-specs.json:1, notice-builder.json:1
+[tool] status: Completed
+Both drafts pass the checks, so I'm writing them now.
+[tool] Creating notice-specs.json
+[tool] Creating notice-builder.json
+[tool] status: Completed
+[tool] status: Completed
+I wrote both agent files with the content unchanged. I only read the drafts and checked them by eye, so I haven't diffed the written files against the drafts. I wrote no other file and ran no commands.
+
+In both agents, `toolsSettings` and `permissions.rules` agree:
+- The write allowlists match path for path.
+- The deny lists match.
+- The shell commands match. Each `toolsSettings` regex is one anchored exact command, and the rule is the same command as plain text.
+
+Every write path is an exact file path, with no globs in the allow lists.
+
+**notice-specs may now write:**
+- `.kiro/specs/fee-cap-dispute/requirements.md`
+- `.kiro/specs/fee-cap-dispute/design.md`
+- `.kiro/specs/fee-cap-dispute/tasks.md`
+- `apps/web/lib/fee-cap-stake.test.ts`
+- `apps/web/lib/dispute-route.test.ts`
+- `apps/web/lib/row-summary.test.ts`
+- `e2e/fee-cap.spec.ts`
+
+It may run `bunx vitest run fee-cap-stake.test dispute-route.test row-summary.test` and `bun run typecheck`.
+
+**notice-builder may now write:**
+- `.kiro/specs/fee-cap-dispute/tasks.md`
+- `apps/web/lib/inbox.ts`
+- `apps/web/components/StakeHero.tsx`
+- `apps/web/lib/draft-builder.ts`
+- `apps/web/lib/draft.ts`
+- `apps/web/lib/notice-view.ts`
+
+It may run the same two commands plus `bunx vitest run apps/web`. It also denies `**/*.test.ts`, `**/*.test.tsx` and `e2e/**`, so it can't touch any test.
+
+`tasks.md` is writable by both agents. The test agent creates it and the builder ticks tasks in it.
+
+The drafts end with no trailing newline, and I wrote them that way.
