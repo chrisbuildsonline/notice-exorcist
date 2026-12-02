@@ -1,0 +1,24 @@
+[tool] Reading tasks.md:1
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I wrote the three spec files for F33 under `.kiro/specs/judge-ready/`. The only other file I read was `courier-hero/tasks.md`, and I ran no commands.
+
+- `requirements.md` (34 lines) lists the facts you gave, then R1 to R3 as numbered EARS-style lines with your exact wording.
+- `design.md` (35 lines) gives the change for each file and describes the planned `judge-ready.test.tsx`.
+- `tasks.md` (30 lines) copies the courier-hero header. It has three integration tasks, one per requirement, each naming `apps/web/lib/judge-ready.test.tsx`, and a fourth manual task for you. Every task is unticked.
+
+A few points in the spec are my assumptions, not your facts:
+
+- **New flag field:** R1 adds an optional `suggestion` to the flag, next to `note`.
+- **PDF footer:** I assumed the doubled line comes from an extra footer at the end of the body. So the design removes that line and keeps the per-page footer.
+- **Approval card:** the three header paragraphs raise the paragraph count, so the draft hash changes too. The design says this is expected, and the manual task lists the tests and e2e specs this affects.
+- **"Specimen order":** I read this as a check that the courier still comes first under Try a specimen and the Form 29 second. Tell me if you meant something else.
+
+The spec has a gap in R3.1. The courier `Re:` line quotes entry ZZ9-0431962-4, but your facts don't say which field holds the courier's entry number. The later test run may need that field name.
+
+The test file isn't written; that happens in the later run. No file outside this agent's allowlist needs changing for the spec itself.
