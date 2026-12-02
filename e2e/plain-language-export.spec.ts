@@ -34,6 +34,8 @@ for (const [vp, size] of [
     await test.step('the hero has nothing to confirm: no confirm form, and Exorcise is the one ink pill (F31)', async () => {
       await expect(page.getByRole('form', { name: 'Confirm fields' })).toHaveCount(0);
       expect(await inkPills(page)).toEqual(['Exorcise this notice']);
+      // the pointer is parked away from the figures: a hover tooltip under it is not layout
+      await page.mouse.move(1, 1);
       expect(await overflowing(page)).toEqual([]);
     });
 
