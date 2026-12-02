@@ -131,35 +131,47 @@ export async function main() {
     await page.getByLabel('CBP Form 29, Notice of Action').check();
     await shot(page, join(RAW, 'enter.png'), desk);
 
-    // compose
-    const stake = `<div style="font-size:92px;line-height:1.02;font-weight:700;letter-spacing:-.03em">The notice says <span style="color:#ffb18f">${stated}</span>.<br>The tariff says <span style="color:#7fd8a6">${computed}</span>.</div>`;
+    // compose. Ember is the notice's figure, green only the importer's side of the money: the engine's total and
+    // what the notice overcharges.
+    const billed = money(statedTotal.value);
+    const owed = money(computedTotal.value);
+    const over = !diff(statedTotal.value, computedTotal.value).startsWith('-');
+    const back = money(diff(statedTotal.value, computedTotal.value).replace('-', ''));
+    const GREEN = '#7fd8a6';
+    const ghost = `<svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-4.4 0-7.5 3.3-7.5 7.6v10.6l2.5-1.9 2.5 1.9 2.5-1.9 2.5 1.9 2.5-1.9 2.5 1.9V10.1c0-4.3-3.1-7.6-7.5-7.6z" fill="#f3f0ff"/><circle cx="9.4" cy="10.4" r="1.4" fill="#0d0b18"/><circle cx="14.6" cy="10.4" r="1.4" fill="#0d0b18"/></svg>`;
+    const brand = `<div style="display:flex;align-items:center;gap:18px">${ghost}<span style="font-size:60px;font-weight:700;letter-spacing:-.02em">Notice Exorcist</span><span style="margin-left:auto;font-size:30px;font-weight:600;color:#b3a6ff">Your customs notice is haunted</span></div>`;
+    const stake = `<div style="margin-top:22px;font-size:92px;line-height:1.02;font-weight:700;letter-spacing:-.03em">The notice bills <span style="color:#ffb18f">${billed}</span>.<br>The tariff says <span style="color:${GREEN}">${owed}</span>.</div>`;
+    const hook = over
+      ? `Exorcise it: a cited dispute for the <span style="color:${GREEN}">${back}</span> back.`
+      : `One customs notice, ${back} apart. Every line recomputed in code.`;
     const thumb = `<!doctype html><html><head>${FACES()}</head><body style="margin:0;width:1500px;height:1000px;background:#0d0b18;color:#f3f0ff;${FONT}overflow:hidden;position:relative">
       <div style="position:absolute;inset:0;background:radial-gradient(60% 50% at 25% 15%, rgba(91,61,245,.38), transparent 70%)"></div>
-      <div style="position:relative;height:100%;box-sizing:border-box;padding:64px 72px;display:flex;flex-direction:column;justify-content:space-between">
-        <div>${stake}
-          <div style="margin-top:20px;font-size:34px;line-height:1.3;color:#cfcae6;font-weight:500">One customs line, ${gap} apart. Notice Exorcist recomputes every line in code<br>and drafts the cited reply you approve.</div></div>
+      <div style="position:relative;height:100%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>${brand}${stake}
+          <div class="hook" style="margin-top:18px;font-size:44px;line-height:1.2;font-weight:600">${hook}</div></div>
         <div style="display:flex;align-items:center;justify-content:space-between">
-          <img src="${dataUrl(join(RAW, 'notice.png'))}" style="width:650px;border-radius:18px;box-shadow:0 0 0 2px rgba(179,166,255,.35),0 24px 60px rgba(0,0,0,.6)">
+          <img src="${dataUrl(join(RAW, 'notice.png'))}" style="width:600px;border-radius:18px;box-shadow:0 0 0 2px rgba(179,166,255,.35),0 24px 60px rgba(0,0,0,.6)">
           <div style="font-size:64px;color:#b3a6ff;font-weight:600">→</div>
-          <img src="${dataUrl(join(RAW, 'exorcised.png'))}" style="width:650px;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+          <img src="${dataUrl(join(RAW, 'exorcised.png'))}" style="width:600px;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6)">
         </div>
       </div></body></html>`;
     await compose(browser, thumb, { width: 1500, height: 1000 }, join(DOCS, 'thumbnail.png'));
 
     const yt = thumb
       .replace('width:1500px;height:1000px', 'width:1280px;height:720px')
-      .replace('padding:64px 72px', 'padding:44px 56px')
-      .replaceAll('width:650px', 'width:548px')
-      .replace('font-size:92px', 'font-size:78px')
-      .replace(/<div style="margin-top:20px;font-size:34px[^]*?<\/div><\/div>/, '</div>');
+      .replace('padding:56px 72px', 'padding:36px 56px')
+      .replaceAll('width:600px', 'width:470px')
+      .replace('font-size:92px', 'font-size:76px')
+      .replace('font-size:60px', 'font-size:50px')
+      .replace('margin-top:18px;font-size:44px', 'margin-top:12px;font-size:38px');
     await compose(browser, yt, { width: 1280, height: 720 }, join(DOCS, 'youtube-thumb.png'));
 
     const gallery: [string, string, string][] = [
-      ['01-landing', 'landing.png', `The first screen: the specimen's printed ${money(statedTotal.value)} of duty against the engine's ${money(computedTotal.value)}, one click from the notice.`],
+      ['01-landing', 'landing.png', `The first screen: the specimen's printed ${billed} of duty against the engine's ${owed}${over ? `, a ${back} overcharge` : ''}, one click from the notice.`],
       ['02-haunted-notice', 'notice.png', `The haunted Form 29: line 1 states ${stated}; duty-engine recomputes ${computed} from the printed value and rate.`],
       ['03-see-the-math', 'math.png', 'See the math: the formula, inputs and rounding behind every recomputed figure.'],
-      ['04-the-reply', 'exorcise.png', 'A cited reply draft built in code. Nothing is exported until you approve this exact text.'],
-      ['05-exorcised', 'exorcised.png', `Approved: line 1 is sealed with its ${gap} difference and the room lights up.`],
+      ['04-the-reply', 'exorcise.png', `A cited ${over ? 'dispute' : 'reply'} draft built in code. Nothing is exported until you approve this exact text.`],
+      ['05-exorcised', 'exorcised.png', `Approved: line 1 is sealed with its ${gap} ${over ? 'overcharge' : 'difference'} and the room lights up.`],
       ['06-honest-reading', 'failure.png', 'No recording and no local model: the app says so, and never leaves you at a dead end.'],
       ['07-type-it-in', 'enter.png', 'Type it in yourself: the printed values, checked by the same engine, labelled Typed in by you.'],
     ];
