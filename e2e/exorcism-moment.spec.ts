@@ -85,7 +85,7 @@ for (const [vp, size] of [
     await expect(ritual(page).getByTestId('ghost')).toHaveCount(0);
     await expect(seals(page)).toHaveCount(expected);
     await expect(ritual(page).getByRole('status')).toContainText(`${expected === 1 ? '1 line' : `${expected} lines`} sealed into your reply.`);
-    await expect(ritual(page).getByRole('status')).toContainText(/Total off by\s*\$331\.20/);
+    await expect(ritual(page).getByRole('status')).toContainText(/Total off by\s*\$367\.37/);
     expect(await ritual(page).innerText()).not.toMatch(/refund|credit|recovered/i);
     await expect.poll(() => canvas(page)).toBe(LIT_CANVAS);
     await sealsClearOfFigures(page);
@@ -176,7 +176,7 @@ for (const [vp, size] of [
     expect(await ritual(page).getAttribute('data-ritual')).toMatch(/playing|leaving|settled/);
 
     const tree = await ritual(page).ariaSnapshot();
-    expect(tree).toContain('Mismatch: the notice states $331.20 more than the engine computes.');
+    expect(tree).toContain('Mismatch: the notice states $367.37 more than the engine computes.');
     expect(tree).not.toMatch(/exorcised|UNDER|under \$/);
     await expect(ritual(page)).toHaveAttribute('data-ritual', 'settled', { timeout: 8_000 });
     await scanScreen(page, 'exorcism-settled');

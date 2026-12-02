@@ -48,8 +48,8 @@ async function editApproveExport(page: Page, name: string) {
 }
 
 /**
- * Text with whitespace and brackets dropped: the screen shows a figure's provenance as a chip ("$442.98 computed")
- * and the PDF in brackets ("$442.98 (computed)"), and the PDF wraps lines where the screen does not.
+ * Text with whitespace and brackets dropped: the screen shows a figure's provenance as a chip ("$670.86 computed")
+ * and the PDF in brackets ("$670.86 (computed)"), and the PDF wraps lines where the screen does not.
  */
 const bare = (s: string) => s.replace(/[\s()]+/g, '');
 
@@ -78,7 +78,7 @@ for (const [vp, size] of [
     };
     const row = page.getByRole('listitem').filter({ hasText: 'CBP Form 29 · Notice of Action' });
     const panel = page.getByRole('complementary', { name: 'Line details' });
-    const dialog = page.getByRole('dialog', { name: 'How line 1 was computed' });
+    const dialog = page.getByRole('dialog', { name: /^How .* was computed$/ });
 
     await test.step('Given an empty inbox and no API key', async () => {
       emptyStore();
@@ -105,26 +105,26 @@ for (const [vp, size] of [
       await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
       const bad = page.locator('[data-state=disagrees]');
       await expect(bad).toHaveCount(1);
-      expect(await bad.locator('.num').allTextContents()).toEqual(['$774.18', '$442.98']);
+      expect(await bad.locator('.num').allTextContents()).toEqual(['$1,038.23', '$670.86']);
       await fits();
       await shot(page, `${name}-3-notice`);
     });
 
     await test.step('When I confirm the flagged fields, then the difference shows and Exorcise opens', async () => {
       await confirmFlagged(page);
-      await expect(page.getByTestId('difference')).toContainText('$331.20');
+      await expect(page.getByTestId('difference')).toContainText('$367.37');
       await expect(page.getByRole('link', { name: 'Exorcise this notice' }).first()).toBeAttached();
       await fits();
     });
 
-    await test.step('When I open the calculation drawer, then it shows the formula behind $442.98', async () => {
+    await test.step('When I open the calculation drawer, then it shows the capped MPF, $670.86', async () => {
       // a phone opens the line view first
-      if (vp === '390') await page.getByRole('link', { name: /^Line 1 · / }).click();
-      await expect(panel.getByRole('heading', { name: /Line 1/ })).toBeVisible();
+      if (vp === '390') await page.getByRole('link', { name: /^Merchandise Processing Fee/ }).click();
+      await expect(panel.getByRole('heading', { name: /Merchandise Processing Fee/ })).toBeVisible();
       await panel.getByRole('button', { name: 'See the math' }).click();
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByTestId('formula')).toContainText('duty = entered value × rate');
-      await expect(dialog.getByTestId('formula')).toContainText('$442.98');
+      await expect(dialog.getByTestId('formula')).toContainText('fee = entered value × rate');
+      await expect(dialog.getByTestId('formula')).toContainText('$670.86');
       await expect(dialog.getByTestId('engine-caption')).toBeVisible();
       await fits();
       await shot(page, `${name}-4-drawer`, false);
@@ -142,7 +142,7 @@ for (const [vp, size] of [
       await expect(page).toHaveURL(/\/notices\/[\w-]+\/exorcise$/);
       const text = await editApproveExport(page, `${name}-5`);
       expect(text).toContain(GREETING);
-      expect(text).toContain('$442.98');
+      expect(text).toContain('$670.86');
       await fits();
     });
 

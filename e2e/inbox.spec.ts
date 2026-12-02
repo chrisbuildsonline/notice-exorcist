@@ -104,7 +104,7 @@ test('Try a specimen files the haunted Form 29 with no key, checked by the engin
   const row = page.getByRole('listitem').filter({ hasText: 'CBP Form 29 · Notice of Action' });
   await expect(row).toBeVisible();
   await expect(row.getByText('Haunted · 1')).toBeVisible();
-  await expect(row.getByText('$750.82')).toBeVisible();
+  await expect(row.getByText('$17,151.72')).toBeVisible();
   await expect(row.getByRole('button', { name: /^computed: duty-engine total\.sum/ })).toBeVisible();
   expect(errors).toEqual([]);
 });

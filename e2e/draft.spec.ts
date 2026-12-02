@@ -40,20 +40,19 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
   await expect(blocks.first()).toHaveText('Dear Officer,');
   for (const b of await blocks.all()) await expect(b).toHaveAttribute('contenteditable', 'plaintext-only');
 
-  // the disputed line: its figures are Figure tokens with a provenance tag, its claims cite sources
-  const line1 = blocks.filter({ hasText: /^Line 1 / });
+  // the disputed line, the MPF: its figures are Figure tokens with a provenance tag, its claims cite sources
+  const line1 = blocks.filter({ hasText: /^Merchandise Processing Fee/ });
   await expect(line1).toHaveCount(1);
-  await expect(line1).toContainText('9.2%');
-  await expect(line1).toContainText('$774.18');
-  await expect(line1).toContainText('$442.98');
+  await expect(line1).toContainText('$1,038.23');
+  await expect(line1).toContainText('$670.86');
   const figs = line1.locator('[data-token^="fig:"]');
-  expect(await figs.count()).toBe(4);
+  expect(await figs.count()).toBeGreaterThanOrEqual(3);
   for (const f of await figs.all()) {
     await expect(f).toHaveAttribute('contenteditable', 'false');
-    await expect(f.getByRole('button', { name: /^(stated|computed): / })).toBeVisible();
+    await expect(f.getByRole('button', { name: /^(stated|computed|tariff): / })).toBeVisible();
   }
   const chips = line1.locator('[data-token^="cite:"]');
-  expect(await chips.count()).toBeGreaterThanOrEqual(3);
+  expect(await chips.count()).toBeGreaterThanOrEqual(2);
   const chip = (await chips.all())[0]!;
   const n = (await chip.textContent())!.replace(/\D/g, '');
   // a chip is accent-50 with accent text (their séance values while the draft is haunted, F18), and links to its source
@@ -66,8 +65,9 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
 
   // the sources list and the not-legal-advice line close the draft
   await expect(page.getByRole('heading', { name: 'Sources' })).toBeVisible();
-  await expect(page.locator('[id^="source-"]').filter({ hasText: /HTS 6302\.91\.00/ }).getByRole('link')).toHaveAttribute('href', /hts\.usitc\.gov/);
-  await expect(page.locator('[id^="source-"]').filter({ hasText: /^\[\d+\]CROSS [NH]\d+/ }).first().getByRole('link')).toHaveAttribute('href', /rulings\.cbp\.gov/);
+  // the fee table (CBP Dec. 26-14) and the protest rule (19 CFR 174.12) link to their official texts
+  await expect(page.locator('[id^="source-"]').filter({ hasText: /CBP Dec\. 26-14/ }).getByRole('link')).toHaveAttribute('href', /govinfo\.gov/);
+  await expect(page.locator('[id^="source-"]').filter({ hasText: /19 CFR 174\.12/ }).getByRole('link')).toHaveAttribute('href', /ecfr\.gov/);
   await expect(page.getByText('Not legal advice. Draft only, never filed.')).toBeVisible();
 
   // design: the draft is still haunted, so a séance canvas (DESIGN.md 3.2) with ink float surfaces at radius 18 (F18),

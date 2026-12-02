@@ -223,10 +223,11 @@ test('notice view: Enter selects a line, Tab walks on in DOM order, the confirm 
   await page.setViewportSize(desktop);
 
   await page.keyboard.press('ControlOrMeta+a');
-  await page.keyboard.type('774.18');
+  await page.keyboard.type('10336.20');
   inDomOrder(await pressUntil(page, 'Tab', named('Confirm values')), start + 1 + walk.length);
   await page.keyboard.press('Enter');
-  await expect(line1).toHaveAttribute('data-state', 'disagrees');
+  // line 1's duty is right on this notice: confirmed as printed, it verifies
+  await expect(line1).toHaveAttribute('data-state', 'verified');
 });
 
 test('calculation drawer: Enter opens it, focus lands inside and cycles both ways, Esc closes and returns to the trigger', async ({ page }) => {

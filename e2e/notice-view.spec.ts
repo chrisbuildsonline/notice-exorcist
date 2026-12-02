@@ -58,27 +58,32 @@ test('notice view at desktop width: summary, haunted paper and the side panel wi
   await expect(page.getByText('Entry ZZ9-0423518-7')).toBeVisible();
 
   const summary = page.getByTestId('summary');
-  await expect(summary.getByTestId('notice-says')).toContainText('$1,037.52');
+  await expect(summary.getByTestId('notice-says')).toContainText('$17,519.09');
   await expect(summary.getByTestId('notice-says').getByRole('button', { name: /^stated:/ })).toBeVisible();
-  await expect(summary.getByTestId('recomputed')).toContainText('$706.32');
+  await expect(summary.getByTestId('recomputed')).toContainText('$17,151.72');
   await expect(summary.getByTestId('recomputed').getByRole('button', { name: /^computed:/ })).toBeVisible();
-  await expect(summary.getByTestId('difference')).toContainText('$331.20');
+  await expect(summary.getByTestId('difference')).toContainText('$367.37');
 
-  // the disagreeing row keeps the stated figure and shows the computed one beside it
+  // the disagreeing row, the MPF charged with no cap, keeps the stated figure and shows the computed one beside it
   const bad = page.locator('[data-state=disagrees]');
   await expect(bad).toHaveCount(1);
   await expect(bad).toContainText('Disagrees');
+  await expect(bad).toContainText('Merchandise Processing Fee');
   const figs = await bad.locator('.num').allTextContents();
-  expect(figs).toEqual(['$774.18', '$442.98']);
+  expect(figs).toEqual(['$1,038.23', '$670.86']);
   await expect(bad.getByRole('button', { name: /^stated:/ })).toBeVisible();
   await expect(bad.getByRole('button', { name: /^computed:/ })).toBeVisible();
   await expect(page.locator('[data-state=verified]')).toHaveCount(4);
   await expect(page.getByTestId('fog')).toHaveCount(1);
 
-  // the panel opens on the haunted line
+  // the panel opens on the haunted line, the fee
   const panel = page.getByRole('complementary', { name: 'Line details' });
-  await expect(panel.getByRole('heading', { name: /Line 1/ })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: /Merchandise Processing Fee/ })).toBeVisible();
   await expect(panel.getByText('What this means')).toBeVisible();
+  // a duty line carries its HTS candidates and rulings
+  await page.getByRole('link', { name: /^Line 1 · / }).click();
+  await expect(page).toHaveURL(/\?line=1$/);
+  await expect(panel.getByRole('heading', { name: /Line 1/ })).toBeVisible();
   await expect(panel.getByTestId('explanation')).toContainText('9.2%');
   await expect(panel.getByText('Candidates, not a final classification')).toBeVisible();
   const candidates = panel.getByTestId('hts-candidate');
@@ -151,7 +156,7 @@ test('a low-confidence line must be confirmed before it is calculated', async ({
   const panel = page.getByRole('complementary', { name: 'Line details' });
   const form = panel.getByRole('form', { name: 'Confirm values' });
   await expect(form.getByLabel('Duty rate', { exact: true })).toHaveValue('9.2%');
-  await expect(form.getByLabel('Duty amount', { exact: true })).toHaveValue('774.18');
+  await expect(form.getByLabel('Duty amount', { exact: true })).toHaveValue('10336.20');
   // a malformed correction is refused in plain words and nothing is calculated
   await form.getByLabel('Duty amount', { exact: true }).fill('about 385');
   await form.getByRole('button', { name: 'Confirm values' }).click();
@@ -160,10 +165,11 @@ test('a low-confidence line must be confirmed before it is calculated', async ({
   await expect(form.getByTestId('field-error')).toContainText('Enter an amount like 44.50');
   await expect(line1).toHaveAttribute('data-state', 'confirm');
 
-  await form.getByLabel('Duty amount', { exact: true }).fill('774.18');
+  await form.getByLabel('Duty amount', { exact: true }).fill('10336.20');
   await form.getByRole('button', { name: 'Confirm values' }).click();
-  await expect(line1).toHaveAttribute('data-state', 'disagrees');
-  expect(await line1.locator('.num').allTextContents()).toEqual(['$774.18', '$442.98']);
+  // every line duty on this notice is right: confirmed as printed, line 1 checks out
+  await expect(line1).toHaveAttribute('data-state', 'verified');
+  await expect(line1).toContainText('$10,336.20');
   await shot(page, 'notice-confirmed');
   // the browser logs the deliberate 400 as a failed resource load; nothing else may error
   expect(errors.filter((e) => !e.includes('400'))).toEqual([]);

@@ -43,6 +43,8 @@ test('desktop: the line drawer shows the formula and sources, traps focus, close
   const errors = watchErrors(page);
   await page.setViewportSize(desktop);
   url = await form29(page);
+  // the panel opens on the haunted line, the MPF; this drawer is line 1's, a duty line
+  await page.goto(`${url}?line=1`);
 
   const panel = page.getByRole('complementary', { name: 'Line details' });
   await expect(panel.getByRole('heading', { name: /Line 1/ })).toBeVisible();
@@ -59,7 +61,7 @@ test('desktop: the line drawer shows the formula and sources, traps focus, close
   const formula = dialog.getByTestId('formula');
   await expect(formula).toContainText('duty = entered value × rate');
   await expect(formula).toContainText('9.2%');
-  await expect(formula).toContainText('$442.98');
+  await expect(formula).toContainText('$10,336.20');
   await expect(formula).toContainText('rounding: half-up to cents, once');
   await expect(formula.getByRole('button', { name: /^stated:/ })).toBeVisible();
   await expect(formula.getByRole('button', { name: /^computed:/ })).toBeVisible();
@@ -77,11 +79,11 @@ test('desktop: the line drawer shows the formula and sources, traps focus, close
   await expect(inputs.nth(0).getByRole('button', { name: /^stated: page \d/ })).toBeVisible();
   await expect(inputs.nth(1)).toContainText(/Rate\s*9\.2%\s*stated/);
 
-  // notice vs recomputed with the mismatch pill; the stated figure is never overwritten
-  await expect(dialog.getByText('Mismatch')).toBeVisible();
-  await expect(dialog).toContainText(/Notice says\s*\$774\.18/);
-  await expect(dialog).toContainText(/Recomputed\s*\$442\.98/);
-  await expect(dialog).toContainText(/Difference\s*\$331\.20/);
+  // notice vs recomputed: line 1 of this notice is right, so the pill says Match and there is no difference
+  await expect(dialog).toContainText('Match');
+  await expect(dialog).not.toContainText('Mismatch');
+  await expect(dialog).toContainText(/Notice says\s*\$10,336\.20/);
+  await expect(dialog).toContainText(/Recomputed\s*\$10,336\.20/);
   await expect(dialog.getByTestId('engine-caption')).toHaveText(/^ƒ?Computed by duty-engine, not by the AI model\.$/);
   // a reading surface: no primary pill
   expect(await dialog.evaluate((d) => [...d.querySelectorAll('*')].filter((el) => getComputedStyle(el).backgroundColor === 'rgb(20, 22, 28)').length)).toBe(0);
@@ -138,10 +140,11 @@ test('the recomputed total opens its own drawer: each line it sums, with provena
   const dialog = page.getByRole('dialog', { name: 'How the total was recomputed' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId('formula')).toContainText('total = the sum of the checked lines');
-  await expect(dialog.getByTestId('formula')).toContainText('$706.32');
+  await expect(dialog.getByTestId('formula')).toContainText('$17,151.72');
   const inputs = dialog.getByTestId('calc-input');
-  await expect(inputs).toHaveCount(4);
-  for (const i of await inputs.all()) await expect(i.getByRole('button', { name: /^computed: duty-engine line\./ })).toBeVisible();
+  // the total amount due sums the four line duties and the MPF
+  await expect(inputs).toHaveCount(5);
+  for (const i of await inputs.all()) await expect(i.getByRole('button', { name: /^computed: duty-engine (line|fee)\./ })).toBeVisible();
   await expect(dialog.getByText('Mismatch')).toBeVisible();
   await expect(dialog.getByTestId('engine-caption')).toBeVisible();
   await dialog.getByRole('button', { name: 'Close' }).click();
