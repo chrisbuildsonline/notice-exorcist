@@ -3,7 +3,7 @@ import { ago } from '../lib/inbox';
 import type { NoticeView } from '../lib/notice-view';
 import { Figure } from './Figure';
 import { ReadingChip } from './ReadingChip';
-import { StatusPill } from './StatusPill';
+import { type PillStatus, StatusPill } from './StatusPill';
 
 /** A haunted notice's icon takes the haunt hues and glows (DESIGN.md 3.1); its pill still says why. */
 function KindIcon({ kind, haunted }: { kind: string | null; haunted: boolean }) {
@@ -29,11 +29,14 @@ function KindIcon({ kind, haunted }: { kind: string | null; haunted: boolean }) 
   );
 }
 
-/** One notice: kind icon, title, short line, amount at stake, status pill, time. */
-export function InboxRow({ v }: { v: NoticeView }) {
+/**
+ * One notice: kind icon, title, short line, amount at stake, status pill, time. `exorcised`: its reply is approved,
+ * so the pill says Exorcised instead of Haunted.
+ */
+export function InboxRow({ v, exorcised = false }: { v: NoticeView; exorcised?: boolean }) {
   const time = ago(v.createdAt);
   const stake = v.assessment?.atStake;
-  const status = v.assessment?.status ?? { kind: v.status === 'failed' ? ('failed' as const) : ('reading' as const) };
+  const status: PillStatus = exorcised ? { kind: 'exorcised' } : (v.assessment?.status ?? { kind: v.status === 'failed' ? 'failed' : 'reading' });
   return (
     // Phone: stacked (title, short line, then amount + pill + time). Desktop: one 72px row.
     <li className="relative -mx-3 flex min-h-[72px] gap-3 rounded-sm px-3 py-3 transition-colors duration-120 hover:bg-surface-muted md:items-center md:gap-4">

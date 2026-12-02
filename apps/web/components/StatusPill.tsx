@@ -15,7 +15,7 @@ const LINE: Record<LineState, Look> = {
   unsupported: { icon: '⊘', word: 'Not checked', cls: NEUTRAL },
 };
 
-export type PillStatus = NoticeStatus | { kind: 'reading' } | { kind: 'failed' };
+export type PillStatus = NoticeStatus | { kind: 'reading' } | { kind: 'failed' } | { kind: 'exorcised' };
 
 function noticeLook(s: PillStatus): Look {
   switch (s.kind) {
@@ -29,6 +29,8 @@ function noticeLook(s: PillStatus): Look {
       return { icon: '◌', word: 'Reading', cls: NEUTRAL };
     case 'failed':
       return { icon: '⊘', word: 'Couldn’t read', cls: NEUTRAL };
+    case 'exorcised':
+      return { icon: '✓', word: 'Exorcised', cls: CALM };
   }
 }
 

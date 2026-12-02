@@ -162,10 +162,12 @@ export function restartSpecimen(id = SPECIMENS[0]!.id, visitor?: string | null):
   const where = scope(visitor, false);
   const row = db
     .prepare(
-      `SELECT id FROM notices WHERE source = 'specimen' AND filename = ? AND status != 'failed' AND ${where.sql}
+      `SELECT id FROM notices n WHERE source = 'specimen' AND filename = ? AND status != 'failed' AND ${where.sql}
+       AND NOT EXISTS (SELECT 1 FROM approvals a JOIN drafts d ON d.id = a.draft_id WHERE d.notice_id = n.id)
        ORDER BY created_at DESC, rowid DESC LIMIT 1`,
     )
     .get(s.filename, ...where.args) as { id: string } | undefined;
+  // A copy whose reply was approved is the user's finished work: it is never reset, so the caller files a fresh copy.
   if (!row) return null;
   db.exec('BEGIN IMMEDIATE');
   try {

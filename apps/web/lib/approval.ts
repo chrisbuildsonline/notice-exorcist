@@ -67,3 +67,17 @@ export async function exportOf(row: Stored): Promise<Exported | null> {
   const e = getDb().prepare('SELECT hash, file, exported_at FROM exports WHERE draft_id = ?').get(row.id) as { hash: string; file: string; exported_at: string } | undefined;
   return e && e.hash === (await storedHash(row)) ? { file: e.file, at: e.exported_at } : null;
 }
+
+/**
+ * The notices among `noticeIds` whose reply is approved for exactly the text stored now. The inbox shows them as
+ * exorcised instead of haunted; the notice's own figures do not change.
+ */
+export async function approvedNotices(noticeIds: string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  const get = getDb().prepare('SELECT id, body_json FROM drafts WHERE notice_id = ?');
+  for (const id of noticeIds) {
+    const row = get.get(id) as Stored | undefined;
+    if (row && (await isApproved(row))) out.add(id);
+  }
+  return out;
+}

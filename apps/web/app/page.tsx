@@ -7,6 +7,7 @@ import { HowItWorks } from '../components/HowItWorks';
 import { InboxRow } from '../components/InboxRow';
 import { Page } from '../components/Page';
 import { SoundToggle } from '../components/SoundToggle';
+import { approvedNotices } from '../lib/approval';
 import { confirmationsFor } from '../lib/confirm';
 import { inboxToken } from '../lib/db';
 import { inboxCaption, specimenPreview, specimenStake, totalAtStake } from '../lib/inbox';
@@ -27,7 +28,9 @@ export default async function InboxPage() {
   const stake = empty ? await specimenStake() : null;
   const address = `notices+${inboxToken()}@${process.env.INBOUND_DOMAIN || 'in.noticeexorcist.app'}`;
 
-  const fog = inboxFog(views.map((v) => v.assessment?.status.kind ?? (v.status === 'failed' ? 'failed' : 'reading')));
+  // An approved reply exorcises its notice: the inbox shows it lit and at peace, not haunted.
+  const exorcised = await approvedNotices(views.map((v) => v.id));
+  const fog = inboxFog(views.map((v) => (exorcised.has(v.id) ? 'at_peace' : (v.assessment?.status.kind ?? (v.status === 'failed' ? 'failed' : 'reading')))));
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-32 md:px-8 md:pb-16">
@@ -46,7 +49,7 @@ export default async function InboxPage() {
             moves to the thumb bar on a phone, where Upload a notice sits at the top of the Notices card (F28). */}
         <InboxHeading
           total={total}
-          caption={inboxCaption(views)}
+          caption={inboxCaption(views.map((v) => (exorcised.has(v.id) && v.assessment ? { ...v, assessment: { ...v.assessment, status: { kind: 'at_peace' as const } } } : v)))}
           hero={!empty}
           action={
             empty ? null : (
@@ -84,7 +87,7 @@ export default async function InboxPage() {
             ) : (
               <ul className="mt-3 divide-y divide-line">
                 {views.map((v) => (
-                  <InboxRow key={v.id} v={v} />
+                  <InboxRow key={v.id} v={v} exorcised={exorcised.has(v.id)} />
                 ))}
               </ul>
             )}
