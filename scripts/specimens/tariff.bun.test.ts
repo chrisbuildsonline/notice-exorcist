@@ -27,6 +27,12 @@ describe('HTS picks', () => {
 
 describe('specimen lines', () => {
   it.each(lines.map((l) => [`${l.id} line ${l.n}`, l]))('%s uses a picked code with its index rate text', (_, l) => {
+    // specimen 4's planted error is a printed rate that is not the code's general rate: it must differ from the index
+    if (l.plantedError && l.expectedDuty && l.rateText !== HTS_PICKS.find((p) => p.hts === l.hts)?.rateText) {
+      const r = lookupHts(db, l.hts);
+      expect(r.status === 'ok' && r.general).not.toBe(l.rateText);
+      return;
+    }
     expect(HTS_PICKS.some((p) => p.hts === l.hts && p.rateText === l.rateText)).toBe(true);
     const r = lookupHts(db, l.hts);
     expect(r.status).toBe('ok');
