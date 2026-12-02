@@ -30,7 +30,7 @@ export function StakeHero({ stake }: { stake: SpecimenStake }) {
   const covers = invoice
     ? `Recomputed from the line duties at the rates printed on the invoice and the MPF for an informal entry from the ${fee!.fiscalYear ?? ''} fee table; the courier’s own fees are taken as printed. Section 301, Chapter 99, AD/CVD and other additional duties are not checked.`
     : l.rateCheck
-      ? `Recomputed from the values printed on the notice at each code's general rate in the USITC snapshot (${l.rateCheck.edition ?? 'the bundled edition'}), and the MPF from the fee table. Section 301, Chapter 99, AD/CVD and other additional duties are not in the snapshot and are not checked.`
+      ? `Recomputed at each code's general rate in the USITC snapshot (${l.rateCheck.edition ?? 'the bundled edition'}) and the MPF from the fee table. Section 301 and other Chapter 99 duties are not checked.`
       : `Recomputed from the line duties at the rates printed on the notice${fee?.fiscalYear ? ` and the ${fee.fee} from the ${fee.fiscalYear} fee table` : ''}. Section 301, Chapter 99, AD/CVD and other additional duties are not checked.`;
   const what =
     invoice && l.direction === 'over'
@@ -38,7 +38,7 @@ export function StakeHero({ stake }: { stake: SpecimenStake }) {
       : fee && fee.maximum && l.direction === 'over'
         ? `It charges a ${l.label} of ${figureAmount(l.stated!)}, ${fee.rateText} of the entered value with no cap; the ${fee.fiscalYear ?? ''} fee table caps it at ${figureAmount(fee.maximum)}${fee.decision ? ` (${fee.decision})` : ''}. `
         : l.rateCheck?.state === 'differs'
-          ? `${l.label.split(' · ')[0]}${l.description ? `, ${l.description.toLowerCase()},` : ''} is charged at ${l.rateCheck.printed} under HTS ${l.rateCheck.code}, whose general rate in the ${l.rateCheck.edition ?? 'USITC snapshot'} is ${l.rateCheck.tariff}: it prints ${figureAmount(l.stated!)} where the tariff gives ${figureAmount(l.computed!)}. `
+          ? `${l.label.split(' · ')[0]} is charged ${l.rateCheck.printed} under HTS ${l.rateCheck.code}, whose general rate is ${l.rateCheck.tariff}: ${figureAmount(l.stated!)} where the tariff gives ${figureAmount(l.computed!)}. `
           : `On line 1${l.description ? `, ${l.description.toLowerCase()}` : ''} at ${l.rateText}, it prints ${figureAmount(l.stated!)} where the rate gives ${figureAmount(l.computed!)}. `;
   return (
     <div data-testid="stake" className="min-w-0">
