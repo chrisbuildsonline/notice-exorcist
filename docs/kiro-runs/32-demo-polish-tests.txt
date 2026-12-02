@@ -1,0 +1,40 @@
+[tool] Reading requirements.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Reading dispute-route.test.ts:1, approved-state.test.tsx:1, inbox.ts:1, EmptyInbox.tsx:1, InboxRow.tsx:1, ApprovalCard.tsx:1, LinePanel.tsx:1
+[tool] Reading design.md:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating repeat-fee-total.test.ts
+[tool] status: Completed
+[tool] Creating demo-polish.test.tsx
+[tool] status: Completed
+[tool] status: Failed
+[tool] Running: bunx vitest run repeat-fee-total.test demo-polish.test
+[tool] status: Completed
+I wrote the two test files and ran the command once. 14 tests fail and 5 pass, and every failure is because the code is missing.
+
+`apps/web/lib/repeat-fee-total.test.ts` (7 of 10 fail):
+- **Hero still waits for a confirm:** the hero still has one flag, "Printed total" on `statedTotals[2].stated`, read as 1038.23. The `form29_total_repeats_fee` guard record sits on that same total, so `assess` does not skip it yet.
+- **`notes` missing:** `notes` is `undefined`, because the field does not exist yet.
+- **`totalDisputed` missing:** the three `totalDisputed` tests fail with "is not a function", because `inbox.ts` does not export it yet.
+
+`apps/web/components/demo-polish.test.tsx` (7 of 9 fail):
+- **Inbox heading:** `InboxHeading` still shows "Recomputed duty and fees" when it is given a disputed figure.
+- **Inbox rows:** the row title still has `md:truncate`.
+- **Approval card:** it still has the old sentence.
+- **Source chip:** `SourceChip` is not exported, so React gets `undefined`.
+- **Line panel:** it renders two chips.
+
+Some of the 5 passing tests check things that already hold and must stay that way:
+- The guard record is in the hero reading.
+- The printed total is "Total amount due": 17519.09 against 17151.72, 367.37 over.
+- The MPF line is 1038.23 against 670.86.
+- With `CONFIRM_BELOW=1`, other fields still get flagged. This also shows that `assess` reads `CONFIRM_BELOW` each time it runs.
+- With no disputed figure, the heading shows "Recomputed duty and fees".
+
+The spec leaves some names open, so the tests pin choices the builder must follow:
+- **Heading prop:** `InboxHeading` takes the new figure as a prop named `disputed`, which is `FigureJson | null`.
+- **Chip props:** `SourceChip` is rendered with only `via`.
+- **Where totals live:** `totalDisputed` reads `view.assessment.totals`.
+
+I wrote no app code and edited no existing test.
