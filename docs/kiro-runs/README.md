@@ -1,6 +1,6 @@
 # Kiro run transcripts
 
-This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 and 2026-12-02 (runs 04 to 40), the runs in which two custom Kiro agents built F27, F28 and F29, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
+This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 and 2026-12-02 (runs 04 to 45), the runs in which two custom Kiro agents built F27, F28 and F29, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
 
 ## Unedited
 
@@ -128,6 +128,16 @@ After run 29 timed out, the prompts got shorter and name the few files to read.
 | [38](38-courier-hero-engine.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/38-courier-hero-engine.txt)"` | F32 engine: `mpf_informal` in the fee table and `computeInformalMpf`. |
 | [39](39-courier-hero-app.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/39-courier-hero-app.txt)"` | F32 app code; it says its R5 test asks for digits a draft never holds, and lists the older tests the hero changed. |
 | [40](40-courier-hero-ticks.txt) | `kiro-cli chat --no-interactive --agent notice-builder --model claude-sonnet-5.5 "$(cat …/40-courier-hero-ticks.txt)"` | After Claude Code's fixes, Kiro reruns the F32 tests and ticks tasks 1 and 5. |
+
+## Runs of 2026-12-02: F33 judge ready
+
+| Run | Command | What it shows |
+|---|---|---|
+| [41](41-agents-for-f33.txt) | `kiro-cli chat --no-interactive --model claude-sonnet-5.5 --trust-tools=fs_read,fs_write "$(cat docs/kiro-runs/prompts/41-agents-for-f33.txt)"` | Kiro points both agents at F33. |
+| [42](42-judge-ready-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/42-judge-ready-spec.txt)"` | F33 spec: confirm hints, one recomputed total everywhere, a usable letter. |
+| [43](43-judge-ready-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/43-judge-ready-tests.txt)"` | F33: one test file, failing first. |
+| [44](44-judge-ready-code.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/44-judge-ready-code.txt)"` | F33 code; Kiro names three of its own test cases as wrong and does not bend the code to them. |
+| [45](45-judge-ready-ticks.txt) | `kiro-cli chat --no-interactive --agent notice-builder --model claude-sonnet-5.5 "$(cat …/45-judge-ready-ticks.txt)"` | After Claude Code fixed those three cases, Kiro reruns the test and ticks tasks 2 and 3. |
 
 ## What this folder does not show
 
