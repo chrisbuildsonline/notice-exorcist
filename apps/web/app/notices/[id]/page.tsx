@@ -129,7 +129,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
   const listOnly = explicit ? 'max-md:hidden' : '';
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-40 md:px-8 md:pb-16">
+    <div className="mx-auto max-w-[1200px] px-4 pb-52 md:px-8 md:pb-16">
       <Haunt level={a?.fog ?? 0} />
       <header className="flex h-16 items-center justify-between">
         <Link href="/" className="flex h-11 items-center gap-2 text-body font-semibold tracking-tight">
