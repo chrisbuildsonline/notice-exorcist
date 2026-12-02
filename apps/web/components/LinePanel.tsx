@@ -199,3 +199,19 @@ export function LinePanel(props: {
     </aside>
   );
 }
+
+/** The line panel's R3 sentence for a line's rate check (rate-check spec), or null without one. Rate text is quoted as printed or as in the snapshot. */
+export function checkedSentence(line: {
+  rateCheck?: { state: 'matches' | 'differs' | 'not_in_snapshot'; printed: string; tariff?: string | null; code: string; edition?: string | null } | null;
+}): string | null {
+  const rc = line.rateCheck;
+  if (!rc) return null;
+  const tail = 'Section 301 and other Chapter 99 duties are not in the snapshot and are not checked.';
+  if (rc.state === 'matches') {
+    return `Checked: the duty is the printed rate applied to the printed value, and ${rc.printed} is the general rate of HTS ${rc.code} in the ${rc.edition}. ${tail}`;
+  }
+  if (rc.state === 'differs') {
+    return `The notice applies ${rc.printed}, but HTS ${rc.code} has a general rate of ${rc.tariff} in the ${rc.edition}; the duty is recomputed at ${rc.tariff}. ${tail}`;
+  }
+  return `Checked: the arithmetic at the printed rate. HTS ${rc.code} is not in the bundled snapshot, so its rate is not checked. ${tail}`;
+}

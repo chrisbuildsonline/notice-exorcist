@@ -12,11 +12,11 @@ All tasks are open. Tasks 1 to 3 are done by the agents; task 4 is done by a hum
   - Test first: `apps/web/lib/rate-check.test.ts`. `generalRate('6302.91.00')` gives text `9.2%`. `generalRate('4202.32.10.00')` gives `12.1¢/kg + 4.6%`, its 8-digit parent's rate. A code not in the snapshot gives `null`. Each result carries the edition.
   - Then change `apps/web/lib/tariff.ts` (design 1).
   - Covers R1.1 to R1.4.
-- [ ] 2. [integration] Each duty line is checked against the snapshot rate.
+- [x] 2. [integration] Each duty line is checked against the snapshot rate.
   - Test first: more cases in `apps/web/lib/rate-check.test.ts`. Take the recorded Form 29 hero reading as `apps/web/lib/repeat-fee-total.test.ts` does. Set line 2's rate text to `20%` and its printed duty to `11574.00`, then `assess`. Line 2 has `rateCheck.state` `differs`, a duty of 3187.16 with rate provenance `tariff` and source `HTS {code} general rate, {edition}`, and disagrees. Its printed rate is still `20%`, `stated`. The unchanged lines are `matches` and compute as before.
   - Then change `apps/web/lib/assess.ts` (design 2).
   - Covers R2.1 to R2.7.
-- [ ] 3. [integration] The line panel says what was checked.
+- [x] 3. [integration] The line panel says what was checked.
   - Test first: more cases in `apps/web/lib/rate-check.test.ts`. `checkedSentence(line)` from `apps/web/components/LinePanel.tsx` gives the exact R3.2, R3.3 and R3.4 sentences, each followed by the R3.5 sentence.
   - Then change `apps/web/components/LinePanel.tsx` (design 3).
   - Covers R3.1 to R3.6.

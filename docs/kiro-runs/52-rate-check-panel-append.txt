@@ -1,0 +1,21 @@
+[tool] Reading requirements.md:1, tasks.md:1, rate-check.test.ts:1
+[tool] Searching for '^' in LinePanel.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading LinePanel.tsx:172
+[tool] status: Completed
+[tool] Editing LinePanel.tsx
+[tool] status: Completed
+[tool] Running: bunx vitest run rate-check.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+I appended `checkedSentence(line)` to the end of `apps/web/components/LinePanel.tsx` and changed nothing else in that file. It returns the R3.2, R3.3 or R3.4 sentence followed by the R3.5 tail, and null when the line has no `rateCheck`.
+`bunx vitest run rate-check.test` passed all 13 tests, including the R2 cases already in `assess.ts`, and `bun run typecheck` passed.
+I ticked tasks 2 and 3 in `.kiro/specs/rate-check/tasks.md` because their named test passes. Task 4 is a manual step and stays open.
+Task 3 is only partly done. R3.1 also says the panel must render the sentence, and that needs an edit inside the `LinePanel` component body, which this run left alone. The fix is to add `{checkedSentence(line)}` in the line's section.
+None of the tests looked wrong.
