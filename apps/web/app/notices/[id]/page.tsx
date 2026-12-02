@@ -125,11 +125,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
   ].filter(Boolean);
   const t = a?.totals;
   const unchecked = a ? uncheckedCaption(a) : null;
-  // Plausibility, honestly: we have no source for how often a real notice or invoice misses the MPF cap.
-  const planted =
-    v.source === 'specimen' && a?.lines.some((l) => l.state === 'disagrees' && l.label === 'Merchandise Processing Fee')
-      ? 'This specimen’s MPF error is planted: it shows what the engine checks, the fee table’s minimum and maximum. We have no source on how often real notices or invoices miss the cap.'
-      : null;
+  const planted = v.source === 'specimen' && a?.lines.some((l) => l.state === 'disagrees') ? 'A synthetic specimen: its error is planted to show what the engine checks.' : null;
   // Phone: one job per screen. A tapped line replaces the list with the line view.
   const listOnly = explicit ? 'max-md:hidden' : '';
 
