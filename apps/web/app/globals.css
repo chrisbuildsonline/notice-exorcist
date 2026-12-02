@@ -392,3 +392,8 @@ body {
    so the rule sets no radius of its own: `inherit` here gave a control its parent's shape on focus. */
 /* One ring: the accent, which the séance swaps for seance-accent on the canvas and inside ink surfaces alike (F18). */
 @layer base { :focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; } }
+
+/* Magic UI number-ticker: the digits come from data-v, so they are drawn once and never read twice (Figure has the text). */
+.ticker::after {
+  content: attr(data-v);
+}

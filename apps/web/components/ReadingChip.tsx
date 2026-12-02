@@ -13,7 +13,7 @@ export function ReadingChip({ reading }: { reading: Reading }) {
       className="inline-flex items-center whitespace-nowrap rounded-xs bg-surface-muted px-1.5 text-[11px] leading-4 font-semibold text-text-secondary ring-1 ring-line"
     >
       {reading.label}
-      <span className="sr-only">. {reading.detail}</span>
+      <span className="sr-only"> ({reading.detail})</span>
     </span>
   );
 }

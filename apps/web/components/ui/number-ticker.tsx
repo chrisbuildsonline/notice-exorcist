@@ -5,6 +5,8 @@
 // (DESIGN.md 3.1). With motion allowed, the client counts up to it once, in about a second, the first time the number is in view, behind
 // the first-load veil. The width is held at the final value's width, so nothing beside it moves while it counts.
 // Money still goes through Figure (components/Figure.tsx), which hides this from screen readers and reads the value.
+// The digits are drawn from data-v by CSS (.ticker::after in globals.css), not as text, so the value is in the page's
+// text once, from Figure's screen-reader line, and never twice.
 
 import { animate, useInView, useMotionValue } from "motion/react"
 import { type ComponentPropsWithoutRef, useEffect, useLayoutEffect, useRef } from "react"
@@ -15,6 +17,8 @@ import { cn } from "../../lib/utils"
 interface NumberTickerProps extends ComponentPropsWithoutRef<"span"> {
   /** A plain decimal string, e.g. "442.98". */
   value: string
+  /** Drawn before the digits, e.g. "$". */
+  prefix?: string
   delay?: number
   decimalPlaces?: number
 }
@@ -22,7 +26,7 @@ interface NumberTickerProps extends ComponentPropsWithoutRef<"span"> {
 const format = (n: number, places: number) =>
   Intl.NumberFormat("en-US", { minimumFractionDigits: places, maximumFractionDigits: places }).format(n)
 
-export function NumberTicker({ value, delay = 0, className, decimalPlaces = 0, ...props }: NumberTickerProps) {
+export function NumberTicker({ value, prefix = "", delay = 0, className, decimalPlaces = 0, ...props }: NumberTickerProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const reduced = useReducedMotion()
   const target = Number(value)
@@ -35,9 +39,9 @@ export function NumberTicker({ value, delay = 0, className, decimalPlaces = 0, .
     const el = ref.current
     if (!el || reduced || armed.current) return
     el.style.minWidth = `${el.getBoundingClientRect().width}px`
-    el.textContent = format(0, decimalPlaces)
+    el.dataset.v = prefix + format(0, decimalPlaces)
     armed.current = true
-  }, [reduced, decimalPlaces])
+  }, [reduced, decimalPlaces, prefix])
 
   useEffect(() => {
     if (!armed.current || !isInView) return
@@ -49,19 +53,17 @@ export function NumberTicker({ value, delay = 0, className, decimalPlaces = 0, .
   useEffect(
     () =>
       motionValue.on("change", (latest) => {
-        if (ref.current && armed.current) ref.current.textContent = format(Number(latest.toFixed(decimalPlaces)), decimalPlaces)
+        if (ref.current && armed.current) ref.current.dataset.v = prefix + format(Number(latest.toFixed(decimalPlaces)), decimalPlaces)
       }),
-    [motionValue, decimalPlaces]
+    [motionValue, decimalPlaces, prefix]
   )
 
   // reduced motion switched on mid-count: show the final value at once
   useEffect(() => {
-    if (reduced && ref.current) ref.current.textContent = format(target, decimalPlaces)
-  }, [reduced, target, decimalPlaces])
+    if (reduced && ref.current) ref.current.dataset.v = prefix + format(target, decimalPlaces)
+  }, [reduced, target, decimalPlaces, prefix])
 
   return (
-    <span ref={ref} className={cn("inline-block text-right tabular-nums", className)} {...props}>
-      {format(target, decimalPlaces)}
-    </span>
+    <span ref={ref} data-v={prefix + format(target, decimalPlaces)} className={cn("ticker inline-block text-right tabular-nums", className)} {...props} />
   )
 }

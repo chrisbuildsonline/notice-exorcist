@@ -63,7 +63,7 @@ export function Figure({ value, prov, source, size = 'number', tick = false, pla
       <>
         <span className="sr-only">{money(value)}</span>
         <span aria-hidden="true">
-          $<NumberTicker value={value} decimalPlaces={2} />
+          <NumberTicker value={value} prefix="$" decimalPlaces={2} />
         </span>
       </>
     ) : (
