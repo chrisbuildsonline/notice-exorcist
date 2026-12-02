@@ -24,9 +24,12 @@ beforeEach(() => {
   freshDataDir();
   process.env.INBOX_TOKEN = 'demo';
   process.env.EXTRACT_MODE = 'fixture';
+  // strict, so the hero Form 29 still has fields to confirm (on the normal server it has none, F31)
+  process.env.CONFIRM_BELOW = '0.96';
 });
 afterEach(() => {
   delete process.env.EXTRACT_MODE;
+  delete process.env.CONFIRM_BELOW;
   delete process.env.INBOUND_SECRET;
 });
 

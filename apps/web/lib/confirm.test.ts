@@ -88,11 +88,11 @@ describe('confirm flow (R4.9)', () => {
     expect(a.flags).toContainEqual({ path: 'statedTotals[3].stated', label: 'Total amount due amount', read: '17519.09', source: 'page 1' });
   });
 
-  it('the demo Form 29 asks for its repeated total line once, as the printed number, naming it in the note (F21)', async () => {
+  it('the demo Form 29 no longer asks for its repeated total line: no flag, and the assessment notes it once (F31)', async () => {
     const id = await filed('specimen-2-form29.pdf');
-    expect(view(id).assessment!.flags).toEqual([
-      { path: 'statedTotals[2].stated', label: 'Printed total', read: '1038.23', source: 'page 1', note: 'Printed as “Merchandise Processing Fee”' },
-    ]);
+    const a = view(id).assessment!;
+    expect(a.flags).toEqual([]);
+    expect(a.notes).toHaveLength(1);
   });
 
   it('confirming a repeated total confirms its printed name with it, so nothing is left to confirm (F21)', async () => {

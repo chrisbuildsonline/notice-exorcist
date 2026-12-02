@@ -51,6 +51,7 @@ describe('tariff index under Node (node:sqlite over the tariff-data index)', () 
       source: 'data/hts/ch63.json; 2026 Revision 3',
       edition: '2026 Revision 3',
       printed: true,
+      heading: '6302 Bed linen, table linen, toilet linen and kitchen linen',
     });
     expect(c.map((x) => x.code)).toEqual(['6302.91.00', '6302.93.20']);
     expect(c.every((x) => x.rate !== '')).toBe(true);

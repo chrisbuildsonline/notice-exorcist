@@ -188,9 +188,15 @@ describe('buildDraft', () => {
 
   it('only drafts a notice with a disagreeing line and nothing left to confirm', async () => {
     expect(canDraft(form29)).toBe(true);
-    const unconfirmed = await view('specimen-2-form29.pdf');
-    expect(unconfirmed.assessment!.flags.length).toBeGreaterThan(0);
-    expect(canDraft(unconfirmed)).toBe(false);
+    process.env.CONFIRM_BELOW = '0.96';
+    try {
+      const unconfirmed = await view('specimen-2-form29.pdf');
+      const a = unconfirmed.assessment!;
+      expect(a.flags.length + a.lines.flatMap((l) => l.confirm).length).toBeGreaterThan(0);
+      expect(canDraft(unconfirmed)).toBe(false);
+    } finally {
+      delete process.env.CONFIRM_BELOW;
+    }
     const atPeace = await view('specimen-1-form28.pdf');
     expect(canDraft(atPeace)).toBe(false);
     expect(() => buildDraft(atPeace, [])).toThrow(/nothing to dispute/);

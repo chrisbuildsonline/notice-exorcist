@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { confirmationsFor, confirmFields } from '../../../lib/confirm';
 import { fileNotice, getNotice, listNotices } from '../../../lib/intake';
 import { noticeView } from '../../../lib/notice-view';
@@ -29,6 +29,11 @@ const newest = () => listNotices()[0]!.id;
 describe('POST /api/specimens', () => {
   beforeEach(() => {
     freshDataDir();
+    // strict, so the hero Form 29 still has values to confirm (on the normal server it has none, F31)
+    process.env.CONFIRM_BELOW = '0.96';
+  });
+  afterEach(() => {
+    delete process.env.CONFIRM_BELOW;
   });
 
   it('files the haunted Form 29 by default and goes back to the inbox', async () => {
