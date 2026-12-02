@@ -1,0 +1,14 @@
+[tool] Reading requirements.md:1, fee-cap-stake.test.tsx:1, dispute-route.test.ts:1, inbox.ts:1, SpecimenCard.tsx:1
+[tool] Searching for 'SPECIMENS' in db.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating courier-hero.test.tsx
+[tool] status: Completed
+[tool] Running: bunx vitest run mpf-informal.test courier-hero.test
+[tool] status: Completed
+I wrote `apps/web/lib/courier-hero.test.tsx`, and the command fails 11 of 11 tests: 6 in `courier-hero.test.tsx` and 5 in `mpf-informal.test.ts`.
+1. R1 (`mpf-informal.test.ts`): `fees.json` has no `mpf_informal` entry or quotes, and `computeInformalMpf` does not exist in `fees.ts` or `index.ts`.
+2. R3: `SPECIMENS` is still Form 29, then courier, then Form 28.
+3. R2: the courier's `(informal entry)` row is checked with the formal MPF, so it gets 34.58 and agrees. The 170.51 / 31.81 totals are not reached.
+4. R4: `specimenStake`, `StakeHero` and `SpecimenCard` still show the Form 29 and its no-cap MPF line.
+5. R5: `buildDraft` throws "nothing to dispute" because no courier line disagrees yet. It will likely pass once R2 works, but `feeBasis` still needs `fee.mpf_informal` for the cited fee.
