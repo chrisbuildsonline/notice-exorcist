@@ -19,9 +19,14 @@ export function SpecimenCard({ a }: { a: Assessment }) {
         <StatusPill notice={a.status} />
       </div>
       <ul className="mt-4 space-y-1.5">
-        {a.lines.slice(0, 4).map((l, i) => (
-          <HauntedLine key={i} index={i} state={l.state} label={l.label} stated={l.stated} computed={l.computed} />
-        ))}
+        {/* Four rows, in notice order, always with the ones that disagree (the hero's is its fee, the last row). */}
+        {a.lines
+          .map((l, i) => ({ l, i }))
+          .filter(({ l, i }) => l.state === 'disagrees' || i < 4 - Math.min(4, a.lines.slice(4).filter((x) => x.state === 'disagrees').length))
+          .slice(0, 4)
+          .map(({ l, i }) => (
+            <HauntedLine key={i} index={i} state={l.state} label={l.label} stated={l.stated} computed={l.computed} />
+          ))}
       </ul>
     </div>
   );
