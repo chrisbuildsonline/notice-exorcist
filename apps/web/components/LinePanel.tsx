@@ -155,7 +155,9 @@ export function LinePanel(props: {
                       </span>
                       {c.printed ? <span className="text-caption text-text-muted">printed on the notice</span> : null}
                     </div>
-                    <p className="mt-1 line-clamp-2 text-caption text-text-secondary">{c.description}</p>
+                    {/* the heading the line sits under, so "Card wallets" reads in context, not as a wallet option */}
+                    {c.heading ? <p className="mt-1 line-clamp-2 text-caption text-text-muted">Heading {c.heading}</p> : null}
+                    <p className="mt-0.5 line-clamp-2 text-caption text-text-secondary">{c.description}</p>
                     <a
                       href={`https://hts.usitc.gov/search?query=${encodeURIComponent(c.code)}`}
                       target="_blank"
