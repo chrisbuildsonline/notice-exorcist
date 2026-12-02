@@ -190,7 +190,7 @@ describe('fileNotice stores the visitor (task 4: R4.1, R4.2, R8.1)', () => {
   it('fileSpecimen passes the visitor on', async () => {
     const a = await specimenFor(A);
     expect(visitorOfRow(a)).toBe(A);
-    expect(getNotice(a)).toMatchObject({ source: 'specimen', filename: COURIER });
+    expect(getNotice(a)).toMatchObject({ source: 'specimen', filename: FORM29 });
   });
 });
 
@@ -315,11 +315,11 @@ describe('POST /api/specimens stores and reuses by visitor (task 5: R4.4, R6.2 t
 
   it("another specimen for B is a new row with B's visitor", async () => {
     await bothOpened();
-    const res = await postSpecimen({ reuse: '1', specimen: 'specimen-2-form29' }, cookieFor(B));
+    const res = await postSpecimen({ reuse: '1', specimen: 'specimen-3-courier' }, cookieFor(B));
     expect(res.status).toBe(303);
-    const form29 = listNotices().filter((n) => n.filename === FORM29);
-    expect(form29).toHaveLength(1);
-    expect(visitorOfRow(form29[0]!.id)).toBe(B);
+    const courier = listNotices().filter((n) => n.filename === COURIER);
+    expect(courier).toHaveLength(1);
+    expect(visitorOfRow(courier[0]!.id)).toBe(B);
   });
 
   it('a cookie that is not a valid id counts as no visitor: a new NULL row, never A or B', async () => {

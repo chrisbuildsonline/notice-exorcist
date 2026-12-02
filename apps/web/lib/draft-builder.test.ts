@@ -71,7 +71,11 @@ describe('a line whose rate text the engine rejects (R5)', () => {
     expect(skippedLines(v)).toEqual([{ label: l.label, reason: 'duty-engine cannot check its rate' }]);
     // skipped lines are not part of the hashed draft, so they cannot affect approval
     expect(Object.keys(d).sort()).toEqual(['citations', 'figures', 'paragraphs']);
-    expect(canonicalDraft(d)).not.toMatch(/skipped|Line 3/);
+    expect(canonicalDraft(d)).not.toMatch(/skipped/);
+    // the unchecked line is named only in the total sentence, taken as printed, never as a claim of its own
+    const named = d.paragraphs.filter((p) => /Line 3/.test(p));
+    expect(named).toHaveLength(1);
+    expect(named[0]).toMatch(/taken as printed/);
   });
 
   it('the caption counts every unchecked line, and is absent when there is none', () => {
@@ -114,7 +118,8 @@ describe('buildDraft', () => {
     expect(d.paragraphs.filter((p) => p.startsWith('Line 1 '))).toHaveLength(1);
     expect(d.paragraphs.some((p) => /^Line [2-5] /.test(p))).toBe(false);
     // a claim is any paragraph stating a fact: a figure or a number from the notice. Each one cites a source.
-    const claims = d.paragraphs.filter((p) => figIds(p).length > 0 || /\d/.test(textOf(p)));
+    // (the To:, From: and Re: header paragraphs before the greeting are not claims)
+    const claims = d.paragraphs.filter((p) => !/^(To|From|Re): /.test(textOf(p)) && (figIds(p).length > 0 || /\d/.test(textOf(p))));
     expect(claims.length).toBeGreaterThanOrEqual(3);
     for (const p of claims) expect(citeIds(p).length, p).toBeGreaterThan(0);
     // every cited id is in the sources list, and every source is cited, numbered in order of first use

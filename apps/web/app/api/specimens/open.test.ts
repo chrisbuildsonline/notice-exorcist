@@ -21,12 +21,12 @@ describe('POST /api/specimens with open=1 (R10.1 to R10.4)', () => {
     freshDataDir();
   });
 
-  it('files the courier duty invoice and answers 303 to that notice, read and ready', async () => {
+  it('files the CBP Form 29 and answers 303 to that notice, read and ready', async () => {
     const res = await post({ open: '1' });
     expect(noticeCount()).toBe(1);
     const [only] = listNotices();
     expect(where(res)).toEqual([303, `/notices/${only!.id}`]);
-    expect(getNotice(only!.id)).toMatchObject({ source: 'specimen', filename: 'specimen-3-courier.pdf', status: 'ready' });
+    expect(getNotice(only!.id)).toMatchObject({ source: 'specimen', filename: 'specimen-2-form29.pdf', status: 'ready' });
   });
 
   it('with reuse=1 on an empty store it does the same, and posted again it opens the same notice and files nothing', async () => {

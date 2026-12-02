@@ -4,8 +4,8 @@ import { SpecimenCard } from '../components/SpecimenCard';
 import { StakeHero } from '../components/StakeHero';
 import { confirmationsFor, confirmFields } from './confirm';
 import { SPECIMENS } from './db';
-import { buildDraft } from './draft-builder';
-import { specimenPreview, specimenStake } from './inbox';
+import { buildDraft, feeBasis } from './draft-builder';
+import type { SpecimenStake } from './inbox';
 import { fileSpecimen, getNotice } from './intake';
 import { noticeView } from './notice-view';
 import { freshDataDir } from './test-env';
@@ -13,7 +13,6 @@ import { freshDataDir } from './test-env';
 // F32 (.kiro/specs/courier-hero): the courier duty invoice is the hero. It charges the formal-entry MPF minimum
 // (34.58) on an informal entry; the FY 2027 informal-entry MPF is 2.77, so the invoice is 31.81 over.
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-const NOW = Date.parse('2026-12-02T10:00:00Z');
 
 async function courierView() {
   const { id, settled } = fileSpecimen('specimen-3-courier')!;
@@ -25,9 +24,21 @@ async function courierView() {
   return noticeView(getNotice(id)!, confirmationsFor(id));
 }
 
+// the landing stake is built from the default specimen (the Form 29 again), so the courier's is built from its assessment
+async function courierStake(): Promise<SpecimenStake> {
+  const a = (await courierView()).assessment!;
+  const l = a.lines.find((x) => x.state === 'disagrees')!;
+  const t = a.totals;
+  return {
+    totals: { name: t.name, statedTotal: t.statedTotal, computedTotal: t.computedTotal, difference: t.difference, direction: t.direction },
+    line: { label: l.label, description: l.description, hts: l.hts, rateText: l.rateText, stated: l.stated, computed: l.computed, difference: l.difference, direction: l.direction, fee: feeBasis(l.calc) },
+    respondBy: null,
+  };
+}
+
 describe('R3: specimen order', () => {
-  it('lists the courier invoice first, then the Form 29, then the Form 28', () => {
-    expect(SPECIMENS.map((s) => s.id)).toEqual(['specimen-3-courier', 'specimen-2-form29', 'specimen-1-form28']);
+  it('lists the Form 29 first, then the courier invoice, then the Form 28', () => {
+    expect(SPECIMENS.map((s) => s.id)).toEqual(['specimen-2-form29', 'specimen-3-courier', 'specimen-1-form28']);
   });
 });
 
@@ -47,7 +58,7 @@ describe('R2: the courier assessment uses the informal-entry MPF', () => {
 
 describe('R4: the stake names the courier invoice', () => {
   it('the stake line is the informal MPF: stated 34.58 against 2.77, the totals 31.81 apart', async () => {
-    const s = (await specimenStake(NOW))!;
+    const s = await courierStake();
     expect(s.line.label).toBe('Merchandise Processing Fee (informal entry)');
     expect(s.line).toMatchObject({ stated: { value: '34.58', prov: 'stated' }, computed: { value: '2.77', prov: 'computed' }, direction: 'over' });
     expect(s.line.fee).toMatchObject({ fiscalYear: 'FY 2027', decision: 'CBP Dec. 26-14' });
@@ -55,7 +66,7 @@ describe('R4: the stake names the courier invoice', () => {
   });
 
   it('StakeHero says what the invoice bills, what was recomputed, what was not, and why', async () => {
-    const t = text(renderToStaticMarkup(<StakeHero stake={(await specimenStake(NOW))!} />));
+    const t = text(renderToStaticMarkup(<StakeHero stake={await courierStake()} />));
     expect(t).toMatch(/Specimen courier duty invoice/i);
     expect(t).not.toContain('CBP Form 29');
     expect(t).toMatch(/The invoice bills \$202\.32 .*stated/);
@@ -71,7 +82,7 @@ describe('R4: the stake names the courier invoice', () => {
   });
 
   it('SpecimenCard names the courier invoice by its kind, not CBP Form 29', async () => {
-    const t = text(renderToStaticMarkup(<SpecimenCard a={(await specimenPreview())!} />));
+    const t = text(renderToStaticMarkup(<SpecimenCard a={(await courierView()).assessment!} />));
     expect(t).toMatch(/Specimen courier duty invoice/i);
     expect(t).not.toContain('CBP Form 29');
   });
