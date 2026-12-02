@@ -90,12 +90,12 @@ describe('POST /api/specimens', () => {
     expect(flagsOf(second)).toEqual(flags);
   });
 
-  it('F23: pressed again after the review, the button restarts that copy at its confirm step instead of filing another', async () => {
+  it('an approved copy is finished work: pressed again, the button files a fresh copy and leaves the approved one as it is', async () => {
     await post({ reuse: '1' });
     const first = newest();
     confirmAll(first);
     const { ensureDraft, getDraftRow } = await import('../../../lib/drafts');
-    const { recordApproval, recordExport } = await import('../../../lib/approval');
+    const { recordApproval, recordExport, exportOf } = await import('../../../lib/approval');
     const { contentOf } = await import('../../../lib/drafts');
     const { draftHash } = await import('../../../lib/hash');
     const draft = (await ensureDraft(first))!;
@@ -103,17 +103,18 @@ describe('POST /api/specimens', () => {
     expect((await recordApproval(draft, hash)).ok).toBe(true);
     recordExport(draft.id, hash, 'notice-reply-x.pdf');
 
-    // pressed again: the same copy, back at the confirm step, with nothing left of the last walk; no second row
+    // pressed again: a second copy is filed; the approved one keeps its values, draft, approval and export
     const again = await post({ reuse: '1' });
-    expect([again.status, again.headers.get('location')]).toEqual([303, `/notices/${first}`]);
-    expect(noticeCount()).toBe(1);
-    expect(confirmationsFor(first)).toEqual([]);
-    expect(flagsOf(first).length).toBeGreaterThan(0);
-    expect(getDraftRow(draft.id)).toBeNull();
+    expect([again.status, again.headers.get('location')]).toEqual([303, '/']);
+    expect(noticeCount()).toBe(2);
+    const second = newest();
+    expect(second).not.toBe(first);
+    expect(confirmationsFor(first).length).toBeGreaterThan(0);
+    expect(await exportOf(getDraftRow(draft.id)!)).toMatchObject({ file: 'notice-reply-x.pdf' });
 
-    // and again: still one copy
-    expect((await post({ reuse: '1' })).headers.get('location')).toBe(`/notices/${first}`);
-    expect(noticeCount()).toBe(1);
+    // and again: the fresh copy, still untouched, opens; no third row
+    expect((await post({ reuse: '1' })).headers.get('location')).toBe(`/notices/${second}`);
+    expect(noticeCount()).toBe(2);
   });
 
   it('F23: an uploaded notice is never restarted, only specimen copies', async () => {
