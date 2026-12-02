@@ -91,15 +91,18 @@ export async function main() {
     await shot(page, join(RAW, 'landing.png'), desk);
 
     // 2. the haunted Form 29, its flagged values confirmed as read
-    const filed = await page.request.post('/api/specimens', { form: { specimen: 'specimen-2-form29', reuse: '1', open: '1' }, maxRedirects: 0 });
+    // F32: the courier invoice leads. Its reader flagged the importer (read as the courier) and the invoice type (read as
+    // nothing); they are confirmed as printed on the specimen.
+    const filed = await page.request.post('/api/specimens', { form: { specimen: 'specimen-3-courier', reuse: '1', open: '1' }, maxRedirects: 0 });
     const notice = filed.headers().location!;
     const api = notice.replace('/notices/', '/api/notices/');
     const before = (await (await page.request.get(api)).json()) as NoticeBody;
-    const values = [...before.assessment.flags, ...before.assessment.lines.flatMap((l) => l.confirm)].map((f) => ({ path: f.path, value: f.read ?? '' }));
+    const PRINTED: Record<string, string> = { 'importer.name': 'Marigold Thimble Studio', 'importer.address': '9 Wrenfield Court, Portland, OR 97214', noticeType: 'Duty and Tax Invoice' };
+    const values = [...before.assessment.flags, ...before.assessment.lines.flatMap((l) => l.confirm)].map((f) => ({ path: f.path, value: PRINTED[f.path] ?? f.read ?? '' }));
     await page.request.post(`${api}/confirm`, { data: { values } });
     const body = (await (await page.request.get(api)).json()) as NoticeBody;
     const bad = body.assessment.lines.find((l) => l.state === 'disagrees');
-    if (!bad?.stated || !bad.computed) throw new Error('the Form 29 specimen has no disagreeing line');
+    if (!bad?.stated || !bad.computed) throw new Error('the courier specimen has no disagreeing line');
     const stated = money(bad.stated.value);
     const computed = money(bad.computed.value);
     const gap = money(diff(bad.computed.value, bad.stated.value).replace('-', ''));
@@ -140,9 +143,9 @@ export async function main() {
     const GREEN = '#7fd8a6';
     const ghost = `<svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-4.4 0-7.5 3.3-7.5 7.6v10.6l2.5-1.9 2.5 1.9 2.5-1.9 2.5 1.9 2.5-1.9 2.5 1.9V10.1c0-4.3-3.1-7.6-7.5-7.6z" fill="#f3f0ff"/><circle cx="9.4" cy="10.4" r="1.4" fill="#0d0b18"/><circle cx="14.6" cy="10.4" r="1.4" fill="#0d0b18"/></svg>`;
     const brand = `<div style="display:flex;align-items:center;gap:18px">${ghost}<span style="font-size:60px;font-weight:700;letter-spacing:-.02em">Notice Exorcist</span><span style="margin-left:auto;font-size:30px;font-weight:600;color:#b3a6ff">Your customs notice is haunted</span></div>`;
-    const stake = `<div style="margin-top:22px;font-size:92px;line-height:1.02;font-weight:700;letter-spacing:-.03em">The notice bills <span style="color:#ffb18f">${billed}</span>.<br>Recomputed: <span style="color:${GREEN}">${owed}</span>.</div>`;
+    const stake = `<div style="margin-top:22px;font-size:92px;line-height:1.02;font-weight:700;letter-spacing:-.03em">The invoice bills <span style="color:#ffb18f">${billed}</span>.<br>Recomputed: <span style="color:${GREEN}">${owed}</span>.</div>`;
     const hook = over
-      ? `${/Processing Fee/.test(bad.label) ? 'The MPF ignores its cap. ' : ''}A cited dispute for the <span style="color:${GREEN}">${back}</span> back.`
+      ? `${/informal/i.test(bad.label) ? 'Formal-entry MPF on an informal entry. ' : /Processing Fee/.test(bad.label) ? 'The MPF ignores its cap. ' : ''}A cited dispute for the <span style="color:${GREEN}">${back}</span> back.`
       : `One customs notice, ${back} apart. Every line recomputed in code.`;
     const thumb = `<!doctype html><html><head>${FACES()}</head><body style="margin:0;width:1500px;height:1000px;background:#0d0b18;color:#f3f0ff;${FONT}overflow:hidden;position:relative">
       <div style="position:absolute;inset:0;background:radial-gradient(60% 50% at 25% 15%, rgba(91,61,245,.38), transparent 70%)"></div>
@@ -168,10 +171,10 @@ export async function main() {
 
     const gallery: [string, string, string][] = [
       ['01-landing', 'landing.png', `The first screen: the specimen's printed ${billed} of duty against the engine's ${owed}${over ? `, a ${back} overcharge` : ''}, one click from the notice.`],
-      ['02-haunted-notice', 'notice.png', `The haunted Form 29: ${/Processing Fee/.test(bad.label) ? `the MPF is printed as ${stated}; duty-engine caps it at ${computed} under the FY 2027 fee table` : `line 1 states ${stated}; duty-engine recomputes ${computed} from the printed value and rate`}.`],
+      ['02-haunted-notice', 'notice.png', `The haunted courier invoice: the MPF is printed as ${stated}, the formal-entry minimum, on an informal entry; the FY 2027 informal-entry MPF is ${computed}.`],
       ['03-see-the-math', 'math.png', 'See the math: the formula, inputs and rounding behind every recomputed figure.'],
       ['04-the-reply', 'exorcise.png', `A cited ${over ? 'dispute' : 'reply'} draft built in code. Nothing is exported until you approve this exact text.`],
-      ['05-exorcised', 'exorcised.png', `Approved: ${/Processing Fee/.test(bad.label) ? 'the MPF' : 'line 1'} is sealed with its ${gap} ${over ? 'overcharge' : 'difference'} and the room lights up.`],
+      ['05-exorcised', 'exorcised.png', `Approved: the MPF is sealed with its ${gap} ${over ? 'overcharge' : 'difference'} and the room lights up.`],
       ['06-honest-reading', 'failure.png', 'No recording and no local model: the app says so, and never leaves you at a dead end.'],
       ['07-type-it-in', 'enter.png', 'Type it in yourself: the printed values, checked by the same engine, labelled Typed in by you.'],
     ];
