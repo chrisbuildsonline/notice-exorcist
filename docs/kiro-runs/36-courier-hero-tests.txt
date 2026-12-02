@@ -1,0 +1,30 @@
+[tool] Reading requirements.md:1, tasks.md:1, mpf.test.ts:1, fee-table.ts:1, fee-cap-stake.test.tsx:1, dispute-route.test.ts:1
+[tool] status: Completed
+[tool] Creating mpf-informal.test.ts
+[tool] status: Completed
+[tool] status: Failed
+Only one of the two test files exists, and I haven't run the tests.
+
+- **`packages/duty-engine/src/mpf-informal.test.ts`** is written. It checks for one `mpf_informal` entry in `fees.json`: amount 2.77, no rate, 2026-10-01 to 2027-09-30, `localCopy` set to `data/sources/fy2027-user-fees-notice.txt`. It checks that both R1.2 quotes are in that entry and in the saved source file. It expects `computeInformalMpf` to return 2.77 for 2026-10-14, with `tariff` provenance and `fee.mpf_informal`. For 2026-09-30 and 2027-10-01 it expects `no_fee_table_for_date`. It also checks the function is exported from `src/index.ts`.
+- **`apps/web/lib/courier-hero.test.tsx`** is not written. You cancelled that write, so I haven't retried it. The draft covers R2 to R5:
+  - the courier MPF line: `fee.mpf_informal`, 34.58 printed against 2.77, flagged over;
+  - the three duty lines unflagged;
+  - totals 202.32 against 170.51, over by 31.81;
+  - the Form 29 MPF still on `fee.mpf` at 670.86;
+  - the `SPECIMENS` order, the courier stake, and the `StakeHero` and `SpecimenCard` wording;
+  - the courier draft's fee paragraph and its `fee` citation.
+
+  Before drafting it fills the empty notice type with 'Duty and Tax Invoice', as `dispute-route.test.ts` does. Tell me if you want it written as is or changed.
+- **The test run** was refused. I added `2>&1 | tail -n 120` to the command, and the allowlist only accepts `bunx vitest run mpf-informal.test courier-hero.test` exactly.
+
+I expect `mpf-informal.test.ts` to fail because there is no `mpf_informal` entry, no `computeInformalMpf` and maybe no saved source file. I haven't checked that by running it.
+
+Because I could only read the listed files, the app test guesses some shapes:
+- assessment lines have `label`, `stated`, `computed` and `direction`;
+- `assessment.totals` looks like `stake.totals`;
+- `SPECIMENS` holds ids or `{ id }` objects;
+- `SpecimenCard` takes a `stake` prop like `StakeHero`.
+
+Some files outside my allowlist will need changes:
+- `apps/web/lib/fee-cap-stake.test.tsx` expects the Form 29 as the landing stake, so it will fail once R3 lands. That fix belongs to task 6.
+- `packages/duty-engine/src/fee-table.ts` needs `mpf_informal` in `FEES`, plus an optional `amount` with `rate` made optional for that fee. That is task 1's code. `packages/duty-engine/src/fee-table.test.ts` also needs the task 6 change.
