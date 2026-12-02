@@ -1,6 +1,6 @@
 # Kiro run transcripts
 
-This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 and 2026-12-02 (runs 04 to 33), the runs in which two custom Kiro agents built F27, F28 and F29, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
+This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 and 2026-12-02 (runs 04 to 39), the runs in which two custom Kiro agents built F27, F28 and F29, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
 
 ## Unedited
 
@@ -116,6 +116,17 @@ After run 29 timed out, the prompts got shorter and name the few files to read.
 | [31](31-demo-polish-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/31-demo-polish-spec.txt)"` | F31 spec: the MPF row read twice is not a confirm step, the amount in dispute, rows that wrap, the approval card's sources line, one source chip. |
 | [32](32-demo-polish-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/32-demo-polish-tests.txt)"` | F31: two test files, failing first. |
 | [33](33-demo-polish-code.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/33-demo-polish-code.txt)"` | F31 code; its tests and typecheck pass, it ticks tasks 1 to 5 and lists the 14 older tests the spec changed, without touching them. |
+
+## Runs of 2026-12-02: F32 courier hero
+
+| Run | Command | What it shows |
+|---|---|---|
+| [34](34-agents-for-f32.txt) | `kiro-cli chat --no-interactive --model claude-sonnet-5.5 --trust-tools=fs_read,fs_write "$(cat docs/kiro-runs/prompts/34-agents-for-f32.txt)"` | Kiro points both agents at F32. |
+| [35](35-courier-hero-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/35-courier-hero-spec.txt)"` | F32 spec: the informal-entry MPF in the engine, the courier invoice as the lead. |
+| [36](36-courier-hero-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/36-courier-hero-tests.txt)"` | Kiro writes the engine test, holds back the app test to ask, and its one test command is refused because it added a pipe. |
+| [37](37-courier-hero-app-test.txt) | same, prompt 37 | The cut-down task: the app test alone. |
+| [38](38-courier-hero-engine.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/38-courier-hero-engine.txt)"` | F32 engine: `mpf_informal` in the fee table and `computeInformalMpf`. |
+| [39](39-courier-hero-app.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/39-courier-hero-app.txt)"` | F32 app code; it says its R5 test asks for digits a draft never holds, and lists the older tests the hero changed. |
 
 ## What this folder does not show
 
