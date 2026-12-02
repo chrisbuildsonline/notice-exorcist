@@ -63,6 +63,11 @@ for (const [vp, size] of [
     if (vp === '390') await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await approveBox(page).check();
     await expect(ritual(page)).toHaveAttribute('data-ritual', 'playing');
+    // phone: the sticky approve bar steps aside while the moment plays, and the first seal is brought into view
+    if (vp === '390') {
+      await expect(page.getByTestId('thumb-bar')).toBeHidden();
+      await expect(ritual(page).locator('[data-seal]').first()).toBeInViewport();
+    }
     expect(await inSeance(page)).toBe(true);
     await expect(seals(page)).toHaveCount(expected);
     await expect(ritual(page).getByTestId('ghost')).toHaveCount(1);
@@ -82,6 +87,8 @@ for (const [vp, size] of [
 
     // settled: the ghost is gone, the seals stay clear of every figure, the summary says what happened
     await expect(ritual(page)).toHaveAttribute('data-ritual', 'settled', { timeout: 5_000 });
+    // phone: once settled, "Total off by" is on screen, above the bar that comes back
+    if (vp === '390') await expect(ritual(page).getByRole('status')).toBeInViewport();
     await expect(ritual(page).getByTestId('ghost')).toHaveCount(0);
     await expect(seals(page)).toHaveCount(expected);
     await expect(ritual(page).getByRole('status')).toContainText(`${expected === 1 ? '1 line' : `${expected} lines`} sealed into your reply.`);
