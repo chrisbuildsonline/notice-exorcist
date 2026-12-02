@@ -25,11 +25,10 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/courier-hero/requirements.md",
-        ".kiro/specs/courier-hero/design.md",
-        ".kiro/specs/courier-hero/tasks.md",
-        "packages/duty-engine/src/mpf-informal.test.ts",
-        "apps/web/lib/courier-hero.test.tsx"
+        ".kiro/specs/judge-ready/requirements.md",
+        ".kiro/specs/judge-ready/design.md",
+        ".kiro/specs/judge-ready/tasks.md",
+        "apps/web/lib/judge-ready.test.tsx"
       ],
       "deniedPaths": [
         "test/**",
@@ -56,7 +55,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run mpf-informal\\.test courier-hero\\.test$",
+        "^bunx vitest run judge-ready\\.test$",
         "^bun run typecheck$"
       ],
       "deniedCommands": [],
@@ -79,11 +78,10 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/courier-hero/requirements.md",
-          ".kiro/specs/courier-hero/design.md",
-          ".kiro/specs/courier-hero/tasks.md",
-          "packages/duty-engine/src/mpf-informal.test.ts",
-          "apps/web/lib/courier-hero.test.tsx"
+          ".kiro/specs/judge-ready/requirements.md",
+          ".kiro/specs/judge-ready/design.md",
+          ".kiro/specs/judge-ready/tasks.md",
+          "apps/web/lib/judge-ready.test.tsx"
         ],
         "effect": "allow"
       },
@@ -116,7 +114,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run mpf-informal.test courier-hero.test",
+          "bunx vitest run judge-ready.test",
           "bun run typecheck"
         ],
         "effect": "allow"
