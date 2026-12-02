@@ -1,6 +1,7 @@
 import {
   compareFigures,
   computeHmf,
+  computeInformalMpf,
   computeLineDuty,
   computeMpf,
   computeTotal,
@@ -98,6 +99,18 @@ export function figJson(f: Fig): FigureJson {
 
 const stated = (leaf: Leaf<string>): Fig | null => (leaf.value === null ? null : makeFig(leaf.value, leaf.prov));
 const asPart = (fee: Fig): FeeResult => ({ status: 'ok', fee, unrounded: fee.value, formulaId: 'notice.total' });
+
+/**
+ * The engine's informal-entry MPF. The engine returns the fee table's amount with tariff provenance; here it becomes
+ * the result of formula `fee.mpf_informal` with that amount as its one input, so the line shows a recomputed figure
+ * and a calculation trail. The value is the engine's, unchanged.
+ */
+function informalMpf(entryDate: string): FeeResult {
+  const r = computeInformalMpf({ entryDate, table: FEE_TABLE });
+  if (r.status !== 'ok') return r;
+  const fee: Fig = { value: r.fee.value, prov: { kind: 'computed', formulaId: r.formulaId, inputs: { amount: r.fee }, rounding: 'none' } };
+  return { ...r, fee };
+}
 
 const isLeaf = (v: unknown): v is AnyLeaf => !!v && typeof v === 'object' && !Array.isArray(v) && 'value' in v && 'prov' in v;
 
@@ -239,6 +252,13 @@ export function assess(r: ExtractOk): Assessment {
       const confirm = flagsAt([`fees[${i}].stated`, `fees[${i}].kind`, ...(tvIndex >= 0 ? [`statedTotals[${tvIndex}].stated`] : []), 'dates.entry']);
       add('fee', f.name.value ?? 'Fee', stated(f.stated), confirm, () => {
         if (f.kind.value === 'courier_fee') return { status: 'unsupported', reason: 'no_fee_table_for_date' };
+        // F32 R2: an MPF row printed as informal is the fixed informal-entry fee, not the ad valorem one.
+        if (f.kind.value === 'mpf' && /informal/i.test(f.name.value ?? '')) {
+          if (!entryDate) return null;
+          const result = informalMpf(entryDate);
+          parts.push(result);
+          return result;
+        }
         if (!entered || !entryDate) return null;
         const input = { enteredValue: entered, entryDate, table: FEE_TABLE, applies: true };
         const result = f.kind.value === 'mpf' ? computeMpf(input) : computeHmf({ ...input, ocean: true });

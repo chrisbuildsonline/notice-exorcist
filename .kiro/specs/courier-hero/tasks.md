@@ -12,15 +12,15 @@ Tasks 1 to 6 are open. Tasks 1 to 5 are done by the agents; task 6 is done by a 
   - Test first: `packages/duty-engine/src/mpf-informal.test.ts`. The fee table has one `mpf_informal` entry with amount 2.77 and no rate, and both R1.2 quotes appear in `data/sources/fy2027-user-fees-notice.txt`. `computeInformalMpf` for 2026-10-14 returns 2.77 with `tariff` provenance and formula id `fee.mpf_informal`. For 2026-09-30 it returns unsupported `no_fee_table_for_date`. It is exported from `src/index.ts`.
   - Then change `data/fees.json`, `src/fee-table.ts`, `src/fees.ts` and `src/index.ts` (design 1, 2).
   - Covers R1.1 to R1.5.
-- [ ] 2. [integration] Assessment picks the informal fee.
+- [x] 2. [integration] Assessment picks the informal fee.
   - Test first: `apps/web/lib/courier-hero.test.tsx`. In a fresh store from `apps/web/lib/test-env.ts`, file the recorded courier and let it settle. Its MPF line has formula id `fee.mpf_informal`, computed 2.77, stated 34.58, and is flagged. The three duty lines are not flagged. The total is 170.51, direction `'over'`, difference 31.81. The Form 29's MPF still uses `computeMpf`.
   - Then change `apps/web/lib/assess.ts` (design 3).
   - Covers R2.1 to R2.3.
-- [ ] 3. [integration] Specimen order.
+- [x] 3. [integration] Specimen order.
   - Test first: more cases in `apps/web/lib/courier-hero.test.tsx`. `SPECIMENS` ids are `specimen-3-courier`, `specimen-2-form29`, `specimen-1-form28` in that order. `specimenStake` uses the courier, with stated 202.32 and computed 170.51.
   - Then change `apps/web/lib/db.ts` (design 4).
   - Covers R3.1, R3.2.
-- [ ] 4. [integration] The stake names the courier invoice.
+- [x] 4. [integration] The stake names the courier invoice.
   - Test first: more cases in `apps/web/lib/courier-hero.test.tsx`. The `StakeHero` and `SpecimenCard` markup for the courier stake has `Specimen courier duty invoice`, `The invoice bills`, `Recomputed:`, the R4.3 coverage sentence and the R4.4 why sentence, and not `CBP Form 29`.
   - Then change `apps/web/components/StakeHero.tsx` and `apps/web/components/SpecimenCard.tsx` (design 5).
   - Covers R4.1 to R4.4.

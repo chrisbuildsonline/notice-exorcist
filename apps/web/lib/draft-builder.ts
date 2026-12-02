@@ -41,17 +41,28 @@ const NAMES: Record<string, string> = {
 
 export type FeeBasis = {
   fee: string;
-  rateText: string;
+  /** The rate the engine applied, verbatim; null for a fixed fee (F32, `fee.mpf_informal`). */
+  rateText: string | null;
   source: string;
   href?: string;
   fiscalYear: string | null;
   decision: string | null;
   minimum: CalcInput | null;
   maximum: CalcInput | null;
+  /** F32: the fixed amount from the fee table for an informal-entry MPF, else null. */
+  amount: CalcInput | null;
 };
+
+const fiscalYearOf = (source: string) => source.match(/Fiscal Year (\d{4})/)?.[1]?.replace(/^/, 'FY ') ?? null;
+const decisionOf = (source: string) => /CBP Dec\. \d+-\d+/.exec(source)?.[0] ?? null;
 
 /** F30: what a fee line's calculation applied: its rate, fee table, fiscal year, CBP decision and limits. Null for a duty line. */
 export function feeBasis(calc: Calc | null): FeeBasis | null {
+  // F32: the informal-entry MPF is a fixed amount from the fee table, with no rate
+  const fixed = calc?.formulaId === 'fee.mpf_informal' ? calc.inputs.find((x) => x.key === 'amount' && x.kind === 'money') : undefined;
+  if (fixed) {
+    return { fee: 'MPF', rateText: null, source: fixed.source, fiscalYear: fiscalYearOf(fixed.source), decision: decisionOf(fixed.source), minimum: null, maximum: null, amount: fixed };
+  }
   if (!calc?.formulaId.startsWith('fee.') || !calc.rate) return null;
   const money = (key: string) => calc.inputs.find((x) => x.key === key && x.kind === 'money') ?? null;
   return {
@@ -59,10 +70,11 @@ export function feeBasis(calc: Calc | null): FeeBasis | null {
     rateText: calc.rate.text,
     source: calc.rate.source,
     ...(calc.rate.href ? { href: calc.rate.href } : {}),
-    fiscalYear: calc.rate.source.match(/Fiscal Year (\d{4})/)?.[1]?.replace(/^/, 'FY ') ?? null,
-    decision: /CBP Dec\. \d+-\d+/.exec(calc.rate.source)?.[0] ?? null,
+    fiscalYear: fiscalYearOf(calc.rate.source),
+    decision: decisionOf(calc.rate.source),
     minimum: money('minimum'),
     maximum: money('maximum'),
+    amount: null,
   };
 }
 
@@ -145,6 +157,15 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
     const parts = [`${lineName(l)}: the notice states ${l.calc.formulaId.startsWith('fee.') ? 'a fee' : 'duty'} of ${fig(`${key}.stated`, l.stated)}${box(l.stated.source)}.`];
     const entered = l.calc.inputs.find((x) => x.key === 'enteredValue' && x.kind === 'money');
     const fee = feeBasis(l.calc);
+    if (fee?.amount) {
+      // F32: a fixed fee is stated from the fee table, cited as such, with no rate
+      const table = `the ${fee.fiscalYear ? `${fee.fiscalYear} ` : ''}fee table${fee.decision ? ` (${fee.decision})` : ''}${cite({ kind: 'fee', label: fee.source })}`;
+      parts.push(
+        `Under ${table}, the ${fee.fee} for an informal entry, automated and not prepared by CBP personnel, is a fixed ${fig(`${key}.amount`, fee.amount)}, ${gap(l.direction)} ${fig(`${key}.difference`, l.difference)}.`,
+      );
+      body.push(parts.join(' '));
+      return;
+    }
     if (fee && entered) {
       // F30: a fee is checked against its fee table, cited as such, with the limit the engine applied
       const table = `the ${fee.fiscalYear ? `${fee.fiscalYear} ` : ''}fee table${fee.decision ? ` (${fee.decision})` : ''}${cite({ kind: 'fee', label: fee.source, ...(fee.href ? { href: fee.href } : {}) })}`;
