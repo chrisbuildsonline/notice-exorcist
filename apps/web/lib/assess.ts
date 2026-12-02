@@ -332,6 +332,17 @@ export function assess(r: ExtractOk): Assessment {
       if (checked?.use && line.computed) line.computed = { ...line.computed, rate: { value: checked.use.rate.raw, prov: 'tariff', source: checked.use.source } };
     });
 
+    // The engine takes the unit with the quantity but its trail keeps only numbers: name the printed unit on each
+    // quantity and per-unit rate, so a trail never reads '4340' without 'kg'.
+    n.lines.forEach((l, i) => {
+      const calc = items[i]?.line.calc;
+      const unit = l.unit.value;
+      if (!calc || !unit) return;
+      for (const input of calc.inputs) {
+        if (input.kind === 'quantity' && input.text && !input.text.endsWith(unit)) input.text = `${input.text} ${unit}`;
+        if (input.kind === 'rate' && (input.key === 'centsPerUnit' || input.key === 'dollarsPerUnit') && input.text && !input.text.includes('/')) input.text = `${input.text}/${unit}`;
+      }
+    });
     const tvIndex = n.statedTotals.findIndex((t) => t.name.value === 'Total entered value');
     const totalValue = n.statedTotals[tvIndex];
     const entered = totalValue ? stated(totalValue.stated) : null;
