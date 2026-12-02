@@ -1,4 +1,5 @@
 import {
+  computeInformalMpf,
   computeLineDuty,
   computeMpf,
   D,
@@ -129,18 +130,18 @@ describe('specimen 3 (courier duty invoice)', () => {
     for (const l of s.lines) expect(l.dutyStated, `line ${l.n}`).toBe(lineDuty(s, l));
   });
 
-  it('stated MPF disagrees with the engine by at least $1.00 and expectedFee is the engine figure', () => {
-    const engine = mpf(s);
-    expect(mpfFee.stated).not.toBe(engine);
-    expect(mpfFee.expectedFee).toBe(engine);
-    expect(atLeastOneDollar(mpfFee.stated, engine)).toBe(true);
+  it('the MPF is printed as an informal entry, on a shipment of 2,500 or less (19 CFR 143.21(a))', () => {
+    expect(mpfFee.name).toMatch(/informal/i);
+    expect(Number(totalEnteredValue(s))).toBeLessThanOrEqual(2500);
   });
 
-  it('the planted MPF is the clamp case: the engine figure is the fee-table minimum or maximum', () => {
-    const r = computeMpf({ enteredValue: stated(s, totalEnteredValue(s)), entryDate: s.dates.entry, table: FEE_TABLE, applies: true });
-    if (r.status !== 'ok') throw new Error(r.status);
-    const { minimum, maximum } = r.fee.prov.kind === 'computed' ? r.fee.prov.inputs : {};
-    expect([minimum?.value.toFixed(2), maximum?.value.toFixed(2)]).toContain(r.fee.value.toFixed(2));
+  it('the planted MPF is the formal-entry minimum; expectedFee is the FY 2027 informal-entry MPF from the engine', () => {
+    const informal = computeInformalMpf({ entryDate: s.dates.entry, table: FEE_TABLE });
+    if (informal.status !== 'ok') throw new Error(informal.status);
+    expect(mpfFee.expectedFee).toBe(informal.fee.value.toFixed(2));
+    expect(atLeastOneDollar(mpfFee.stated, mpfFee.expectedFee!)).toBe(true);
+    // what the courier charged is the formal-entry clamp: the minimum, for this value
+    expect(mpfFee.stated).toBe(mpf(s));
   });
 
   it('never hands the courier fee to the engine and claims no engine figure for it', () => {

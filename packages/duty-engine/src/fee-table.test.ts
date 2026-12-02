@@ -19,6 +19,7 @@ describe('loadFeeTable', () => {
       'mpf 2024-10-01..2025-09-30',
       'mpf 2025-10-01..2026-09-30',
       'mpf 2026-10-01..2027-09-30',
+      'mpf_informal 2026-10-01..2027-09-30',
       'hmf 2024-10-01..2027-09-30',
     ]);
   });
@@ -71,7 +72,10 @@ describe('fees.json against its sources', () => {
 
   it.each(fees.entries.map((e) => [`${e.fee} ${e.effectiveFrom}`, e] as const))('%s: rate, minimum and maximum each appear in a quote', (_, e) => {
     const quoted = e.quotes.join(' ');
-    expect(quoted).toContain(`${e.rate} percent`);
+    // a fixed fee (mpf_informal) has an amount, not a rate
+    const { amount } = e as { amount?: string };
+    if (amount !== undefined) expect(quoted).toContain(amount);
+    else expect(quoted).toContain(`${e.rate} percent`);
     const { minimum, maximum } = e as { minimum?: string; maximum?: string };
     if (minimum !== undefined) expect(e.quotes.some((q) => q.includes('Minimum') && q.includes(minimum))).toBe(true);
     if (maximum !== undefined) expect(e.quotes.some((q) => q.includes('Maximum') && q.includes(maximum))).toBe(true);

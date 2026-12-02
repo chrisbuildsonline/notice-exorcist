@@ -11,7 +11,8 @@ const QUOTES = [
   'set forth in this notice for Fiscal Year 2027 are required as of October 1, 2026.',
   '(a)(10)(C)(i)......................... (b)(2)(i)................ Fee: Informal Entry or 2.77 Release; Automated and Not Prepared by CBP Personnel.',
 ];
-const SOURCE = 'data/sources/fy2027-user-fees-notice.txt';
+// localCopy is relative to data/, as for every other entry (fee-table.ts); fixed by Claude Code after run 36.
+const SOURCE = 'sources/fy2027-user-fees-notice.txt';
 
 type Entry = { fee: string; amount?: string; rate?: string; localCopy?: string; quotes: string[]; effectiveFrom: string; effectiveTo: string };
 type Result =
@@ -38,7 +39,8 @@ describe('the mpf_informal fee table entry', () => {
   it('quotes the saved source verbatim', () => {
     const row = (fees.entries as unknown as Entry[]).find((e) => e.fee === 'mpf_informal');
     expect(row?.quotes).toEqual(expect.arrayContaining(QUOTES));
-    const text = readFileSync(new URL(`../${SOURCE}`, import.meta.url), 'utf8');
+    // the saved table wraps a row over three lines, so whitespace is normalized, as fee-table.test.ts does
+    const text = readFileSync(new URL(`../data/${SOURCE}`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
     for (const q of QUOTES) expect(text).toContain(q);
   });
 });

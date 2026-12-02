@@ -172,11 +172,11 @@ exports[`committed specimens > specimen-3-courier.fields.json equals serialize(s
   "entryNumber": "ZZ9-0431962-4",
   "fees": [
     {
-      "expectedFee": "34.58",
+      "expectedFee": "2.77",
       "kind": "mpf",
-      "name": "Merchandise Processing Fee",
+      "name": "Merchandise Processing Fee (informal entry)",
       "plantedError": true,
-      "stated": "7.55"
+      "stated": "34.58"
     },
     {
       "kind": "courier_fee",
@@ -223,7 +223,7 @@ exports[`committed specimens > specimen-3-courier.fields.json equals serialize(s
     }
   ],
   "notes": [
-    "The MPF is a planted error: it is the ad valorem percentage of the total entered value, without the fee-table minimum.",
+    "The MPF is a planted error: the formal-entry minimum charged on an informal entry, where the FY 2027 informal-entry MPF is 2.77.",
     "The duty disbursement fee is the courier’s own charge, not a government fee. The duty engine has no formula for it.",
     "Total payable is the arithmetic sum of the stated line duties, the stated MPF and the duty disbursement fee."
   ],
@@ -237,7 +237,7 @@ exports[`committed specimens > specimen-3-courier.fields.json equals serialize(s
     },
     {
       "name": "Total payable",
-      "stated": "175.29"
+      "stated": "202.32"
     }
   ]
 }
