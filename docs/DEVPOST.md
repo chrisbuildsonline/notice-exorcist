@@ -18,12 +18,12 @@ All accuracy and duty results are in-sample: they come from the three bundled sp
 - **IDE hooks** (`.kiro/hooks/`): four file-edit hooks that ask the agent to check, not fix: `engine-property-tests`, `ui-money-literals`, `spec-task-has-test` and `refresh-fixture-index`. They advise; nothing is blocked. `test/kiro-config.test.ts` checks every hook's shape and that its file patterns match real paths.
 - **MCP** (`.kiro/settings/mcp.json`): registers tariff-mcp, our stdio server with five tools: `lookup_tariff`, `search_rulings`, `explain_rate`, `calculate_duty` and `line_candidates`. Kiro used it to look up real schedule lines and compute line duties with the real engine. `calculate_duty` always asks for approval; a test fails if it is auto-approved.
 
-Who built what, counted by `git blame` at commit fb56fa9 with `bun scripts/who-built-what.ts`:
+Who built what, counted by `git blame` at commit 76e2305 with `bun scripts/who-built-what.ts`:
 
 | Who | Specs and steering | Code | Tests | Docs | Total | Share |
 |---|---:|---:|---:|---:|---:|---:|
-| Kiro (kiro-cli) | 6207 | 1669 | 5217 | 0 | 13093 | 31% |
-| Claude Code | 0 | 11098 | 15983 | 883 | 27964 | 67% |
+| Kiro (kiro-cli) | 6297 | 1759 | 5412 | 0 | 13468 | 32% |
+| Claude Code | 0 | 11227 | 16026 | 883 | 28136 | 67% |
 | Magic UI (installed, adapted) | 0 | 598 | 0 | 0 | 598 | 1% |
 | Human | 0 | 0 | 0 | 0 | 0 | 0% |
 
