@@ -3,6 +3,7 @@ import { computeTotal, type FeeResult, makeFig } from '@notice-exorcist/duty-eng
 import { extractNotice } from '@notice-exorcist/notice-extract';
 import { type AssessedLine, type Assessment, assess, type FigureJson, figJson, type Totals } from './assess';
 import { SPECIMENS } from './db';
+import { type FeeBasis, feeBasis } from './draft-builder';
 import { extractConfig, fixturesDir } from './intake';
 import { type NoticeView, specimenDate } from './notice-view';
 
@@ -69,7 +70,10 @@ export function specimenPreview(): Promise<Assessment | null> {
  */
 export type SpecimenStake = {
   totals: Pick<Totals, 'name' | 'statedTotal' | 'computedTotal' | 'difference' | 'direction'>;
-  line: Pick<AssessedLine, 'label' | 'description' | 'hts' | 'rateText' | 'stated' | 'computed' | 'difference' | 'direction'>;
+  line: Pick<AssessedLine, 'label' | 'description' | 'hts' | 'rateText' | 'stated' | 'computed' | 'difference' | 'direction'> & {
+    /** F30: for a fee line, the rate, fee table and limits the engine applied; null for a duty line. */
+    fee: FeeBasis | null;
+  };
   respondBy: string | null;
 };
 
@@ -86,7 +90,7 @@ export async function specimenStake(now: number = Date.now()): Promise<SpecimenS
     if (!l || !t.statedTotal || !t.computedTotal || !t.difference) return null;
     return {
       totals: { name: t.name, statedTotal: t.statedTotal, computedTotal: t.computedTotal, difference: t.difference, direction: t.direction },
-      line: { label: l.label, description: l.description, hts: l.hts, rateText: l.rateText, stated: l.stated, computed: l.computed, difference: l.difference, direction: l.direction },
+      line: { label: l.label, description: l.description, hts: l.hts, rateText: l.rateText, stated: l.stated, computed: l.computed, difference: l.difference, direction: l.direction, fee: feeBasis(l.calc) },
       respondBy: r.notice.dates.responseDeadline.value,
       noticeDate: r.notice.dates.notice.value,
     };

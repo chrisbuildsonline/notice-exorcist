@@ -1,4 +1,5 @@
 import type { AssessedLine, FigureJson } from './assess';
+import type { Calc, CalcInput } from './calc';
 import { type Citation, citeToken, type DraftContent, figToken, type ProvRef, segments } from './draft';
 import type { NoticeView } from './notice-view';
 import type { HtsCandidate, RulingRef } from './tariff';
@@ -37,6 +38,36 @@ const NAMES: Record<string, string> = {
   cbp_form_29: 'Notice of Action (CBP Form 29)',
   courier_duty_invoice: 'duty invoice',
 };
+
+export type FeeBasis = {
+  fee: string;
+  rateText: string;
+  source: string;
+  href?: string;
+  fiscalYear: string | null;
+  decision: string | null;
+  minimum: CalcInput | null;
+  maximum: CalcInput | null;
+};
+
+/** F30: what a fee line's calculation applied: its rate, fee table, fiscal year, CBP decision and limits. Null for a duty line. */
+export function feeBasis(calc: Calc | null): FeeBasis | null {
+  if (!calc?.formulaId.startsWith('fee.') || !calc.rate) return null;
+  const money = (key: string) => calc.inputs.find((x) => x.key === key && x.kind === 'money') ?? null;
+  return {
+    fee: calc.formulaId === 'fee.hmf' ? 'HMF' : 'MPF',
+    rateText: calc.rate.text,
+    source: calc.rate.source,
+    ...(calc.rate.href ? { href: calc.rate.href } : {}),
+    fiscalYear: calc.rate.source.match(/Fiscal Year (\d{4})/)?.[1]?.replace(/^/, 'FY ') ?? null,
+    decision: /CBP Dec\. \d+-\d+/.exec(calc.rate.source)?.[0] ?? null,
+    minimum: money('minimum'),
+    maximum: money('maximum'),
+  };
+}
+
+/** 19 CFR 174.12: a protest is filed within 180 days of liquidation. */
+const PROTEST = { kind: 'regulation', label: '19 CFR 174.12 · Time for filing protests', href: 'https://www.ecfr.gov/current/title-19/chapter-I/part-174/subpart-B/section-174.12' } as const;
 
 /** A reply makes sense once a line disagrees with duty-engine and no flagged value is waiting for the user. */
 export function canDraft(v: NoticeView): boolean {
@@ -113,6 +144,20 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
     const key = `line${i + 1}`;
     const parts = [`${lineName(l)}: the notice states ${l.calc.formulaId.startsWith('fee.') ? 'a fee' : 'duty'} of ${fig(`${key}.stated`, l.stated)}${box(l.stated.source)}.`];
     const entered = l.calc.inputs.find((x) => x.key === 'enteredValue' && x.kind === 'money');
+    const fee = feeBasis(l.calc);
+    if (fee && entered) {
+      // F30: a fee is checked against its fee table, cited as such, with the limit the engine applied
+      const table = `the ${fee.fiscalYear ? `${fee.fiscalYear} ` : ''}fee table${fee.decision ? ` (${fee.decision})` : ''}${cite({ kind: 'fee', label: fee.source, ...(fee.href ? { href: fee.href } : {}) })}`;
+      const limits =
+        fee.minimum && fee.maximum
+          ? `, at least ${fig(`${key}.minimum`, fee.minimum)} and at most ${fig(`${key}.maximum`, fee.maximum)}`
+          : '';
+      parts.push(
+        `Under ${table}, the ${fee.fee} is ${fee.rateText} of the entered value of ${fig(`${key}.enteredValue`, entered)}${limits}, which gives ${fig(`${key}.computed`, l.computed)}, ${gap(l.direction)} ${fig(`${key}.difference`, l.difference)}.`,
+      );
+      body.push(parts.join(' '));
+      return;
+    }
     const rate = l.calc.rate;
     const basis = rate
       ? `the ${rate.text} rate ${rate.prov === 'stated' ? `printed on the notice${box(rate.source)}` : `in the tariff${cite({ kind: 'hts', label: rate.source, ...(rate.href ? { href: rate.href } : {}) })}`}`
@@ -144,7 +189,17 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
   const p = { ...(over ? DISPUTE : DEFAULTS), ...checkPhrasing(phrasing, new Set(figures.map((f) => f.id))) };
   const name = NAMES[v.kind ?? ''] ?? 'notice';
   const entry = v.header?.entryNumber;
-  const opening = `We are writing about the ${name}${entry ? ` for entry ${entry}` : ''}${cite({ kind: 'notice', label: `${v.title}${entry ? `, entry ${entry}` : ''}` })}. ${p.opening}`;
+  // F30: where the reply goes. A Form 29 is answered in writing by its response date; a courier invoice is disputed
+  // with the courier.
+  const route =
+    v.kind === 'cbp_form_29'
+      ? ' This is our written response to the Notice of Action, sent by the response date it gives.'
+      : v.kind === 'courier_duty_invoice'
+        ? ' This is a billing dispute with the courier that issued it.'
+        : '';
+  const opening = `We are writing about the ${name}${entry ? ` for entry ${entry}` : ''}${cite({ kind: 'notice', label: `${v.title}${entry ? `, entry ${entry}` : ''}` })}.${route} ${p.opening}`;
+  if (v.kind === 'cbp_form_29' && over)
+    body.push(`If the entry is liquidated as proposed, we will protest the liquidation on CBP Form 19 under 19 CFR Part 174, within 180 days of liquidation${cite(PROTEST)}.`);
 
   // The opening cites the notice first, so number the citations in order of first use.
   const paragraphs = [v.kind === 'courier_duty_invoice' ? 'Hello,' : 'Dear Officer,', opening, ...body, p.closing];

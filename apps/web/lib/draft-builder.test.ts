@@ -103,7 +103,7 @@ describe('buildDraft', () => {
     expect(byId.get('total.stated')).toMatchObject({ value: '17519.09', prov: 'stated' });
     expect(byId.get('total.computed')).toMatchObject({ value: '17151.72', prov: 'computed' });
     const sources = citeIds(fee[0]!).map((id) => d.citations.find((c) => c.id === id)!);
-    expect(sources.find((c) => c.kind === 'hts')).toMatchObject({ href: expect.stringContaining('govinfo.gov'), label: expect.stringContaining('Federal Register') });
+    expect(sources.find((c) => c.kind === 'fee')).toMatchObject({ href: expect.stringContaining('govinfo.gov'), label: expect.stringContaining('Federal Register') });
     expect(sources.find((c) => c.kind === 'notice')?.label).toMatch(/^Notice, page \d/);
   });
 

@@ -12,6 +12,13 @@ const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en
 export function StakeHero({ stake }: { stake: SpecimenStake }) {
   const { totals: t, line: l } = stake;
   const less = t.direction === 'under';
+  const fee = l.fee;
+  // F30: say exactly what was recomputed, and what was not
+  const covers = `Recomputed from the line duties at the rates printed on the notice${fee?.fiscalYear ? ` and the ${fee.fee} from the ${fee.fiscalYear} fee table` : ''}. Section 301, Chapter 99, AD/CVD and other additional duties are not checked.`;
+  const what =
+    fee && fee.maximum && l.direction === 'over'
+      ? `It charges a ${l.label} of ${figureAmount(l.stated!)}, ${fee.rateText} of the entered value with no cap; the ${fee.fiscalYear ?? ''} fee table caps it at ${figureAmount(fee.maximum)}${fee.decision ? ` (${fee.decision})` : ''}. `
+      : `On line 1${l.description ? `, ${l.description.toLowerCase()}` : ''} at ${l.rateText}, it prints ${figureAmount(l.stated!)} where the rate gives ${figureAmount(l.computed!)}. `;
   return (
     <div data-testid="stake" className="min-w-0">
       <p className="text-label uppercase text-text-muted">
@@ -20,16 +27,19 @@ export function StakeHero({ stake }: { stake: SpecimenStake }) {
       <h2 className="sr-only">What this notice gets wrong</h2>
       <div className="mt-3 space-y-1 text-[30px] leading-[38px] font-semibold tracking-tight md:text-[44px] md:leading-[52px]">
         <p data-testid="stake-stated" className="flex flex-wrap items-baseline gap-x-3">
-          <span className="text-text-secondary">The notice says</span>
+          <span className="text-text-secondary">The notice bills</span>
           <Figure {...t.statedTotal!} size="lg" plain tick />
         </p>
         <p data-testid="stake-computed" className="flex flex-wrap items-baseline gap-x-3">
-          <span className="text-text-secondary">The tariff says</span>
+          <span className="text-text-secondary">Recomputed:</span>
           <Figure {...t.computedTotal!} size="lg" plain tick />
         </p>
       </div>
-      <p data-testid="stake-why" className="mt-5 max-w-xl text-body text-text-secondary">
-        {`${less ? `The notice comes up ${figureAmount(t.difference!)} short.` : `The notice overcharges you ${figureAmount(t.difference!)}.`} On line 1${l.description ? `, ${l.description.toLowerCase()}` : ''} at ${l.rateText}, it prints ${figureAmount(l.stated!)} where the rate gives ${figureAmount(l.computed!)}. `}
+      <p data-testid="stake-covers" className="mt-3 max-w-xl text-caption text-text-muted">
+        {covers}
+      </p>
+      <p data-testid="stake-why" className="mt-4 max-w-xl text-body text-text-secondary">
+        {`${less ? `The notice comes up ${figureAmount(t.difference!)} short.` : `The notice overcharges you ${figureAmount(t.difference!)}.`} ${what}`}
         {less
           ? 'A small importer replying by the due date has to know which number is right. Notice Exorcist recomputes every line in code and drafts the cited reply you approve.'
           : 'A small importer has until the due date to dispute it and ask for the difference back. Notice Exorcist recomputes every line in code and drafts the cited dispute you approve.'}

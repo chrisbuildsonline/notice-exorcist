@@ -50,11 +50,16 @@ export function uncheckedCaption(a: Pick<Assessment, 'lines'>): string | null {
 // "ending 5187", not "…5187": CSS truncation adds its own ellipsis.
 const last4 = (s: string | null) => (s ? `ending ${s.replace(/\D/g, '').slice(-4)}` : 'unknown');
 
-function summary(r: Extract<ExtractResult, { ok: true }>): string {
+function summary(r: Extract<ExtractResult, { ok: true }>, a: Assessment): string {
   const n = r.notice;
   const lines = `${n.lines.length} ${n.lines.length === 1 ? 'line' : 'lines'}`;
   if (n.kind === 'cbp_form_28') return `Asks for ${n.informationRequested.length} items · Entry ${last4(n.entryNumber.value)}`;
-  if (n.kind === 'cbp_form_29') return `Rate advance on ${lines} · Entry ${last4(n.entryNumber.value)}`;
+  if (n.kind === 'cbp_form_29') {
+    // F30: how many figures disagree, fees included, so 'on 4 lines' never reads as 4 wrong lines
+    const off = a.lines.filter((l) => l.state === 'disagrees').length;
+    const figures = off === 0 ? '' : ` · ${off} ${off === 1 ? 'figure disagrees' : 'figures disagree'}`;
+    return `Rate advance on ${lines}${figures} · Entry ${last4(n.entryNumber.value)}`;
+  }
   return `${n.courier.name.value ?? 'Courier'} · duty and fees, ${lines}`;
 }
 
@@ -90,5 +95,6 @@ export function noticeView(row: NoticeRow, confirmations: Confirmation[] = []): 
   const header = { entryNumber: n.entryNumber.value, noticeDate: moved(n.dates.notice.value), respondBy: moved(n.dates.responseDeadline.value), datesMoved: specimen };
   // From the stored meta only. The meta is read as StoredMeta, since a manual notice stores provider `manual`.
   const reading = readingOf(read.meta as StoredMeta);
-  return { ...base, title: TITLES[n.kind] ?? n.kind, summary: summary(r), header, assessment: assess(r), ...(reading ? { reading } : {}) };
+  const assessment = assess(r);
+  return { ...base, title: TITLES[n.kind] ?? n.kind, summary: summary(r, assessment), header, assessment, ...(reading ? { reading } : {}) };
 }

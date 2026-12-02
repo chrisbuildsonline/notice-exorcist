@@ -11,13 +11,12 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '
 
 // item 4, the first 10 seconds: the landing's stake, built from the specimen's real reading and the engine
 describe('StakeHero', () => {
-  it("says the notice's printed duty, the engine's, the gap, line 1 and the reply date, each figure with its tag", async () => {
+  it("says the notice's printed total, the engine's, the gap and the reply date, each figure with its tag", async () => {
     const html = renderToStaticMarkup(<StakeHero stake={(await specimenStake(Date.parse('2026-12-02T10:00:00Z')))!} />);
     const t = text(html);
-    expect(t).toMatch(/The notice says \$1,037\.52 .*stated/);
-    expect(t).toMatch(/The tariff says \$706\.32 .*computed/);
-    expect(t).toContain('The notice overcharges you $331.20.');
-    expect(t).toContain('at 9.2%, it prints $774.18 where the rate gives $442.98.');
+    expect(t).toMatch(/The notice bills \$17,519\.09 .*stated/);
+    expect(t).toMatch(/Recomputed: \$17,151\.72 .*computed/);
+    expect(t).toContain('The notice overcharges you $367.37.');
     expect(t).toContain('dispute it and ask for the difference back');
     expect(t).toContain('reply due 19 Dec 2026');
   });
@@ -45,7 +44,9 @@ describe('Figure, plain and ticking', () => {
   it('tick: the server renders the final amount, read once by screen readers; the counting digits are hidden', () => {
     const html = renderToStaticMarkup(<Figure value="706.32" prov="computed" source="duty-engine total.sum" tick />);
     expect(html).toContain('<span class="sr-only">$706.32</span>');
-    expect(html).toMatch(/<span aria-hidden="true">\$<span class="[^"]*tabular-nums[^"]*">706\.32<\/span><\/span>/);
+    // the visible digits are drawn by CSS from data-v, so the amount is in the text once
+    expect(html).toMatch(/<span aria-hidden="true"><span data-v="\$706\.32" class="[^"]*ticker[^"]*"><\/span><\/span>/);
+    expect(text(html).match(/706\.32/g)).toHaveLength(1);
   });
 
   it('tick on a negative amount draws it as usual, without the ticker', () => {
@@ -61,6 +62,6 @@ describe('Magic UI parts are still on the server (reduced motion until the clien
   });
 
   it('the number ticker renders its final value with grouping', () => {
-    expect(text(renderToStaticMarkup(<NumberTicker value="2252.46" decimalPlaces={2} />)).trim()).toBe('2,252.46');
+    expect(renderToStaticMarkup(<NumberTicker value="2252.46" decimalPlaces={2} />)).toContain('data-v="2,252.46"');
   });
 });
