@@ -176,7 +176,7 @@ for (const [vp, size] of [
     expect(await ritual(page).getAttribute('data-ritual')).toMatch(/playing|leaving|settled/);
 
     const tree = await ritual(page).ariaSnapshot();
-    expect(tree).toContain('Mismatch: the notice states $57.96 less than the engine computes.');
+    expect(tree).toContain('Mismatch: the notice states $331.20 more than the engine computes.');
     expect(tree).not.toMatch(/exorcised|UNDER|under \$/);
     await expect(ritual(page)).toHaveAttribute('data-ritual', 'settled', { timeout: 8_000 });
     await scanScreen(page, 'exorcism-settled');

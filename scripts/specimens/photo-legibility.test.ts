@@ -100,7 +100,7 @@ describe('phone photo legibility', () => {
   it('finds every printed figure of specimen 2 in the source page', () => {
     const labels = sourceBoxes.map((b) => b.label).join(' | ');
     for (const l of s2.lines) for (const v of [l.hts, l.rateText]) expect(labels).toContain(v);
-    expect(labels).toContain('$385.02');
+    expect(labels).toContain('$774.18');
     expect(labels).toContain('$44.50');
     expect(labels).toContain(s2.entryNumber);
     expect(labels).toContain('SPECIMEN');

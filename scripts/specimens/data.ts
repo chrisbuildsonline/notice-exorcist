@@ -97,8 +97,9 @@ const specimen2: Specimen = {
       quantity: '320',
       unit: 'doz.',
       rateText: '9.2%',
-      // Planted: the rate applied to 4185.00, the entered value with two digits transposed.
-      dutyStated: '385.02',
+      // Planted: the rate applied to 8415.00, the entered value with its first two digits transposed. The notice
+      // overcharges: it states more duty than its own value and rate give.
+      dutyStated: '774.18',
       plantedError: true,
       expectedDuty: '442.98',
     },
@@ -136,10 +137,10 @@ const specimen2: Specimen = {
   fees: [{ name: 'Merchandise Processing Fee', kind: 'mpf', stated: '44.50' }],
   statedTotals: [
     { name: 'Total entered value', stated: '12845.00' },
-    { name: 'Total duty', stated: '648.36' },
+    { name: 'Total duty', stated: '1037.52' },
   ],
   notes: [
-    'Line 1 stated duty is a planted error: the rate is applied to the entered value with two digits transposed.',
+    'Line 1 stated duty is a planted error: the rate is applied to the entered value with its first two digits transposed, an overcharge.',
     'Total duty is the arithmetic sum of the stated line duties, so it carries the planted error.',
   ],
 };

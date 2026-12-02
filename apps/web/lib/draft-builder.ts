@@ -26,6 +26,12 @@ const DEFAULTS: Required<Phrasing> = {
   closing: 'We ask that you review the lines above and either issue a corrected notice or explain how the notice figures were reached. The calculation trail for each line is attached.',
 };
 
+/** When the notice charges more than its own values and rates give, the reply disputes it and asks for the difference back. */
+const DISPUTE: Required<Phrasing> = {
+  opening: 'We dispute the amount on this notice. We checked each figure against the values and rates it prints, and the notice charges more than they give.',
+  closing: 'We ask that you correct the notice to the checked figures and refund any amount paid over them. The calculation trail for each line is attached.',
+};
+
 const NAMES: Record<string, string> = {
   cbp_form_28: 'Request for Information (CBP Form 28)',
   cbp_form_29: 'Notice of Action (CBP Form 29)',
@@ -96,6 +102,10 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
   };
   const box = (source: string) => cite({ kind: 'notice', label: `Notice, ${source}` });
 
+  // 'over': the notice states more than duty-engine computes, so the importer was overcharged.
+  const over = (a.totals.direction ?? a.lines.find((l) => l.state === 'disagrees')?.direction) === 'over';
+  const gap = (d: AssessedLine['direction']) => (d === 'over' ? 'an overcharge of' : 'a difference of');
+
   // The figure ids a slot may quote are the ones the code places below, so collect the paragraphs first.
   const body: string[] = [];
   a.lines.forEach((l, i) => {
@@ -109,8 +119,8 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
       : 'the published fee table';
     parts.push(
       entered
-        ? `Applying ${basis} to the entered value of ${fig(`${key}.enteredValue`, entered)} gives ${fig(`${key}.computed`, l.computed)}, a difference of ${fig(`${key}.difference`, l.difference)}.`
-        : `Duty-engine recomputes it from ${basis} as ${fig(`${key}.computed`, l.computed)}, a difference of ${fig(`${key}.difference`, l.difference)}.`,
+        ? `Applying ${basis} to the entered value of ${fig(`${key}.enteredValue`, entered)} gives ${fig(`${key}.computed`, l.computed)}, ${gap(l.direction)} ${fig(`${key}.difference`, l.difference)}.`
+        : `Duty-engine recomputes it from ${basis} as ${fig(`${key}.computed`, l.computed)}, ${gap(l.direction)} ${fig(`${key}.difference`, l.difference)}.`,
     );
     const t = tariff[i];
     const printed = t?.candidates.find((c) => c.printed);
@@ -127,11 +137,11 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
   if (t.statedTotal && t.computedTotal && t.difference) {
     const name = t.name ? ` as the ${t.name.toLowerCase()}` : '';
     body.push(
-      `In total, the notice states ${fig('total.stated', t.statedTotal)}${name}${box(t.statedTotal.source)}, while the checked lines add up to ${fig('total.computed', t.computedTotal)}, a difference of ${fig('total.difference', t.difference)}.`,
+      `In total, the notice states ${fig('total.stated', t.statedTotal)}${name}${box(t.statedTotal.source)}, while the checked lines add up to ${fig('total.computed', t.computedTotal)}, ${gap(t.direction)} ${fig('total.difference', t.difference)}.`,
     );
   }
 
-  const p = { ...DEFAULTS, ...checkPhrasing(phrasing, new Set(figures.map((f) => f.id))) };
+  const p = { ...(over ? DISPUTE : DEFAULTS), ...checkPhrasing(phrasing, new Set(figures.map((f) => f.id))) };
   const name = NAMES[v.kind ?? ''] ?? 'notice';
   const entry = v.header?.entryNumber;
   const opening = `We are writing about the ${name}${entry ? ` for entry ${entry}` : ''}${cite({ kind: 'notice', label: `${v.title}${entry ? `, entry ${entry}` : ''}` })}. ${p.opening}`;

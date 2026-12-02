@@ -44,7 +44,7 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
   const line1 = blocks.filter({ hasText: /^Line 1 / });
   await expect(line1).toHaveCount(1);
   await expect(line1).toContainText('9.2%');
-  await expect(line1).toContainText('$385.02');
+  await expect(line1).toContainText('$774.18');
   await expect(line1).toContainText('$442.98');
   const figs = line1.locator('[data-token^="fig:"]');
   expect(await figs.count()).toBe(4);

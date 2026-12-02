@@ -223,7 +223,7 @@ test('notice view: Enter selects a line, Tab walks on in DOM order, the confirm 
   await page.setViewportSize(desktop);
 
   await page.keyboard.press('ControlOrMeta+a');
-  await page.keyboard.type('385.02');
+  await page.keyboard.type('774.18');
   inDomOrder(await pressUntil(page, 'Tab', named('Confirm values')), start + 1 + walk.length);
   await page.keyboard.press('Enter');
   await expect(line1).toHaveAttribute('data-state', 'disagrees');

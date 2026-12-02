@@ -58,18 +58,18 @@ test('notice view at desktop width: summary, haunted paper and the side panel wi
   await expect(page.getByText('Entry ZZ9-0423518-7')).toBeVisible();
 
   const summary = page.getByTestId('summary');
-  await expect(summary.getByTestId('notice-says')).toContainText('$648.36');
+  await expect(summary.getByTestId('notice-says')).toContainText('$1,037.52');
   await expect(summary.getByTestId('notice-says').getByRole('button', { name: /^stated:/ })).toBeVisible();
   await expect(summary.getByTestId('recomputed')).toContainText('$706.32');
   await expect(summary.getByTestId('recomputed').getByRole('button', { name: /^computed:/ })).toBeVisible();
-  await expect(summary.getByTestId('difference')).toContainText('$57.96');
+  await expect(summary.getByTestId('difference')).toContainText('$331.20');
 
   // the disagreeing row keeps the stated figure and shows the computed one beside it
   const bad = page.locator('[data-state=disagrees]');
   await expect(bad).toHaveCount(1);
   await expect(bad).toContainText('Disagrees');
   const figs = await bad.locator('.num').allTextContents();
-  expect(figs).toEqual(['$385.02', '$442.98']);
+  expect(figs).toEqual(['$774.18', '$442.98']);
   await expect(bad.getByRole('button', { name: /^stated:/ })).toBeVisible();
   await expect(bad.getByRole('button', { name: /^computed:/ })).toBeVisible();
   await expect(page.locator('[data-state=verified]')).toHaveCount(4);
@@ -151,7 +151,7 @@ test('a low-confidence line must be confirmed before it is calculated', async ({
   const panel = page.getByRole('complementary', { name: 'Line details' });
   const form = panel.getByRole('form', { name: 'Confirm values' });
   await expect(form.getByLabel('Duty rate', { exact: true })).toHaveValue('9.2%');
-  await expect(form.getByLabel('Duty amount', { exact: true })).toHaveValue('385.02');
+  await expect(form.getByLabel('Duty amount', { exact: true })).toHaveValue('774.18');
   // a malformed correction is refused in plain words and nothing is calculated
   await form.getByLabel('Duty amount', { exact: true }).fill('about 385');
   await form.getByRole('button', { name: 'Confirm values' }).click();
@@ -160,10 +160,10 @@ test('a low-confidence line must be confirmed before it is calculated', async ({
   await expect(form.getByTestId('field-error')).toContainText('Enter an amount like 44.50');
   await expect(line1).toHaveAttribute('data-state', 'confirm');
 
-  await form.getByLabel('Duty amount', { exact: true }).fill('385.02');
+  await form.getByLabel('Duty amount', { exact: true }).fill('774.18');
   await form.getByRole('button', { name: 'Confirm values' }).click();
   await expect(line1).toHaveAttribute('data-state', 'disagrees');
-  expect(await line1.locator('.num').allTextContents()).toEqual(['$385.02', '$442.98']);
+  expect(await line1.locator('.num').allTextContents()).toEqual(['$774.18', '$442.98']);
   await shot(page, 'notice-confirmed');
   // the browser logs the deliberate 400 as a failed resource load; nothing else may error
   expect(errors.filter((e) => !e.includes('400'))).toEqual([]);

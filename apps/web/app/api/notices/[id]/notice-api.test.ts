@@ -50,9 +50,9 @@ describe('GET /api/notices/[id] (fixture mode)', () => {
     const states = b.assessment!.lines.map((l) => l.state);
     expect(states).toEqual(['disagrees', 'verified', 'verified', 'verified', 'verified']);
     const bad = b.assessment!.lines[0]!;
-    expect(bad.stated).toMatchObject({ value: '385.02', prov: 'stated' });
+    expect(bad.stated).toMatchObject({ value: '774.18', prov: 'stated' });
     expect(bad.computed).toMatchObject({ value: '442.98', prov: 'computed' });
-    expect(bad.difference).toMatchObject({ value: '57.96', prov: 'computed' });
+    expect(bad.difference).toMatchObject({ value: '331.2', prov: 'computed' });
     expect(b.assessment!.status).toEqual({ kind: 'haunted', count: 1 });
     // engine total of the four line duties and the MPF
     expect(b.assessment!.atStake).toMatchObject({ prov: 'computed', value: '750.82' });

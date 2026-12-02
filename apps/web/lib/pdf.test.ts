@@ -71,7 +71,7 @@ describe('pdf.ts', () => {
     expect(all).toContain('Response to CBP Form 29 · Notice of Action');
     expect(all).toContain('Dear Officer,');
     // figures are printed from their provenance records with the tag; tokens never leak
-    expect(all).toContain('$385.02 (stated)');
+    expect(all).toContain('$774.18 (stated)');
     expect(all).toContain('$442.98 (computed)');
     expect(all).not.toMatch(/\{\{|\}\}/);
     // footnote markers for every citation, and the sources list with each label

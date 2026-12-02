@@ -23,7 +23,7 @@
   "lines": [
     {
       "description": "Cotton waffle-weave kitchen towels",
-      "dutyStated": "385.02",
+      "dutyStated": "774.18",
       "expectedDuty": "442.98",
       "hts": "6302.91.00",
       "n": 1,
@@ -65,7 +65,7 @@
     }
   ],
   "notes": [
-    "Line 1 stated duty is a planted error: the rate is applied to the entered value with two digits transposed.",
+    "Line 1 stated duty is a planted error: the rate is applied to the entered value with its first two digits transposed, an overcharge.",
     "Total duty is the arithmetic sum of the stated line duties, so it carries the planted error."
   ],
   "noticeType": "Notice of Action",
@@ -78,7 +78,7 @@
     },
     {
       "name": "Total duty",
-      "stated": "648.36"
+      "stated": "1037.52"
     }
   ]
 }

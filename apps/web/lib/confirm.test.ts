@@ -34,19 +34,19 @@ describe('confirm flow (R4.9)', () => {
     expect(before.lines[0]!.confirm).toEqual([{ path: 'lines[0].rateText', label: 'Duty rate', read: '9.2%', source: 'page 1' }]);
     expect(before.status).toEqual({ kind: 'unverified' });
     // the printed total is shown, but nothing is recomputed while a line in it is unconfirmed
-    expect(before.totals.statedTotal).toMatchObject({ value: '648.36', prov: 'stated' });
+    expect(before.totals.statedTotal).toMatchObject({ value: '1037.52', prov: 'stated' });
     expect(before.totals.computedTotal).toBeNull();
 
     expect(confirmField(id, 'lines[0].rateText', '9.2%')).toEqual({ ok: true });
     const after = view(id).assessment!;
     expect(after.lines[0]).toMatchObject({ state: 'disagrees', confirm: [] });
-    expect(after.lines[0]!.stated).toMatchObject({ value: '385.02', prov: 'stated' });
+    expect(after.lines[0]!.stated).toMatchObject({ value: '774.18', prov: 'stated' });
     expect(after.lines[0]!.computed).toMatchObject({ value: '442.98', prov: 'computed' });
     expect(after.totals).toMatchObject({
       name: 'Total duty',
-      statedTotal: { value: '648.36', prov: 'stated' },
+      statedTotal: { value: '1037.52', prov: 'stated' },
       computedTotal: { value: '706.32', prov: 'computed' },
-      difference: { value: '57.96', prov: 'computed' },
+      difference: { value: '331.2', prov: 'computed' },
       flagged: false,
     });
   });
@@ -76,7 +76,7 @@ describe('confirm flow (R4.9)', () => {
       path: 'lines[0].dutyStated',
     });
     expect(confirmationsFor(id)).toEqual([]);
-    expect(confirmFields(id, [{ path: 'lines[0].rateText', value: '9.2%' }, { path: 'lines[0].dutyStated', value: '385.02' }])).toEqual({ ok: true });
+    expect(confirmFields(id, [{ path: 'lines[0].rateText', value: '9.2%' }, { path: 'lines[0].dutyStated', value: '774.18' }])).toEqual({ ok: true });
     expect(view(id).assessment!.lines[0]!.state).toBe('disagrees');
   });
 
@@ -84,7 +84,7 @@ describe('confirm flow (R4.9)', () => {
     const id = await filed('specimen-2-form29.pdf', ['statedTotals[1].stated']);
     const a = view(id).assessment!;
     expect(a.totals).toMatchObject({ name: 'Total duty', statedTotal: null, difference: null, flagged: true });
-    expect(a.flags).toContainEqual({ path: 'statedTotals[1].stated', label: 'Total duty amount', read: '648.36', source: 'page 1' });
+    expect(a.flags).toContainEqual({ path: 'statedTotals[1].stated', label: 'Total duty amount', read: '1037.52', source: 'page 1' });
   });
 
   it('the demo Form 29 asks for its repeated total line once, as the printed number, naming it in the note (F21)', async () => {

@@ -105,13 +105,13 @@ describe('the demo Form 29', () => {
     delete process.env.EXTRACT_MODE;
   });
 
-  it('seals line 1, which the notice states $57.96 under the engine, and the ghost carries $57.96', async () => {
+  it('seals line 1, which the notice states $331.20 over the engine, and the ghost carries $331.20', async () => {
     const { id, settled } = fileNotice({ bytes: specimenBytes('specimen-2-form29.pdf'), filename: 'specimen-2-form29.pdf', source: 'upload' });
     await settled;
     expect(confirmFields(id, [{ path: 'statedTotals[2].stated', value: '44.50' }])).toEqual({ ok: true });
     const r = buildRitual(noticeView(getNotice(id)!, confirmationsFor(id)).assessment!);
-    expect(r.lines.filter((l) => l.seal).map((l) => [l.label, l.difference?.value, l.direction])).toEqual([['Line 1 · Cotton waffle-weave kitchen towels', '57.96', 'under']]);
-    expect(r.total).toMatchObject({ value: '57.96', prov: 'computed' });
+    expect(r.lines.filter((l) => l.seal).map((l) => [l.label, l.difference?.value, l.direction])).toEqual([['Line 1 · Cotton waffle-weave kitchen towels', '331.2', 'over']]);
+    expect(r.total).toMatchObject({ value: '331.2', prov: 'computed' });
     expect(r.sealed).toBe(1);
     expect(r.count).toBe(5);
   });

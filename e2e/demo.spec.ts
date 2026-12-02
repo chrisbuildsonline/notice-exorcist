@@ -105,14 +105,14 @@ for (const [vp, size] of [
       await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
       const bad = page.locator('[data-state=disagrees]');
       await expect(bad).toHaveCount(1);
-      expect(await bad.locator('.num').allTextContents()).toEqual(['$385.02', '$442.98']);
+      expect(await bad.locator('.num').allTextContents()).toEqual(['$774.18', '$442.98']);
       await fits();
       await shot(page, `${name}-3-notice`);
     });
 
     await test.step('When I confirm the flagged fields, then the difference shows and Exorcise opens', async () => {
       await confirmFlagged(page);
-      await expect(page.getByTestId('difference')).toContainText('$57.96');
+      await expect(page.getByTestId('difference')).toContainText('$331.20');
       await expect(page.getByRole('link', { name: 'Exorcise this notice' }).first()).toBeAttached();
       await fits();
     });
