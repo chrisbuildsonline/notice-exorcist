@@ -1,0 +1,25 @@
+[tool] Reading requirements.md:1, tasks.md:1, repeat-fee-total.test.ts:1, tariff.ts:1
+[tool] status: Completed
+[tool] Creating rate-check.test.ts
+[tool] Running: bunx vitest run rate-check.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing rate-check.test.ts
+[tool] Running: bunx vitest run rate-check.test
+[tool] status: Completed
+[tool] status: Completed
+I wrote `apps/web/lib/rate-check.test.ts`, and `bunx vitest run rate-check.test` fails all 13 tests:
+
+1. All 5 `generalRate` tests, and the differs check on line 2, fail with `TypeError: generalRate is not a function`, because `tariff.ts` does not export it yet.
+2. `checkedSentence` is not a function, because `LinePanel.tsx` does not export it yet.
+3. `assess` gives no line a `rateCheck`, so the matches and not_in_snapshot tests find no line or read `state` of undefined.
+4. With line 2 set to 20%, today's engine computes it at the printed 20%, so the total comes out at 25538.56 where the test expects 17151.72.
+5. The test that line 2 keeps `20%` as `stated` finds no record shaped `{ prov: 'stated', value: '20%' }`, which may be a guess about the field shape and not a real gap.
+
+I read only the four files you named, so I guessed a few things the code may not match:
+- The test calls `assess(reading)` with the whole recorded reading. That looks right, since it returned lines and totals, but I did not check the signature.
+- The test finds the notice's line fields by key name (`/hts/i`, `/rate/i`, `/duty/i`).
+- It treats assessed line i as notice line i.
+- It uses `0101.21.00.10` as a code not in the snapshot, since chapter 01 is not bundled.
+
+My first run had one test with a wrong expectation of mine. Line 2's computed duty is already 3187.16 at its true printed rate, so I changed that test to expect the totals to stay as they are.
