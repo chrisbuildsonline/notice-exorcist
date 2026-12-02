@@ -110,30 +110,23 @@ test('populated inbox at 390: Try a specimen is the one ink pill, in the sticky 
   expect(errors).toEqual([]);
 });
 
-test('after the review, a second press restarts the same copy at its confirm step (F23): still one row', async ({ page }) => {
+test('a second press reopens the same copy, which has nothing to confirm (F23, F31): still one row', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize(desktop);
   await page.goto('/');
 
-  // the first press opens the untouched copy, at its confirm step
+  // the first press opens the untouched copy; since F31 the hero has nothing to confirm, so Exorcise is open
   const first = await press(page);
   expect(first).toMatch(/^\/notices\/[\w-]+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
-  await expect(confirmForm(page)).toBeVisible();
-  await expect(page.locator('#exorcise-why')).toHaveText('Confirm the flagged values first');
-
-  // the review: confirm the flagged values
-  await confirmForm(page).getByRole('button', { name: 'Confirm fields' }).click();
   await expect(confirmForm(page)).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Exorcise this notice' }).first()).toBeVisible();
 
-  // pressed again: the same copy, back at the confirm step; no second copy is filed
+  // pressed again: the same copy; no second copy is filed
   await page.goto('/');
   await expect(form29s(page)).toHaveCount(1);
-  expect(await press(page), 'a second press restarts the walk on the one copy').toBe(first);
-  await expect(confirmForm(page)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Exorcise this notice' }).first()).toHaveAttribute('aria-disabled', 'true');
-  await f19(page, 'restarted-copy-confirm-1440');
+  expect(await press(page), 'a second press reopens the one copy').toBe(first);
+  await f19(page, 'reopened-copy-1440');
 
   // and once more from the inbox: still the one copy
   await page.goto('/');

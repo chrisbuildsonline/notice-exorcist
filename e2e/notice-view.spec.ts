@@ -55,6 +55,11 @@ test('notice view at desktop width: summary, haunted paper and the side panel wi
 
   await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
   await expect(page.getByTestId('notice-status')).toHaveText(/Haunted · 1/);
+  // the planted error is said to be planted, with no claim about how often it happens in the wild
+  await expect(page.getByTestId('planted-note')).toContainText('This specimen’s MPF error is planted');
+  // a favicon at the exact path browsers ask for
+  const icon = await page.request.get('/favicon.ico');
+  expect([icon.status(), icon.headers()['content-type']]).toEqual([200, 'image/x-icon']);
   await expect(page.getByText('Entry ZZ9-0423518-7')).toBeVisible();
 
   const summary = page.getByTestId('summary');
@@ -93,9 +98,9 @@ test('notice view at desktop width: summary, haunted paper and the side panel wi
   expect(await rulings.count()).toBeGreaterThan(0);
   await expect(rulings.first().getByRole('link')).toHaveAttribute('href', /rulings\.cbp\.gov\/ruling\/[NH]\d+/);
 
-  // no draft yet: the one primary action is shown disabled with a reason
-  await expect(page.getByRole('button', { name: 'Exorcise this notice' }).first()).toHaveAttribute('aria-disabled', 'true');
-  expect(await inkPills(page)).toEqual([]);
+  // nothing to confirm on the hero (F31): the one primary action, Exorcise, is open
+  await expect(page.getByRole('link', { name: 'Exorcise this notice' }).first()).toBeVisible();
+  expect(await inkPills(page)).toEqual(['Exorcise this notice']);
   await shot(page, 'notice-desktop');
 
   // selecting another line moves the panel and the accent outline
@@ -124,7 +129,7 @@ test('notice view at phone width: one job per screen, line view on tap', async (
   await page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' }).first().click();
   await expect(page.getByTestId('summary')).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Line details' })).toBeHidden();
-  await expect(page.getByTestId('thumb-bar').getByRole('button', { name: 'Exorcise this notice' })).toBeInViewport();
+  await expect(page.getByTestId('thumb-bar').getByRole('link', { name: 'Exorcise this notice' })).toBeInViewport();
   expect(await overflowing(page)).toEqual([]);
   await shot(page, 'notice-phone');
 

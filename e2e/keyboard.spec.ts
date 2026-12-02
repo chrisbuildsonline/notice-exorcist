@@ -156,11 +156,11 @@ for (const [vp, size] of [
     expect(stops[0]!.name).toBe('Skip to main content');
     expect(stops.filter((s) => !s.ring).map((s) => s.name)).toEqual([]);
 
-    // an untouched Form 29 copy is filed, so Enter opens it at its confirm step instead of adding a copy
+    // an untouched Form 29 copy is filed, so Enter opens it instead of adding a copy; it has nothing to confirm (F31)
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
     await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
-    await expect(page.getByRole('form', { name: 'Confirm fields' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Exorcise this notice' }).first()).toBeVisible();
     await page.goto('/');
     await expect(rowTitles(page)).toHaveCount(rows);
   });

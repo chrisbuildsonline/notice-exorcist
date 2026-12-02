@@ -31,28 +31,15 @@ for (const [vp, size] of [
     await page.setViewportSize(size);
     await openFreshForm29(page);
 
-    await test.step('the confirm form names each value as it reads on the paper', async () => {
-      const form = page.getByRole('form', { name: 'Confirm fields' });
-      // F21: the repeated total line is asked once, as its printed number; its printed name is the description
-      const printed = form.getByRole('textbox', { name: 'Printed total', exact: true });
-      await expect(form.getByRole('textbox')).toHaveCount(1);
-      await expect(printed).toHaveValue('44.50');
-      // where it was read is the description, not part of the name
-      await expect(printed).toHaveAccessibleDescription('Printed as “Merchandise Processing Fee” · read from page 1');
-      await expect(form.getByText('Name of printed total')).toHaveCount(0);
-      for (const label of await form.locator('label').all()) expect(await label.evaluate((el) => getComputedStyle(el).textTransform)).toBe('none');
-      // the submit is a secondary pill: no near-black pill while the Exorcise pill waits for the confirm
-      expect(await inkPills(page)).toEqual([]);
-      expect(await overflowing(page)).toEqual([]);
-      await form.screenshot({ path: `test-results/f20/confirm-form-${vp}.png` });
-      await scanScreen(page, 'f20-confirm-form');
-      await form.getByRole('button', { name: 'Confirm fields' }).click();
-      await expect(form).toHaveCount(0);
+    await test.step('the hero has nothing to confirm: no confirm form, and Exorcise is the one ink pill (F31)', async () => {
+      await expect(page.getByRole('form', { name: 'Confirm fields' })).toHaveCount(0);
       expect(await inkPills(page)).toEqual(['Exorcise this notice']);
+      expect(await overflowing(page)).toEqual([]);
     });
 
     await test.step('line 1, kitchen towels, lists towel rulings and never the exfoliating cloth', async () => {
-      if (vp === '390') await page.getByRole('link', { name: /^Line 1 · / }).click();
+      // the panel opens on the haunted line, the MPF; line 1 is chosen on both widths
+      await page.getByRole('link', { name: /^Line 1 · / }).click();
       const panel = page.getByRole('complementary', { name: 'Line details' });
       await expect(panel.getByRole('heading', { name: 'Line 1' })).toBeVisible();
       const rulings = panel.getByTestId('ruling');
@@ -62,14 +49,16 @@ for (const [vp, size] of [
       if (vp === '390') await panel.getByRole('link', { name: 'All lines' }).click();
     });
 
-    await test.step('the reply draft cites a towel ruling, not the exfoliating cloth', async () => {
+    await test.step('the reply draft cites the fee table and 19 CFR, and never the exfoliating cloth', async () => {
       const exorcise = vp === '390' ? page.getByTestId('thumb-bar').getByRole('link', { name: 'Exorcise this notice' }) : page.getByRole('link', { name: 'Exorcise this notice' }).first();
       await exorcise.click();
       await expect(page).toHaveURL(/\/notices\/[\w-]+\/exorcise$/);
       await expect(page.getByRole('heading', { level: 1, name: 'Exorcise the notice' })).toBeVisible();
       const main = await page.locator('main').innerText();
       expect(main).not.toMatch(WRONG_RULING);
-      expect(main).toContain('N352117');
+      // the dispute is the MPF over its cap: its sources are the fee table and the protest rule, not a ruling
+      expect(main).toContain('CBP Dec. 26-14');
+      expect(main).toContain('19 CFR 174.12');
     });
 
     await test.step('export is gated, then the screen says the PDF was exported', async () => {
@@ -79,7 +68,7 @@ for (const [vp, size] of [
 
       await (vp === '390' ? page.getByTestId('thumb-bar') : page).getByRole('checkbox', { name: 'I approve this exact draft' }).check();
       await expect(page.getByTestId('draft-state')).toHaveText('✓Approved');
-      expect(await inkPills(page)).toEqual(['Export PDF']);
+      await expect.poll(() => inkPills(page)).toEqual(['Export PDF']);
 
       const downloading = page.waitForEvent('download');
       await exportPill(page).filter({ visible: true }).click();

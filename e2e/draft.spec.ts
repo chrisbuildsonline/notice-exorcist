@@ -21,7 +21,7 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
   // the flagged values come first: the user confirms them as read, then the notice can be exorcised
   const body = (await (await page.request.get(`/api${noticePath}`)).json()) as NoticeBody;
   const values = [...body.assessment.flags, ...body.assessment.lines.flatMap((l) => l.confirm)].map((f) => ({ path: f.path, value: f.read ?? '' }));
-  expect((await page.request.post(`/api${noticePath}/confirm`, { data: { values } })).status()).toBe(200);
+  if (values.length) expect((await page.request.post(`/api${noticePath}/confirm`, { data: { values } })).status()).toBe(200);
   await page.reload();
   const exorcise = page.getByRole('link', { name: 'Exorcise this notice' }).first();
   await expect(exorcise).toBeVisible();

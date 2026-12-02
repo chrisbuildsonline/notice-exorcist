@@ -53,13 +53,10 @@ async function editApproveExport(page: Page, name: string) {
  */
 const bare = (s: string) => s.replace(/[\s()]+/g, '');
 
-/** Confirms the flagged fields as read, in the form on the notice; the Exorcise pill is disabled until then. */
-async function confirmFlagged(page: Page) {
-  await expect(page.getByRole('button', { name: 'Exorcise this notice' }).first()).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.getByText('Confirm the flagged values first').first()).toBeAttached();
-  const form = page.getByRole('form', { name: 'Confirm fields' });
-  await form.getByRole('button', { name: 'Confirm fields' }).click();
-  await expect(form).toHaveCount(0);
+/** F31: the hero has nothing to confirm: no confirm form, and Exorcise is open at once. */
+async function nothingToConfirm(page: Page) {
+  await expect(page.getByRole('form', { name: 'Confirm fields' })).toHaveCount(0);
+  await expect(page.getByText('Confirm the flagged values first')).toHaveCount(0);
 }
 
 for (const [vp, size] of [
@@ -110,8 +107,8 @@ for (const [vp, size] of [
       await shot(page, `${name}-3-notice`);
     });
 
-    await test.step('When I confirm the flagged fields, then the difference shows and Exorcise opens', async () => {
-      await confirmFlagged(page);
+    await test.step('Then there is nothing to confirm: the difference shows and Exorcise opens', async () => {
+      await nothingToConfirm(page);
       await expect(page.getByTestId('difference')).toContainText('$367.37');
       await expect(page.getByRole('link', { name: 'Exorcise this notice' }).first()).toBeAttached();
       await fits();

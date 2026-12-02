@@ -21,9 +21,8 @@ test('the container serves the inbox and the specimen flow to a PDF, with no key
   // F26: the image has bun, so the line panel's lists came from tariff-mcp over MCP
   await expect(page.getByRole('complementary', { name: 'Line details' }).locator('[data-testid=source-chip][data-via=tariff-mcp]').first()).toBeAttached();
 
-  const form = page.getByRole('form', { name: 'Confirm fields' });
-  await form.getByRole('button', { name: 'Confirm fields' }).click();
-  await expect(form).toHaveCount(0);
+  // F31: nothing to confirm on the hero
+  await expect(page.getByRole('form', { name: 'Confirm fields' })).toHaveCount(0);
   await expect(page.getByTestId('difference')).toContainText('$367.37');
   await page.getByRole('link', { name: 'Exorcise this notice' }).first().click();
   await expect(page).toHaveURL(/\/notices\/[\w-]+\/exorcise$/);
