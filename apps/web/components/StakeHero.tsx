@@ -1,7 +1,7 @@
 import type { SpecimenStake } from '../lib/inbox';
 import { Figure, figureAmount } from './Figure';
 
-/** "16 Nov 2026" from the notice's printed ISO date. */
+/** "16 Nov 2026" from an ISO date. */
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /**
@@ -29,9 +29,10 @@ export function StakeHero({ stake }: { stake: SpecimenStake }) {
         </p>
       </div>
       <p data-testid="stake-why" className="mt-5 max-w-xl text-body text-text-secondary">
-        {`The notice comes up ${figureAmount(t.difference!)} ${less ? 'short' : 'over'}. On line 1${l.description ? `, ${l.description.toLowerCase()}` : ''} at ${l.rateText}, it prints ${figureAmount(l.stated!)} where the rate gives ${figureAmount(l.computed!)}. `}
-        A small importer replying by the due date has to know which number is right. Notice Exorcist recomputes every line in
-        code and drafts the cited reply you approve.
+        {`${less ? `The notice comes up ${figureAmount(t.difference!)} short.` : `The notice overcharges you ${figureAmount(t.difference!)}.`} On line 1${l.description ? `, ${l.description.toLowerCase()}` : ''} at ${l.rateText}, it prints ${figureAmount(l.stated!)} where the rate gives ${figureAmount(l.computed!)}. `}
+        {less
+          ? 'A small importer replying by the due date has to know which number is right. Notice Exorcist recomputes every line in code and drafts the cited reply you approve.'
+          : 'A small importer has until the due date to dispute it and ask for the difference back. Notice Exorcist recomputes every line in code and drafts the cited dispute you approve.'}
       </p>
     </div>
   );

@@ -12,13 +12,14 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '
 // item 4, the first 10 seconds: the landing's stake, built from the specimen's real reading and the engine
 describe('StakeHero', () => {
   it("says the notice's printed duty, the engine's, the gap, line 1 and the reply date, each figure with its tag", async () => {
-    const html = renderToStaticMarkup(<StakeHero stake={(await specimenStake())!} />);
+    const html = renderToStaticMarkup(<StakeHero stake={(await specimenStake(Date.parse('2026-12-02T10:00:00Z')))!} />);
     const t = text(html);
-    expect(t).toMatch(/The notice says \$648\.36 .*stated/);
+    expect(t).toMatch(/The notice says \$1,037\.52 .*stated/);
     expect(t).toMatch(/The tariff says \$706\.32 .*computed/);
-    expect(t).toContain('The notice comes up $57.96 short.');
-    expect(t).toContain('at 9.2%, it prints $385.02 where the rate gives $442.98.');
-    expect(t).toContain('reply due 16 Nov 2026');
+    expect(t).toContain('The notice overcharges you $331.20.');
+    expect(t).toContain('at 9.2%, it prints $774.18 where the rate gives $442.98.');
+    expect(t).toContain('dispute it and ask for the difference back');
+    expect(t).toContain('reply due 19 Dec 2026');
   });
 
   it('has no button, so Tab goes from the header straight to Try a specimen', async () => {

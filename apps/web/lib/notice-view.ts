@@ -31,7 +31,7 @@ export type NoticeView = {
   summary: string;
   failure?: { reason: FailureReason; message: string };
   /** As printed on the notice (stated fields, not money). */
-  header?: { entryNumber: string | null; noticeDate: string | null; respondBy: string | null };
+  header?: { entryNumber: string | null; noticeDate: string | null; respondBy: string | null; datesMoved?: boolean };
   assessment?: Assessment;
   /** Where the reading came from (F27). Only on a read notice; never on one that is reading or failed. */
   reading?: Reading;
@@ -58,6 +58,22 @@ function summary(r: Extract<ExtractResult, { ok: true }>): string {
   return `${n.courier.name.value ?? 'Courier'} · duty and fees, ${lines}`;
 }
 
+const DAY = 86_400_000;
+
+/**
+ * Specimens are synthetic, so their dates follow the calendar, not the scan: the notice is dated three days before
+ * `filedAt` and every other date moves by the same whole number of days, so the reply date is always ahead. A date
+ * that is not an ISO day is returned as it is.
+ */
+export function specimenDate(iso: string | null, noticeIso: string | null, filedAt: string | number): string | null {
+  const t = Date.parse(`${iso}T00:00:00Z`);
+  const notice = Date.parse(`${noticeIso}T00:00:00Z`);
+  const filed = new Date(filedAt).getTime();
+  if (!iso || Number.isNaN(t) || Number.isNaN(notice) || Number.isNaN(filed)) return iso;
+  const shift = Math.floor(filed / DAY) - 3 - Math.round(notice / DAY);
+  return new Date(t + shift * DAY).toISOString().slice(0, 10);
+}
+
 /**
  * What the API and the inbox show for a stored notice. A failed reading carries a reason and no figures.
  * Values the user confirmed are applied before the engine checks anything.
@@ -69,7 +85,9 @@ export function noticeView(row: NoticeRow, confirmations: Confirmation[] = []): 
   if (!read.ok) return { ...base, title: row.filename, summary: FAILURES[read.reason], failure: { reason: read.reason, message: FAILURES[read.reason] } };
   const r = { ...read, notice: applyConfirmations(read.notice, confirmations) };
   const n = r.notice;
-  const header = { entryNumber: n.entryNumber.value, noticeDate: n.dates.notice.value, respondBy: n.dates.responseDeadline.value };
+  const specimen = row.source === 'specimen';
+  const moved = (iso: string | null) => (specimen ? specimenDate(iso, n.dates.notice.value, row.created_at) : iso);
+  const header = { entryNumber: n.entryNumber.value, noticeDate: moved(n.dates.notice.value), respondBy: moved(n.dates.responseDeadline.value), datesMoved: specimen };
   // From the stored meta only. The meta is read as StoredMeta, since a manual notice stores provider `manual`.
   const reading = readingOf(read.meta as StoredMeta);
   return { ...base, title: TITLES[n.kind] ?? n.kind, summary: summary(r), header, assessment: assess(r), ...(reading ? { reading } : {}) };

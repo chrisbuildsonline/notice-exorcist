@@ -4,7 +4,7 @@ import { extractNotice } from '@notice-exorcist/notice-extract';
 import { type AssessedLine, type Assessment, assess, type FigureJson, figJson, type Totals } from './assess';
 import { SPECIMENS } from './db';
 import { extractConfig, fixturesDir } from './intake';
-import type { NoticeView } from './notice-view';
+import { type NoticeView, specimenDate } from './notice-view';
 
 /** Engine total of every notice's amount at stake, or null when no notice has one. */
 export function totalAtStake(views: NoticeView[]): FigureJson | null {
@@ -73,8 +73,9 @@ export type SpecimenStake = {
   respondBy: string | null;
 };
 
-let stake: Promise<SpecimenStake | null> | undefined;
-export function specimenStake(): Promise<SpecimenStake | null> {
+let stake: Promise<(SpecimenStake & { noticeDate: string | null }) | null> | undefined;
+/** The reply date follows the calendar (`specimenDate`), as on a specimen filed `now`. */
+export async function specimenStake(now: number = Date.now()): Promise<SpecimenStake | null> {
   stake ??= (async () => {
     const bytes = new Uint8Array(readFileSync(SPECIMENS[0]!.path));
     const r = await extractNotice({ bytes }, { config: extractConfig('specimen'), fixturesDir: fixturesDir() });
@@ -87,7 +88,11 @@ export function specimenStake(): Promise<SpecimenStake | null> {
       totals: { name: t.name, statedTotal: t.statedTotal, computedTotal: t.computedTotal, difference: t.difference, direction: t.direction },
       line: { label: l.label, description: l.description, hts: l.hts, rateText: l.rateText, stated: l.stated, computed: l.computed, difference: l.difference, direction: l.direction },
       respondBy: r.notice.dates.responseDeadline.value,
+      noticeDate: r.notice.dates.notice.value,
     };
   })();
-  return stake;
+  const s = await stake;
+  if (!s) return null;
+  const { noticeDate, ...rest } = s;
+  return { ...rest, respondBy: specimenDate(s.respondBy, noticeDate, now) };
 }
