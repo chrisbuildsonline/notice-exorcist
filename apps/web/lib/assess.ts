@@ -11,15 +11,30 @@ import {
   type FeeResult,
   type Fig,
   makeFig,
+  type ParsedRate,
   parseRateText,
   type StatedProv,
+  type TariffProv,
 } from '@notice-exorcist/duty-engine';
 import type { ExtractOk } from '@notice-exorcist/notice-extract';
 import { type Calc, calcOf } from './calc';
 import { fogOpacity, lineState, type LineState, noticeStatus, type NoticeStatus } from './states';
+import { generalRate } from './tariff';
 
-/** A figure as the API sends it: decimal string, provenance kind and a human source. */
-export type FigureJson = { value: string; prov: 'stated' | 'computed' | 'tariff'; source: string };
+/**
+ * A figure as the API sends it: decimal string, provenance kind and a human source. `rate` is set on a duty computed
+ * at the snapshot's general rate instead of the printed one (F34): that rate text with `tariff` provenance.
+ */
+export type FigureJson = { value: string; prov: 'stated' | 'computed' | 'tariff'; source: string; rate?: FigureJson };
+
+/** F34: the printed rate checked against the general rate of the printed HTS code in the bundled snapshot. */
+export type RateCheck = {
+  state: 'matches' | 'differs' | 'not_in_snapshot';
+  printed: string;
+  tariff: string | null;
+  code: string;
+  edition: string | null;
+};
 
 /** A field the reader was unsure of (low confidence or an honesty rule). The user confirms or corrects it. */
 export type Flag = { path: string; label: string; read: string | null; source: string; note?: string; suggestion?: string };
@@ -48,7 +63,37 @@ export type AssessedLine = {
   confirm: Flag[];
   /** How the engine computed this line (the calculation drawer), or null when it did not. */
   calc: Calc | null;
+  /** F34: duty lines with a printed code and rate only. Optional so fixtures built by hand still typecheck. */
+  rateCheck?: RateCheck;
+  /** F34 R2.6: the printed rate text, as stated. Set on duty lines with a printed rate. */
+  printedRate?: FigureJson;
 };
+
+/** Two parsed rates are the same rate: same kind and equal decimal parts. Unsupported never equals anything. */
+function sameRate(a: ParsedRate, b: ParsedRate): boolean {
+  if (a.kind === 'free' && b.kind === 'free') return true;
+  if (a.kind === 'ad_valorem' && b.kind === 'ad_valorem') return a.percent.eq(b.percent);
+  if (a.kind === 'specific' && b.kind === 'specific') return a.currencyUnit === b.currencyUnit && a.per === b.per && a.amount.eq(b.amount);
+  if (a.kind === 'compound' && b.kind === 'compound') return sameRate(a.parts[0], b.parts[0]) && sameRate(a.parts[1], b.parts[1]);
+  return false;
+}
+
+/**
+ * F34 R2: the check of one printed rate, and the snapshot rate to compute at when they differ. Returns null when a rate
+ * cannot be parsed (design 2, open case: no state is set for it yet), and the line is computed as today.
+ */
+function checkRate(hts: string | null, printed: string | null): { check: RateCheck; use: { rate: ParsedRate; prov: TariffProv; source: string } | null } | null {
+  if (!hts || printed === null) return null;
+  const g = generalRate(hts);
+  if (!g) return { check: { state: 'not_in_snapshot', printed, tariff: null, code: hts, edition: null }, use: null };
+  const p = parseRateText(printed);
+  const t = parseRateText(g.text);
+  if (p.kind === 'unsupported' || t.kind === 'unsupported') return null;
+  const check: RateCheck = { state: sameRate(p, t) ? 'matches' : 'differs', printed, tariff: g.text, code: hts, edition: g.edition };
+  if (check.state === 'matches') return { check, use: null };
+  const prov: TariffProv = { kind: 'tariff', source: 'https://hts.usitc.gov/', hts: g.code, edition: g.edition };
+  return { check, use: { rate: t, prov, source: `HTS ${hts} general rate, ${g.edition}` } };
+}
 
 /**
  * The notice's printed total next to the engine's recomputation of the same total.
@@ -267,11 +312,12 @@ export function assess(r: ExtractOk): Assessment {
     n.lines.forEach((l, i) => {
       const value = stated(l.value);
       const confirm = flagsAt(['value', 'quantity', 'unit', 'rateText', 'dutyStated'].map((k) => `lines[${i}].${k}`));
+      const checked = checkRate(l.hts.value, l.rateText.value);
       add('duty', `Line ${l.n.value ?? '?'} · ${l.description.value ?? 'duty'}`, stated(l.dutyStated), confirm, () => {
         if (!value || l.rateText.value === null) return null;
         const result = computeLineDuty({
-          rate: parseRateText(l.rateText.value),
-          rateProv: l.rateText.prov,
+          rate: checked?.use?.rate ?? parseRateText(l.rateText.value),
+          rateProv: checked?.use?.prov ?? l.rateText.prov,
           enteredValue: value,
           quantity: l.quantity.value !== null && l.unit.value !== null ? { value: makeFig(l.quantity.value, l.quantity.prov), unit: l.unit.value } : undefined,
         });
@@ -279,6 +325,11 @@ export function assess(r: ExtractOk): Assessment {
         if (result.status === 'ok') parts.push(result);
         return result;
       }, { description: l.description.value, hts: l.hts.value, rateText: l.rateText.value });
+      // F34: the check, the printed rate as stated, and the snapshot rate on a duty recomputed at it.
+      const line = items[items.length - 1]!.line;
+      if (l.rateText.value !== null) line.printedRate = { value: l.rateText.value, prov: 'stated', source: l.rateText.prov.source };
+      if (checked) line.rateCheck = checked.check;
+      if (checked?.use && line.computed) line.computed = { ...line.computed, rate: { value: checked.use.rate.raw, prov: 'tariff', source: checked.use.source } };
     });
 
     const tvIndex = n.statedTotals.findIndex((t) => t.name.value === 'Total entered value');

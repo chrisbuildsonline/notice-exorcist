@@ -1,0 +1,51 @@
+[tool] Reading requirements.md:1, tasks.md:1, rate-check.test.ts:1
+[tool] status: Completed
+[tool] Reading tariff.ts:1, assess.ts:1, listing rate-check
+[tool] status: Completed
+[tool] Reading design.md:1, LinePanel.tsx:1, line.ts:1
+[tool] status: Completed
+[tool] Searching for 'rateProv|export type (StatedProv|TariffProv|Prov|ParsedRa...' in src
+[tool] status: Completed
+[tool] Reading rate-text.ts:1-40
+[tool] status: Completed
+[tool] Reading calc.ts:1
+[tool] status: Completed
+[tool] Editing tariff.ts
+[tool] Editing tariff.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'from '(\.\./|\./|@/)(lib/)?assess'|'use client'' in web
+[tool] status: Completed
+[tool] Searching for 'import \{[^}]*\} from '\.\./lib/assess'' in components
+[tool] status: Completed
+[tool] Reading line-duty.ts:1
+[tool] status: Completed
+[tool] status: Failed
+[tool] Searching for 'from '(\./|\.\./lib/)assess'' in web
+[tool] status: Completed
+Now the assess changes.
+[tool] Editing assess.ts
+[tool] Editing assess.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing assess.ts
+[tool] Editing assess.ts
+[tool] status: Completed
+[tool] status: Completed
+Now LinePanel.
+[tool] status: Failed
+[tool] Searching for 'checkedSentence' in LinePanel.tsx
+[tool] Running: bunx vitest run rate-check.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I stopped before the end: `bunx vitest run rate-check.test` passes 9 of 13 tests and `bun run typecheck` fails, so I did not run `bunx vitest run apps/web`.
+
+1. Task 1 passes and is ticked. `generalRate` in `tariff.ts` takes the printed-code row from `htsCandidates`, so a 10-digit code gets its 8-digit parent's rate.
+2. Task 2 is written in `assess.ts`, with `rateCheck` optional. Every R2 case passes except one, so it stays open. The duty is recomputed at 3187.16 from the snapshot rate and keeps the `tariff` source text, and the printed `20%` stays `stated`.
+3. The failing test assertion looks wrong: `rate-check.test.ts:142` expects `stated.value` to be `'11574.00'`. `figJson` stores it as `Decimal.toString()`, which gives `'11574'`. I did not change `figJson`, since every stated figure in the app goes through it.
+4. Task 3 is not done. You cancelled both of my `LinePanel.tsx` writes, so `checkedSentence` does not exist. That missing export causes the 3 other failing tests and the only typecheck error. Should I write it again?
+5. I need your decision on one open case from design 2: a rate that `parseRateText` cannot parse gets no `rateCheck`, and the line is computed at the printed rate as before.

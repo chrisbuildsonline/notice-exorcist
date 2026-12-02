@@ -8,7 +8,7 @@ All tasks are open. Tasks 1 to 3 are done by the agents; task 4 is done by a hum
 
 ---
 
-- [ ] 1. [integration] The general rate of a printed code.
+- [x] 1. [integration] The general rate of a printed code.
   - Test first: `apps/web/lib/rate-check.test.ts`. `generalRate('6302.91.00')` gives text `9.2%`. `generalRate('4202.32.10.00')` gives `12.1¢/kg + 4.6%`, its 8-digit parent's rate. A code not in the snapshot gives `null`. Each result carries the edition.
   - Then change `apps/web/lib/tariff.ts` (design 1).
   - Covers R1.1 to R1.4.
