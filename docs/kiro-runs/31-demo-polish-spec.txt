@@ -1,0 +1,26 @@
+[tool] Reading tasks.md:1
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I wrote the F31 spec in `.kiro/specs/demo-polish/`: `requirements.md` (37 lines), `design.md` (45 lines) and `tasks.md` (38 lines). The only file I read was `visitor-inbox/tasks.md`, and I ran no commands. All six tasks are unticked.
+
+- **`requirements.md`:** R1 to R5 are your five decisions. Each is split into numbered statements so the tasks can point to them.
+- **`tasks.md`:** five agent tasks, plus a last manual task for the human.
+  - Task 1 is R1 and task 2 is `totalDisputed`. Both are tested in `apps/web/lib/repeat-fee-total.test.ts`.
+  - Task 3 is the heading, task 4 the row wrapping, and task 5 the approval card and source chip. All three are tested in `apps/web/components/demo-polish.test.tsx`.
+  - Task 6 is the manual list: `e2e/helpers.ts`, the tests that pinned the old confirm step, the plausibility line, `README.md` and `docs/DEVPOST.md`.
+
+I made some choices you didn't specify. Please check these:
+
+- **Fee name in the R1 note:** it comes from the stated name of the repeated total, as the model read it.
+- **Empty `notes`:** `notes` is empty when there is no repeated total.
+- **Title clamp from `md` up:** the design drops it with `md:line-clamp-none`. You only said the title wraps there.
+- **Hero dispute figure:** task 2 expects `totalDisputed` for the hero to equal its `totals.difference` (367.37). This assumes the hero's direction is `'over'` once R1 removes the flag.
+- **`CONFIRM_BELOW` test:** it only says "set above the confidence of another field". I didn't know how `CONFIRM_BELOW` is set, so the test writer must find that.
+- **README edits:** task 6 adds two items you didn't list. One changes "Seventeen features" to "Eighteen features". The other rewrites demo step 2, which still tells users to confirm a Printed total.
+
+The spec needs no file outside this agent's write allowlist. The files outside it are the ones task 6 lists for the human.
