@@ -56,7 +56,7 @@ test('notice view at desktop width: summary, haunted paper and the side panel wi
   await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
   await expect(page.getByTestId('notice-status')).toHaveText(/Haunted · 1/);
   // the planted error is said to be planted, with no claim about how often it happens in the wild
-  await expect(page.getByTestId('planted-note')).toContainText('This specimen’s MPF error is planted');
+  await expect(page.getByTestId('planted-note')).toHaveText('A synthetic specimen: its error is planted to show what the engine checks.');
   // a favicon at the exact path browsers ask for
   const icon = await page.request.get('/favicon.ico');
   expect([icon.status(), icon.headers()['content-type']]).toEqual([200, 'image/x-icon']);
@@ -130,6 +130,8 @@ test('notice view at phone width: one job per screen, line view on tap', async (
   await expect(page.getByTestId('summary')).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Line details' })).toBeHidden();
   await expect(page.getByTestId('thumb-bar').getByRole('link', { name: 'Exorcise this notice' })).toBeInViewport();
+  // the pointer is parked away from the figures: a hover tooltip under it is not layout (as demo.spec.ts does)
+  await page.mouse.move(1, 1);
   expect(await overflowing(page)).toEqual([]);
   await shot(page, 'notice-phone');
 

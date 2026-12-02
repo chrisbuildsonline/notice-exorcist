@@ -133,19 +133,16 @@ export function EmptyInbox({ preview, stake }: { preview: Assessment | null; sta
               Upload a notice
             </UploadButton>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-1 text-caption text-text-muted">
-            <span>Try a specimen opens this courier invoice. No key, no sign-up. The second example, a</span>
-            {/* the Form 29 specimen, kept as the second example: a plain text button, not a second pill */}
-            <form action="/api/specimens" method="post" className="inline">
-              <input type="hidden" name="specimen" value="specimen-2-form29" />
-              <input type="hidden" name="reuse" value="1" />
-              <input type="hidden" name="open" value="1" />
-              <button type="submit" className="inline-flex min-h-11 items-center rounded-xs font-medium text-accent underline underline-offset-2">
-                CBP Form 29 with an MPF over its cap
-              </button>
-            </form>
-            <span>.</span>
-          </div>
+          {/* the Form 29 specimen, kept as the second example: a link-styled button inside the sentence, not a second pill */}
+          <form action="/api/specimens" method="post" className="mt-3 text-caption text-text-muted">
+            <input type="hidden" name="specimen" value="specimen-2-form29" />
+            <input type="hidden" name="reuse" value="1" />
+            <input type="hidden" name="open" value="1" />
+            Try a specimen opens this courier invoice. No key, no sign-up. Also:{' '}
+            <button type="submit" className="inline rounded-xs font-medium text-accent underline underline-offset-2">
+              the Form 29 example
+            </button>
+          </form>
         </div>
       </div>
       <div className="min-w-0 lg:col-span-5">

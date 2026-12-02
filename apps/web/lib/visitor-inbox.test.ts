@@ -42,7 +42,7 @@ function confirmAll(id: string) {
   const a = noticeView(getNotice(id)!, confirmationsFor(id)).assessment!;
   const flags = [...a.flags, ...a.lines.flatMap((l) => l.confirm)];
   expect(flags.length).toBeGreaterThan(0);
-  const r = confirmFields(id, flags.map((f) => ({ path: f.path, value: f.read ?? (f.path === 'noticeType' ? 'Duty and Tax Invoice' : 'Los Angeles') })));
+  const r = confirmFields(id, flags.map((f) => ({ path: f.path, value: f.read ?? (f.path === 'noticeType' ? 'Duty and Tax Invoice' : '') })));
   expect(r).toEqual({ ok: true });
 }
 

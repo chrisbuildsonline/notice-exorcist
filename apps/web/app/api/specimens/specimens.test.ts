@@ -19,7 +19,7 @@ const flagsOf = (id: string) => {
 
 /** Confirms every flagged value as read, as a user pressing Confirm fields does. */
 const confirmAll = (id: string) => {
-  const r = confirmFields(id, flagsOf(id).map((f) => ({ path: f.path, value: f.read ?? (f.path === 'noticeType' ? 'Duty and Tax Invoice' : 'Los Angeles') })));
+  const r = confirmFields(id, flagsOf(id).map((f) => ({ path: f.path, value: f.read ?? (f.path === 'noticeType' ? 'Duty and Tax Invoice' : '') })));
   expect(r).toEqual({ ok: true });
   expect(flagsOf(id)).toEqual([]);
 };

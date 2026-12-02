@@ -192,7 +192,10 @@ export function assess(r: ExtractOk): Assessment {
   // A fee row read twice among the totals is the same row: never a flag, never the printed total (F31 R1).
   const repeats = n.kind === 'cbp_form_28' ? [] : repeatedTotals(r);
   const inRepeat = (p: string) => repeats.some((j) => p === `statedTotals[${j}]` || p.startsWith(`statedTotals[${j}].`));
-  const flagged = new Map(leaves(n).filter(([p, l]) => l.needs_confirmation === true && !inRepeat(p)).map(([p, l]) => [p, l]));
+  // A courier invoice prints no port of entry: a port read as nothing there is not asked, since no value on the paper
+  // could answer it. Every other flag stays.
+  const unanswerable = (p: string, l: AnyLeaf) => n.kind === 'courier_duty_invoice' && p === 'port' && l.value === null;
+  const flagged = new Map(leaves(n).filter(([p, l]) => l.needs_confirmation === true && !inRepeat(p) && !unanswerable(p, l)).map(([p, l]) => [p, l]));
   const notes = n.kind === 'cbp_form_28' ? [] : repeats.map((j) => repeatNote(n.statedTotals[j]?.name.value ?? 'fee'));
   const flagsAt = (paths: string[]): Flag[] =>
     paths.flatMap((p) => {

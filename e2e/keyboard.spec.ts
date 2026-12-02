@@ -146,7 +146,7 @@ for (const [vp, size] of [
 ] as const) {
   test(`inbox to notice (${vp}): Tab reaches Try a specimen in DOM order with a ring at each stop, Enter opens the specimen`, async ({ page }) => {
     // the beforeAll copy is confirmed, so the button would not reopen it (F19): make sure an untouched copy is filed
-    expect((await page.request.post('/api/specimens', { form: { specimen: 'specimen-2-form29', reuse: '1' }, maxRedirects: 0 })).status()).toBe(303);
+    expect((await page.request.post('/api/specimens', { form: { specimen: 'specimen-3-courier', reuse: '1' }, maxRedirects: 0 })).status()).toBe(303);
     await page.setViewportSize(size);
     await page.goto('/');
     const rows = await rowTitles(page).count();
@@ -156,11 +156,12 @@ for (const [vp, size] of [
     expect(stops[0]!.name).toBe('Skip to main content');
     expect(stops.filter((s) => !s.ring).map((s) => s.name)).toEqual([]);
 
-    // an untouched Form 29 copy is filed, so Enter opens it instead of adding a copy; it has nothing to confirm (F31)
+    // an untouched courier copy is filed (F32: the specimen that leads), so Enter opens it instead of adding a copy,
+    // at its confirm step: the reader flagged the importer
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Exorcise this notice' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Courier duty invoice' })).toBeVisible();
+    await expect(page.getByRole('form', { name: 'Confirm fields' })).toBeVisible();
     await page.goto('/');
     await expect(rowTitles(page)).toHaveCount(rows);
   });

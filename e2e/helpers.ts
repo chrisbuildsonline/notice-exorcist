@@ -161,9 +161,12 @@ export async function fileConfirmedNotice(browser: Browser, baseURL: string | un
 export async function confirmAsRead(request: APIRequestContext, noticePath: string) {
   const api = noticePath.replace(/\/notices\//, '/api/notices/');
   const body = (await (await request.get(api)).json()) as NoticeBody;
-  const values = [...body.assessment.flags, ...body.assessment.lines.flatMap((l) => l.confirm)].map((f) => ({ path: f.path, value: f.read ?? '' }));
+  // the courier reading reads its notice type as nothing, so it is confirmed as printed
+  const values = [...body.assessment.flags, ...body.assessment.lines.flatMap((l) => l.confirm)].map((f) => ({ path: f.path, value: f.read ?? (f.path === 'noticeType' ? 'Duty and Tax Invoice' : '') }));
   // F31: the hero has nothing flagged on the main server, and the route refuses an empty list
-  if (values.length) expect((await request.post(`${api}/confirm`, { data: { values } })).status()).toBe(200);
+  if (!values.length) return;
+  const res = await request.post(`${api}/confirm`, { data: { values } });
+  expect(res.status(), `${JSON.stringify(values)} -> ${await res.text()}`).toBe(200);
 }
 
 /** The second server, whose reader flags every recorded field, so every value goes through the confirm form. */
