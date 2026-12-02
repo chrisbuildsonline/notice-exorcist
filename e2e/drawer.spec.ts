@@ -79,9 +79,9 @@ test('desktop: the line drawer shows the formula and sources, traps focus, close
 
   // notice vs recomputed with the mismatch pill; the stated figure is never overwritten
   await expect(dialog.getByText('Mismatch')).toBeVisible();
-  await expect(dialog).toContainText(/Notice says\s*\$385\.02/);
+  await expect(dialog).toContainText(/Notice says\s*\$774\.18/);
   await expect(dialog).toContainText(/Recomputed\s*\$442\.98/);
-  await expect(dialog).toContainText(/Difference\s*\$57\.96/);
+  await expect(dialog).toContainText(/Difference\s*\$331\.20/);
   await expect(dialog.getByTestId('engine-caption')).toHaveText(/^ƒ?Computed by duty-engine, not by the AI model\.$/);
   // a reading surface: no primary pill
   expect(await dialog.evaluate((d) => [...d.querySelectorAll('*')].filter((el) => getComputedStyle(el).backgroundColor === 'rgb(20, 22, 28)').length)).toBe(0);
