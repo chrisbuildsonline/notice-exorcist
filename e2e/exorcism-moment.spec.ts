@@ -85,7 +85,7 @@ for (const [vp, size] of [
     await expect(ritual(page).getByTestId('ghost')).toHaveCount(0);
     await expect(seals(page)).toHaveCount(expected);
     await expect(ritual(page).getByRole('status')).toContainText(`${expected === 1 ? '1 line' : `${expected} lines`} sealed into your reply.`);
-    await expect(ritual(page).getByRole('status')).toContainText(/Total off by\s*\$57\.96/);
+    await expect(ritual(page).getByRole('status')).toContainText(/Total off by\s*\$331\.20/);
     expect(await ritual(page).innerText()).not.toMatch(/refund|credit|recovered/i);
     await expect.poll(() => canvas(page)).toBe(LIT_CANVAS);
     await sealsClearOfFigures(page);

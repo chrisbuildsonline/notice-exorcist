@@ -121,7 +121,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
     v.header?.entryNumber && `Entry ${v.header.entryNumber}`,
     v.header?.noticeDate && `notice ${date(v.header.noticeDate)}`,
     v.header?.respondBy && `respond by ${date(v.header.respondBy)}`,
-    v.header?.datesMoved && 'specimen dates moved to this week',
+    v.header?.datesMoved && 'specimen dates follow today, not the scan',
   ].filter(Boolean);
   const t = a?.totals;
   const unchecked = a ? uncheckedCaption(a) : null;
