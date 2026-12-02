@@ -12,6 +12,7 @@ import { inboxToken } from '../lib/db';
 import { inboxCaption, specimenPreview, specimenStake, totalAtStake } from '../lib/inbox';
 import { listNotices } from '../lib/intake';
 import { noticeView } from '../lib/notice-view';
+import { hostedDemo } from '../lib/reading';
 import { inboxFog } from '../lib/states';
 import { currentVisitor } from '../lib/visitor';
 
@@ -99,11 +100,16 @@ export default async function InboxPage() {
             <div className="mt-4">
               <Dropzone />
             </div>
-            <p className="mt-6 text-caption text-text-muted">Or forward the email to</p>
-            <div className="mt-1 flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate font-mono text-mono text-ink">{address}</code>
-              <CopyButton text={address} />
-            </div>
+            {/* The hosted demo has no mail server for this address, so it is not offered there. */}
+            {hostedDemo() ? null : (
+              <>
+                <p className="mt-6 text-caption text-text-muted">Or forward the email to</p>
+                <div className="mt-1 flex items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate font-mono text-mono text-ink">{address}</code>
+                  <CopyButton text={address} />
+                </div>
+              </>
+            )}
           </section>
         </div>
       </Page>
