@@ -8,7 +8,7 @@ import { GLOW, HauntedLine } from './HauntedLine';
 const STATES: Array<[LineState, string, string]> = [
   ['disagrees', '!', 'Disagrees'],
   ['unverified', '?', 'Unverified'],
-  ['verified', '✓', 'Verified'],
+  ['verified', '✓', 'Figure matches'],
   ['confirm', '◐', 'Confirm'],
   ['unsupported', '⊘', 'Not checked'],
 ];

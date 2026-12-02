@@ -81,7 +81,7 @@ for (const [vp, size] of [
     // the ghost lets go of the paper: the room lights as it floats away
     await expect(ritual(page)).toHaveAttribute('data-ritual', 'leaving', { timeout: 5_000 });
     expect(await inSeance(page)).toBe(false);
-    await expect(ritual(page).getByTestId('ritual-pill')).toHaveText('✓At peace');
+    await expect(ritual(page).getByTestId('ritual-pill')).toHaveText('✓Reply approved');
     expect(await overflowing(page)).toEqual([]);
     await shot(page, `leaving-${vp}`);
 

@@ -28,7 +28,7 @@ type Props = {
  * One extracted line on the paper. The state comes from the engine and the extraction, never the model.
  * A disagreeing line keeps the stated figure and shows the computed one beside it.
  */
-export function HauntedLine({ state, label, meta, stated, computed, rateText = null, index = 0, href, selected = false }: Props) {
+export function HauntedLine({ state, label, meta, stated, computed, rateText = null, index = 0, href, selected = false, word }: Props & { word?: string }) {
   const glow = state === 'disagrees' || state === 'unverified' ? GLOW[state] : '';
   return (
     <li
@@ -71,7 +71,7 @@ export function HauntedLine({ state, label, meta, stated, computed, rateText = n
             </span>
           </>
         ) : null}
-        <StatusPill line={state} />
+        <StatusPill line={state} word={word} />
       </span>
       {state === 'unsupported' ? <UnsupportedLine rateText={rateText} /> : null}
     </li>

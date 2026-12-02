@@ -15,7 +15,7 @@ const lessOrMore = (d: RitualLine['direction']) => (d === 'over' ? 'more' : 'les
 /** What a line is, in words, for screen readers. The seal and the check are decoration. */
 function stateText(l: RitualLine): string {
   if (l.seal && l.difference) return `Mismatch: the notice states ${figureAmount(l.difference)} ${lessOrMore(l.direction)} than the engine computes.`;
-  if (l.check) return 'Verified.';
+  if (l.check) return 'Figure matches.';
   return '';
 }
 
@@ -115,7 +115,7 @@ export function NoticeRitual({ ritual, title, phase }: { ritual: Ritual; title: 
           </h2>
         </div>
         <span data-testid="ritual-pill" className="mt-0.5">
-          <StatusPill notice={peace ? { kind: 'at_peace' } : ritual.status} />
+          <StatusPill notice={peace ? { kind: 'exorcised' } : ritual.status} />
         </span>
       </div>
 

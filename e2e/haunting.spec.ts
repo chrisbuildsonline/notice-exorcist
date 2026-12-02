@@ -132,7 +132,7 @@ test('the Inbox reads haunted: mist, glowing haunted pills and kind icons', asyn
 
 test('an at-peace notice has no haunt layer', async ({ page }) => {
   await page.goto(peacefulPath);
-  await expect(page.getByTestId('notice-status')).toContainText('At peace');
+  await expect(page.getByTestId('notice-status')).toContainText('All figures match');
   await expect(page.getByTestId('haunt-fog')).toHaveCount(0);
   await expect(page.locator('[data-aura]')).toHaveCount(0);
 });

@@ -35,10 +35,10 @@ describe('an approved specimen copy', () => {
     delete process.env.CONFIRM_BELOW;
   });
 
-  it('is listed as approved, and the pill for it says Exorcised', async () => {
+  it('is listed as approved, and the pill for it says Reply approved', async () => {
     const id = await approvedCopy();
     expect([...(await approvedNotices([id, 'other']))]).toEqual([id]);
-    expect(renderToStaticMarkup(<StatusPill notice={{ kind: 'exorcised' }} />)).toContain('Exorcised');
+    expect(renderToStaticMarkup(<StatusPill notice={{ kind: 'exorcised' }} />)).toContain('Reply approved');
   });
 
   it('is never reopened or reset by Try a specimen: there is nothing to restart, so a fresh copy is filed', async () => {

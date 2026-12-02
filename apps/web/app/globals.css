@@ -267,7 +267,8 @@ html:has(.calc-drawer[open]) { overflow:hidden; }
 /* The paper ghost: its hem overlaps the paper's top edge, so it rises out of the notice. It starts at the card's centre,
    left of the status pill, so its peel never covers the pill (F28). */
 .ritual-ghost {
-  position:absolute; left:calc(50% - 38px); right:auto; bottom:calc(100% - 20px); z-index:5; width:76px; overflow:visible; pointer-events:none; opacity:0;
+  /* starts and fades inside the notice card, so it never crosses the page header, the Approved chip or the entry line */
+  position:absolute; left:calc(50% - 38px); right:auto; top:35%; bottom:auto; z-index:5; width:76px; overflow:visible; pointer-events:none; opacity:0;
   transform-origin:50% 100%; filter:drop-shadow(0 0 16px var(--seance-halo)) drop-shadow(0 10px 14px rgba(4,3,12,.3));
   animation:ritual-ghost var(--ghost) var(--ease-in-out) calc((var(--n) - 1) * var(--stagger) + var(--line)) both;
 }

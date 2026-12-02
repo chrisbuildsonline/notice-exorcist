@@ -10,7 +10,7 @@ const NEUTRAL = 'bg-unsupported-bg text-unsupported-fg';
 const LINE: Record<LineState, Look> = {
   disagrees: { icon: '!', word: 'Disagrees', cls: HAUNT },
   unverified: { icon: '?', word: 'Unverified', cls: UNVERIFIED },
-  verified: { icon: '✓', word: 'Verified', cls: CALM },
+  verified: { icon: '✓', word: 'Figure matches', cls: CALM },
   confirm: { icon: '◐', word: 'Confirm', cls: 'bg-confirm-bg text-confirm-fg' },
   unsupported: { icon: '⊘', word: 'Not checked', cls: NEUTRAL },
 };
@@ -24,25 +24,25 @@ function noticeLook(s: PillStatus): Look {
     case 'unverified':
       return { icon: '?', word: 'Unverified', cls: UNVERIFIED };
     case 'at_peace':
-      return { icon: '✓', word: 'At peace', cls: CALM };
+      return { icon: '✓', word: 'All figures match', cls: CALM };
     case 'reading':
       return { icon: '◌', word: 'Reading', cls: NEUTRAL };
     case 'failed':
       return { icon: '⊘', word: 'Couldn’t read', cls: NEUTRAL };
     case 'exorcised':
-      return { icon: '✓', word: 'Exorcised', cls: CALM };
+      return { icon: '✓', word: 'Reply approved', cls: CALM };
   }
 }
 
 /** Status is never colour alone: every pill has an icon and a word. Status hues only, never the accent. */
-export function StatusPill(props: { notice: PillStatus } | { line: LineState } | { match: boolean } | { draft: 'draft' | 'approved' }) {
+export function StatusPill(props: { notice: PillStatus } | { line: LineState; word?: string } | { match: boolean } | { draft: 'draft' | 'approved' }) {
   const look =
     'draft' in props
       ? props.draft === 'approved'
         ? { icon: '✓', word: 'Approved', cls: CALM }
         : { icon: '✎', word: 'Draft', cls: NEUTRAL }
       : 'line' in props
-      ? LINE[props.line]
+      ? { ...LINE[props.line], ...(props.word ? { word: props.word } : {}) }
       : 'match' in props
         ? props.match
           ? { icon: '✓', word: 'Match', cls: CALM }

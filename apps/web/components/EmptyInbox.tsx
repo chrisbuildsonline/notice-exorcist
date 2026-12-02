@@ -99,9 +99,10 @@ export function InboxHeading({
 }) {
   const shown = disputed ?? total;
   return (
-    <div className="flex items-start justify-between gap-6 pt-4 md:pt-6">
+    <div className={hero ? 'flex items-start justify-between gap-6 pt-4 md:pt-6' : 'flex items-start justify-between gap-6'}>
       <div>
-        <h1 tabIndex={-1} className="text-title outline-none">
+        {/* Empty, the stakes hero comes first: the Inbox title and its caption stay for screen readers only. */}
+        <h1 tabIndex={-1} className={hero ? 'text-title outline-none' : 'sr-only'}>
           Inbox
         </h1>
         {/* F23: with notices, one line says what the product does (the empty Inbox has its own hero). */}
@@ -113,14 +114,14 @@ export function InboxHeading({
         {shown ? (
           <div data-testid="at-stake" role="group" aria-labelledby="at-stake-label" className="mt-6">
             <p id="at-stake-label" className="text-label uppercase text-text-muted">
-              {disputed ? 'Disputed' : 'Recomputed duty and fees'}
+              {disputed ? 'Overcharge found' : 'Recomputed duty and fees'}
             </p>
             <div className="mt-1">
               <Figure {...shown} size="display" />
             </div>
           </div>
         ) : null}
-        <p className="mt-2 text-caption text-text-muted">{caption}</p>
+        <p className={hero ? 'mt-2 text-caption text-text-muted' : 'sr-only'}>{caption}</p>
       </div>
       {action}
     </div>

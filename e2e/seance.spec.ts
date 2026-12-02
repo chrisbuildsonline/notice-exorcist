@@ -316,7 +316,7 @@ test('at 390 line 1 sits above the sticky Exorcise pill on first load, and the l
 test('an at-peace notice is lit: no séance', async ({ page }) => {
   await page.setViewportSize(desktop);
   await page.goto(peacefulPath);
-  await expect(page.getByTestId('notice-status')).toContainText('At peace');
+  await expect(page.getByTestId('notice-status')).toContainText('All figures match');
   expect(await inSeance(page)).toBe(false);
   expect(await canvas(page)).toBe(LIT_CANVAS);
   expect(await css(page, 'main h1', 'color')).toBe(INK);

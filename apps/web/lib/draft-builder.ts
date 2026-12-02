@@ -203,8 +203,19 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
     const basis = rate
       ? `the ${rate.text} rate ${rate.prov === 'stated' ? `printed on the notice${box(rate.source)}` : `in the tariff${cite({ kind: 'hts', label: rate.source, ...(rate.href ? { href: rate.href } : {}) })}`}`
       : 'the published fee table';
+    // A specific or compound rate also uses the quantity: state every part, e.g. 12.1¢/kg × 4,340 kg + 4.6% × $57,870.00.
+    const input = (k: string) => l.calc!.inputs.find((x) => x.key === k)?.text;
+    const qty = input('quantity')?.replace(/^\d+/, (d) => Number(d).toLocaleString('en-US'));
+    const perUnit = input('centsPerUnit') ?? input('dollarsPerUnit');
+    const percent = input('percent');
+    const parts2 =
+      qty && perUnit
+        ? `${perUnit} × ${qty}${percent && entered ? ` + ${percent} × ${fig(`${key}.enteredValue`, entered)}` : ''}`
+        : null;
     parts.push(
-      entered
+      parts2
+        ? `Applying ${basis}: ${parts2} gives ${fig(`${key}.computed`, l.computed)}, ${gap(l.direction)} ${fig(`${key}.difference`, l.difference)}.`
+        : entered
         ? `Applying ${basis} to the entered value of ${fig(`${key}.enteredValue`, entered)} gives ${fig(`${key}.computed`, l.computed)}, ${gap(l.direction)} ${fig(`${key}.difference`, l.difference)}.`
         : `Duty-engine recomputes it from ${basis} as ${fig(`${key}.computed`, l.computed)}, ${gap(l.direction)} ${fig(`${key}.difference`, l.difference)}.`,
     );

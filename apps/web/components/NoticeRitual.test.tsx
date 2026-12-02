@@ -61,7 +61,7 @@ describe('NoticeRitual', () => {
     const t = text(render('haunted'));
     expect(t).toContain('Mismatch: the notice states $57.96 less than the engine computes');
     expect(t).toContain('Mismatch: the notice states $8.00 more than the engine computes');
-    expect(t).toContain('Verified');
+    expect(t).toContain('Figure matches');
     expect(t).toContain('Not checked');
   });
 
@@ -91,7 +91,7 @@ describe('NoticeRitual', () => {
     const status = /<div[^>]*role="status"[^>]*>(.*?)<\/div><\/div>$|<div[^>]*role="status"[^>]*>([\s\S]*)<\/div>/.exec(html);
     const said = text(status![0]!);
     expect(said).toMatch(/^✓ 2 lines sealed into your reply\. The notice states less than the engine computes\. Total off by \$49\.96 computed/);
-    expect(text(html)).toContain('At peace');
+    expect(text(html)).toContain('Reply approved');
     expect(render('playing')).not.toMatch(/role="status"/);
     expect(text(render('haunted'))).toContain('Haunted · 2');
   });

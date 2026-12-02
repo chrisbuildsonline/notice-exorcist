@@ -66,14 +66,14 @@ export default async function InboxPage() {
           }
         />
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:mt-12 md:gap-6 lg:grid-cols-12">
+        <div className={`grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-12 ${empty ? 'mt-2 md:mt-4' : 'mt-8 md:mt-12'}`}>
           {/* Empty: the hero sits straight on the séance canvas, no card under it (DESIGN.md 3.2). */}
           <section
             aria-labelledby="notices-label"
             className={`rounded-lg p-5 md:p-6 ${empty ? 'seance-hero lg:col-span-12' : 'bg-surface shadow-float lg:col-span-8'}`}
           >
             <div className="flex items-center justify-between gap-3">
-              <p id="notices-label" className="text-label uppercase text-text-muted">
+              <p id="notices-label" className={empty ? 'sr-only' : 'text-label uppercase text-text-muted'}>
                 Notices
               </p>
               {/* F28: on a phone the header has no Upload, so the card carries it, secondary, with the same picker. */}

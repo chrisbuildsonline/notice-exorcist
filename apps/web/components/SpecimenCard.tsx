@@ -25,7 +25,7 @@ export function SpecimenCard({ a, title = 'CBP Form 29 · Notice of Action' }: {
           .filter(({ l, i }) => l.state === 'disagrees' || i < 4 - Math.min(4, a.lines.slice(4).filter((x) => x.state === 'disagrees').length))
           .slice(0, 4)
           .map(({ l, i }) => (
-            <HauntedLine key={i} index={i} state={l.state} label={l.label} stated={l.stated} computed={l.computed} />
+            <HauntedLine key={i} index={i} state={l.state} label={l.label} stated={l.stated} computed={l.computed} word={l.state === 'verified' && l.rateCheck?.state === 'matches' ? 'Rate matches tariff' : undefined} />
           ))}
       </ul>
     </div>

@@ -28,18 +28,18 @@ function classesOf(html: string, testId: string): string[] {
 }
 
 describe('InboxHeading', () => {
-  it('with a disputed figure: Disputed and that figure, not Recomputed duty and fees', () => {
+  it('with a disputed figure: Overcharge found and that figure, not Recomputed duty and fees', () => {
     const html = renderToStaticMarkup(<InboxHeading total={fig('17151.72', 'notice.atStake')} disputed={fig('367.37', 'notice.disputed')} caption="recomputed across 1 notice: 1 haunted" />);
-    expect(html).toContain('Disputed');
+    expect(html).toContain('Overcharge found');
     expect(html).toContain('367.37');
     expect(html).not.toContain('Recomputed duty and fees');
   });
 
-  it('with no disputed figure: Recomputed duty and fees and its figure, not Disputed', () => {
+  it('with no disputed figure: Recomputed duty and fees and its figure, not Overcharge found', () => {
     const html = renderToStaticMarkup(<InboxHeading total={fig('17151.72', 'notice.atStake')} disputed={null} caption="recomputed across 1 notice: 1 at peace" />);
     expect(html).toContain('Recomputed duty and fees');
     expect(html).toContain('17,151.72');
-    expect(html).not.toContain('Disputed');
+    expect(html).not.toContain('Overcharge found');
   });
 });
 

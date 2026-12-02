@@ -148,7 +148,7 @@ test('a forwarded .eml appears in the inbox', async ({ page, request }) => {
   await page.setViewportSize(desktop);
   await page.goto('/');
   const row = page.getByRole('listitem').filter({ hasText: 'CBP Form 28 · Request for information' });
-  await expect(row.getByText('At peace')).toBeVisible();
+  await expect(row.getByText('All figures match')).toBeVisible();
 });
 
 for (const [name, vp] of [['desktop', desktop], ['phone', phone]] as const) {
