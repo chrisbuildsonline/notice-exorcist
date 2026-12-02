@@ -27,7 +27,7 @@ Who built what, counted by `git blame` at commit 9c27539 with `bun scripts/who-b
 | Magic UI (installed, adapted) | 0 | 596 | 0 | 0 | 596 | 2% |
 | Human | 0 | 0 | 0 | 0 | 0 | 0% |
 
-By tasks: there are 16 specs (287 tasks). Four of them have a transcript of Kiro writing them; the other twelve have none, so the table's count of `.kiro/` lines as Kiro's is by rule, not evidence. Kiro's agents built 30 tasks end to end (spec, failing tests, code): 25 for F27 and F28 and 5 for F29; Claude Code built the other ticked tasks from Kiro's specs and did the 2 human-step tasks. The human set the brief and makes the calls; git blame cannot tell a person's line from an agent's, so no line is counted to the human.
+By tasks: there are 16 specs (287 tasks). Four of them have a transcript of Kiro writing them; the other twelve have none, so the table's count of `.kiro/` lines as Kiro's is by rule, not evidence. Kiro's agents built 31 tasks end to end (spec, failing tests, code): 25 for F27 and F28 and 6 for F29; Claude Code built the other ticked tasks from Kiro's specs and did the 2 human-step tasks. The human set the brief and makes the calls; git blame cannot tell a person's line from an agent's, so no line is counted to the human.
 
 ## What it does
 
