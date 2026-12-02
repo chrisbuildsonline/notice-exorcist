@@ -190,7 +190,7 @@ describe('fileNotice stores the visitor (task 4: R4.1, R4.2, R8.1)', () => {
   it('fileSpecimen passes the visitor on', async () => {
     const a = await specimenFor(A);
     expect(visitorOfRow(a)).toBe(A);
-    expect(getNotice(a)).toMatchObject({ source: 'specimen', filename: FORM29 });
+    expect(getNotice(a)).toMatchObject({ source: 'specimen', filename: 'specimen-4-form29-rate.pdf' });
   });
 });
 
@@ -248,10 +248,10 @@ describe('listNotices, filedSpecimen and restartSpecimen are scoped (task 4: R5.
     }).toEqual(before);
   });
 
-  it('seedSpecimens files three owner notices', async () => {
+  it('seedSpecimens files four owner notices', async () => {
     const seeded = seedSpecimens();
     await Promise.all(seeded.map((s) => s.settled));
-    expect(seeded).toHaveLength(3);
+    expect(seeded).toHaveLength(4);
     for (const s of seeded) expect(visitorOfRow(s.id)).toBeNull();
   });
 

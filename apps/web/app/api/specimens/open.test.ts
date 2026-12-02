@@ -26,7 +26,7 @@ describe('POST /api/specimens with open=1 (R10.1 to R10.4)', () => {
     expect(noticeCount()).toBe(1);
     const [only] = listNotices();
     expect(where(res)).toEqual([303, `/notices/${only!.id}`]);
-    expect(getNotice(only!.id)).toMatchObject({ source: 'specimen', filename: 'specimen-2-form29.pdf', status: 'ready' });
+    expect(getNotice(only!.id)).toMatchObject({ source: 'specimen', filename: 'specimen-4-form29-rate.pdf', status: 'ready' });
   });
 
   it('with reuse=1 on an empty store it does the same, and posted again it opens the same notice and files nothing', async () => {

@@ -37,8 +37,8 @@ async function courierStake(): Promise<SpecimenStake> {
 }
 
 describe('R3: specimen order', () => {
-  it('lists the Form 29 first, then the courier invoice, then the Form 28', () => {
-    expect(SPECIMENS.map((s) => s.id)).toEqual(['specimen-2-form29', 'specimen-3-courier', 'specimen-1-form28']);
+  it('lists the rate Form 29 first, then the MPF Form 29, the courier invoice, then the Form 28', () => {
+    expect(SPECIMENS.map((s) => s.id)).toEqual(['specimen-4-form29-rate', 'specimen-2-form29', 'specimen-3-courier', 'specimen-1-form28']);
   });
 });
 

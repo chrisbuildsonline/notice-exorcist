@@ -41,7 +41,7 @@ describe('POST /api/specimens', () => {
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe('/');
     expect(noticeCount()).toBe(1);
-    expect(listNotices()[0]).toMatchObject({ source: 'specimen', filename: 'specimen-2-form29.pdf', status: 'ready' });
+    expect(listNotices()[0]).toMatchObject({ source: 'specimen', filename: 'specimen-4-form29-rate.pdf', status: 'ready' });
   });
 
   it('the Try a specimen button (reuse=1) opens the notice already filed for that specimen instead of adding a copy', async () => {
@@ -52,7 +52,7 @@ describe('POST /api/specimens', () => {
     const again = await post({ reuse: '1' });
     expect(again.status).toBe(303);
     expect(again.headers.get('location')).toBe(`/notices/${id}`);
-    const named = await post({ reuse: '1', specimen: 'specimen-2-form29' });
+    const named = await post({ reuse: '1', specimen: 'specimen-4-form29-rate' });
     expect(named.headers.get('location')).toBe(`/notices/${id}`);
     expect(noticeCount()).toBe(1);
   });
@@ -76,8 +76,8 @@ describe('POST /api/specimens', () => {
   });
 
   it('without reuse (the API and the test suites) every post files a fresh notice', async () => {
-    await post({ specimen: 'specimen-2-form29' });
-    await post({ specimen: 'specimen-2-form29' });
+    await post({ specimen: 'specimen-4-form29-rate' });
+    await post({ specimen: 'specimen-4-form29-rate' });
     expect(noticeCount()).toBe(2);
   });
 
