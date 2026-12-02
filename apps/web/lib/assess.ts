@@ -22,7 +22,16 @@ import { fogOpacity, lineState, type LineState, noticeStatus, type NoticeStatus 
 export type FigureJson = { value: string; prov: 'stated' | 'computed' | 'tariff'; source: string };
 
 /** A field the reader was unsure of (low confidence or an honesty rule). The user confirms or corrects it. */
-export type Flag = { path: string; label: string; read: string | null; source: string; note?: string };
+export type Flag = { path: string; label: string; read: string | null; source: string; note?: string; suggestion?: string };
+
+/** F33 R1: fixed notes and suggestions for flags a user could otherwise not answer without guessing. */
+const COURIER_NOTE = 'The reader read the courier here. Type the importer printed on the invoice, not the courier.';
+const TITLE_NOTE = 'The title printed at the top of the paper.';
+const TITLES: Record<string, string> = {
+  courier_duty_invoice: 'Duty and Tax Invoice',
+  cbp_form_29: 'Notice of Action',
+  cbp_form_28: 'Request for Information',
+};
 
 export type AssessedLine = {
   label: string;
@@ -70,6 +79,21 @@ export type Assessment = {
    * always sets it; it is optional only so older test fixtures that build an Assessment by hand still typecheck.
    */
   notes?: string[];
+  /**
+   * F33 R3.1: who the reply goes to and from, and the references printed on the paper, as stated (not money). Used
+   * for the letter's To, From and Re lines. Optional so older fixtures that build an Assessment by hand still typecheck.
+   */
+  parties?: Parties;
+};
+
+export type Parties = {
+  importerName: string | null;
+  importerAddress: string | null;
+  port: string | null;
+  courierName: string | null;
+  invoiceNumber: string | null;
+  waybill: string | null;
+  entryNumber: string | null;
 };
 
 /** The honesty rule that marks a totals row as a fee row read a second time. */
@@ -197,10 +221,20 @@ export function assess(r: ExtractOk): Assessment {
   const unanswerable = (p: string, l: AnyLeaf) => n.kind === 'courier_duty_invoice' && p === 'port' && l.value === null;
   const flagged = new Map(leaves(n).filter(([p, l]) => l.needs_confirmation === true && !inRepeat(p) && !unanswerable(p, l)).map(([p, l]) => [p, l]));
   const notes = n.kind === 'cbp_form_28' ? [] : repeats.map((j) => repeatNote(n.statedTotals[j]?.name.value ?? 'fee'));
+  const courierPaths = new Set((r.honesty ?? []).filter((h) => h.rule === 'courier_importer_is_courier').map((h) => h.path));
+  // F33 R1: a note for the importer the reader took from the courier, and a note and a suggested title for a notice
+  // type read as nothing. The suggestion is fixed text chosen by notice kind.
+  const extra = (p: string, read: string | null): Pick<Flag, 'note' | 'suggestion'> => {
+    if (courierPaths.has(p)) return { note: COURIER_NOTE };
+    if (p === 'noticeType' && !read) return { note: TITLE_NOTE, ...(TITLES[n.kind] ? { suggestion: TITLES[n.kind] } : {}) };
+    return {};
+  };
   const flagsAt = (paths: string[]): Flag[] =>
     paths.flatMap((p) => {
       const l = flagged.get(p);
-      return l ? [{ path: p, label: labelOf(p, r), read: l.value === null ? null : String(l.value), source: l.prov.source }] : [];
+      if (!l) return [];
+      const read = l.value === null ? null : String(l.value);
+      return [{ path: p, label: labelOf(p, r), read, source: l.prov.source, ...extra(p, read) }];
     });
 
   const items: Internal[] = [];
@@ -307,6 +341,15 @@ export function assess(r: ExtractOk): Assessment {
     totals,
     flags: mergeTotalNames(flagsAt([...flagged.keys()].filter((p) => !onLines.has(p)))),
     notes,
+    parties: {
+      importerName: n.importer.name.value,
+      importerAddress: n.importer.address.value,
+      port: n.port.value,
+      courierName: n.kind === 'courier_duty_invoice' ? n.courier.name.value : null,
+      invoiceNumber: n.kind === 'courier_duty_invoice' ? n.courier.invoiceNumber.value : null,
+      waybill: n.kind === 'courier_duty_invoice' ? n.courier.waybill.value : null,
+      entryNumber: n.entryNumber.value,
+    },
   };
 }
 

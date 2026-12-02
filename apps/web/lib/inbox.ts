@@ -7,10 +7,15 @@ import { type FeeBasis, feeBasis } from './draft-builder';
 import { extractConfig, fixturesDir } from './intake';
 import { type NoticeView, specimenDate } from './notice-view';
 
-/** Engine total of every notice's amount at stake, or null when no notice has one. */
+/** F33 R2.1: a notice's figure in the inbox: its recomputed total when it has one, else its amount at stake. */
+export function rowFigure(v: NoticeView): FigureJson | null {
+  return v.assessment?.totals.computedTotal ?? v.assessment?.atStake ?? null;
+}
+
+/** Engine total of every notice's inbox figure (`rowFigure`), or null when no notice has one. */
 export function totalAtStake(views: NoticeView[]): FigureJson | null {
   const parts: FeeResult[] = views.flatMap((v) => {
-    const s = v.assessment?.atStake;
+    const s = rowFigure(v);
     if (!s) return [];
     const fee = makeFig(s.value, { kind: 'computed', formulaId: 'notice.atStake', inputs: {}, rounding: 'none' });
     return [{ status: 'ok' as const, fee, unrounded: fee.value, formulaId: 'notice.atStake' }];

@@ -1,0 +1,72 @@
+[tool] Reading requirements.md:1, tasks.md:1, judge-ready.test.tsx:1
+[tool] status: Completed
+[tool] status: Failed
+[tool] Reading listing judge-ready, assess.ts:1
+[tool] status: Completed
+[tool] Reading design.md:1, ConfirmForm.tsx:1, calc.ts:1
+[tool] status: Completed
+[tool] Reading draft-builder.ts:1, inbox.ts:1, InboxRow.tsx:1
+[tool] status: Completed
+[tool] Reading pdf.ts:1
+[tool] status: Completed
+[tool] Searching for 'courier_importer_is_courier|honesty' in lib
+[tool] Searching for 'rule: '|rule:|path:' in src
+[tool] status: Completed
+[tool] status: Completed
+Now the edits. assess.ts first:
+[tool] Editing assess.ts
+[tool] Editing assess.ts
+[tool] Editing ConfirmForm.tsx
+[tool] Editing ConfirmForm.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing calc.ts
+[tool] Editing calc.ts
+[tool] Editing calc.ts
+[tool] Editing pdf.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing inbox.ts
+[tool] Editing InboxRow.tsx
+[tool] Editing InboxRow.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'header|importer|courier|port|waybill|invoice' in notice-view.ts
+[tool] status: Completed
+[tool] Reading notice-view.ts:1
+[tool] status: Completed
+[tool] Searching for 'port|importer|courier|invoiceNumber|waybill|entryNumber' in src
+[tool] status: Completed
+[tool] Searching for '(port|importer|courier|invoiceNumber|waybill|entryNumber|...' in schema
+[tool] status: Completed
+[tool] Editing assess.ts
+[tool] Editing assess.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing draft-builder.ts
+[tool] status: Completed
+[tool] Editing draft-builder.ts
+[tool] Editing draft-builder.ts
+[tool] Running: bunx vitest run judge-ready.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] Running: bunx vitest run apps/web
+[tool] status: Completed
+[tool] status: Completed
+I've made the F33 changes, but `judge-ready.test` still fails 3 of 10. All three failures look like test bugs, so I left the code and the tests as they are. Typecheck passes, and only task 1 in `tasks.md` is ticked, because tasks 2 and 3 each still have a failing case.
+
+- **Wrong test, R2 letter case:** it expects `of 18.00`, but every figure value is a decimal string and `18.00` is stored as `18`. Only `<Figure>` formats money, so the test's `plain()` helper should format the value or match `18`.
+- **Wrong test, courier To/From/Re case:** it looks for a greeting starting with `Dear `. The courier draft says `Hello,`, and the spec never changes that greeting.
+- **Wrong test, Form 29 To/From/Re case:** it takes the entry number from `view.summary`, which says `Entry ending 4187`, so it looks for the word `ending`.
+- **`NoticeView` has no importer, port or courier fields**, and `notice-view.ts` is outside my allowlist. I added an optional `assessment.parties` in `assess.ts` (stated text, no money) for the To, From and Re lines.
+- **Older tests broken by the spec change:** in `draft-builder.test.ts`, the unsupported-line case now finds "Line 3" in the total sentence (R2.4), and "every claim cited" fails because the `From:` line has digits and no citation.
+- **Unrelated failures, from specimen order in `apps/web/lib/db.ts`, which I can't write:** `SPECIMENS` lists the Form 29 before the courier. That breaks `courier-hero`, `db`, `stake`, `visitor-inbox`, `specimens` and `open` (11 tests). Task 4 says to check this order.

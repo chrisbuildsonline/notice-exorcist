@@ -127,8 +127,6 @@ export function pdfHtml(doc: PdfDoc): string {
 <section class="sources"><h2>Sources</h2><ol>${c.citations
     .map((x, n) => `<li><span class="n">[${n + 1}]</span><span>${esc(x.label)}${x.href ? `<br><span class="href">${esc(x.href)}</span>` : ''}</span></li>`)
     .join('')}</ol></section>
-<hr>
-<p class="meta">${esc(FOOTER)}</p>
 </body></html>`;
 }
 

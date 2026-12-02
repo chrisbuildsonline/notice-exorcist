@@ -8,7 +8,7 @@ All tasks are open. Tasks 1 to 3 are done by the agents; task 4 is done by a hum
 
 ---
 
-- [ ] 1. [integration] The confirm step needs no guessing.
+- [x] 1. [integration] The confirm step needs no guessing.
   - Test first: `apps/web/lib/judge-ready.test.tsx`. File the recorded courier with `fileSpecimen` and an id. `noticeView` with `confirmationsFor` gives flags on `importer.name` and `importer.address` with the R1.1 note, and a `noticeType` flag with the R1.2 note and suggestion `Duty and Tax Invoice`. `renderToStaticMarkup` of ConfirmForm has that value pre-filled in an editable input, and the notes under the fields.
   - Then change `apps/web/lib/assess.ts` and `apps/web/components/ConfirmForm.tsx` (design 1).
   - Covers R1.1 to R1.4.

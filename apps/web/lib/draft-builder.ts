@@ -123,6 +123,26 @@ const lineName = (l: AssessedLine) => {
 };
 
 /**
+ * F33 R3.1: the To, From and Re lines before the greeting, from the stated fields of the notice. A reference not
+ * printed is left out.
+ */
+function letterHead(v: NoticeView): string[] {
+  const s = v.assessment?.parties;
+  const to =
+    v.kind === 'courier_duty_invoice'
+      ? (s?.courierName ?? 'the courier')
+      : `U.S. Customs and Border Protection${s?.port ? `, port of ${s.port}` : ''}`;
+  const from = [s?.importerName, s?.importerAddress].filter(Boolean).join(', ');
+  const entry = s?.entryNumber ?? v.header?.entryNumber ?? null;
+  const refs = [
+    s?.invoiceNumber ? `invoice ${s.invoiceNumber}` : null,
+    s?.waybill ? `waybill ${s.waybill}` : null,
+    entry ? `entry ${entry}` : null,
+  ].filter(Boolean);
+  return [`To: ${to}`, `From: ${from || 'the importer'}`, `Re: ${refs.length ? refs.join(', ') : 'the notice'}`];
+}
+
+/**
  * The draft for a notice. `tariff[i]` is the HTS candidates and CROSS rulings found for line i, or null when
  * the tariff index is not built. Throws when there is nothing to dispute, or when `phrasing` is rejected.
  */
@@ -202,8 +222,13 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
   const t = a.totals;
   if (t.statedTotal && t.computedTotal && t.difference) {
     const name = t.name ? ` as the ${t.name.toLowerCase()}` : '';
+    // F33 R2.4: lines the engine cannot check are in the total as printed, so the sentence names them.
+    const unchecked = (t.calc?.inputs ?? []).filter((x) => x.prov === 'stated');
+    const recomputed = unchecked.length
+      ? `the recomputed total, including ${unchecked.map((x, n) => `the ${x.label} of ${fig(`total.unchecked${n + 1}`, x)}`).join(' and ')} taken as printed, is`
+      : 'the checked lines add up to';
     body.push(
-      `In total, the notice states ${fig('total.stated', t.statedTotal)}${name}${box(t.statedTotal.source)}, while the checked lines add up to ${fig('total.computed', t.computedTotal)}, ${gap(t.direction)} ${fig('total.difference', t.difference)}.`,
+      `In total, the notice states ${fig('total.stated', t.statedTotal)}${name}${box(t.statedTotal.source)}, while ${recomputed} ${fig('total.computed', t.computedTotal)}, ${gap(t.direction)} ${fig('total.difference', t.difference)}.`,
     );
   }
 
@@ -223,7 +248,7 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
     body.push(`If the entry is liquidated as proposed, we will protest the liquidation on CBP Form 19 under 19 CFR Part 174, within 180 days of liquidation${cite(PROTEST)}.`);
 
   // The opening cites the notice first, so number the citations in order of first use.
-  const paragraphs = [v.kind === 'courier_duty_invoice' ? 'Hello,' : 'Dear Officer,', opening, ...body, p.closing];
+  const paragraphs = [...letterHead(v), v.kind === 'courier_duty_invoice' ? 'Hello,' : 'Dear Officer,', opening, ...body, p.closing];
   const order = [...new Set(paragraphs.flatMap((x) => segments(x).flatMap((s) => (s.t === 'cite' ? [s.id] : []))))];
   const rename = new Map(order.map((id, n) => [id, `c${n + 1}`]));
   return {

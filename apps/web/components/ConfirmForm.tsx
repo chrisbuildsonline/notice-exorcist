@@ -121,7 +121,8 @@ export function ConfirmForm({ noticeId, flags, title = 'Confirm values' }: { not
 }
 
 /**
- * The form's markup. Each input shows what the user typed last (`typed`), else the value as read. `id` prefixes the
+ * The form's markup. Each input shows what the user typed last (`typed`), else the value as read, else the flag's
+ * suggestion (F33 R1.4). `id` prefixes the
  * input ids. The alert stays until the next submit or a change to a field.
  */
 export function ConfirmFields(props: {
@@ -167,7 +168,7 @@ export function ConfirmFields(props: {
               <input
                 id={inputId(f)}
                 name={f.path}
-                defaultValue={typed[f.path] ?? f.read ?? ''}
+                defaultValue={typed[f.path] ?? (f.read || f.suggestion || '')}
                 autoComplete="off"
                 inputMode={numeric ? 'decimal' : undefined}
                 aria-invalid={bad ? true : undefined}

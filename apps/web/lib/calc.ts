@@ -59,6 +59,8 @@ const FORMULAS: Record<string, { formula: string; keys: Array<string | [string]>
 };
 
 const ROUNDING = { 'half-up-cents-once': 'half-up to cents, once', none: 'none, a sum of figures already rounded' } as const;
+/** F33 R3.2: a fixed fee is taken from the fee table, not summed. */
+const FIXED_ROUNDING = 'none, a fixed amount from the fee table';
 
 /** A human source for a provenance record, and the link to it when there is one. */
 function sourceOf(p: Prov): { source: string; href?: string } {
@@ -95,7 +97,10 @@ export function calcOf(fig: Fig, labels: string[] = []): Calc {
   const substitution: Token[] = known
     ? known.keys.map((k) => (typeof k === 'string' ? { t: 'text', s: k } : { t: 'input', key: k[0] === 'perUnit' ? perUnit : k[0] }))
     : inputs.flatMap((i, n) => [...(n ? [{ t: 'text' as const, s: ' + ' }] : []), { t: 'input' as const, key: i.key }]);
-  const formula = known?.formula ?? (p.formulaId === 'total.sum' ? 'total = the sum of the checked lines' : p.formulaId);
+  // F33 R2.3: a total whose parts include a line the engine cannot check (a stated part) says so.
+  const unchecked = Object.values(p.inputs).some((f) => f.prov.kind === 'stated');
+  const sumText = unchecked ? 'total = the recomputed lines, plus lines the engine cannot check taken as printed' : 'total = the sum of the checked lines';
+  const formula = known?.formula ?? (p.formulaId === 'total.sum' ? sumText : p.formulaId);
 
   const rateFig = RATE_KEYS.map((k) => p.inputs[k]).find((f) => f !== undefined);
   const ratePercent = p.inputs.ratePercent;
@@ -109,7 +114,7 @@ export function calcOf(fig: Fig, labels: string[] = []): Calc {
     formula,
     substitution,
     rate,
-    rounding: ROUNDING[p.rounding],
+    rounding: p.formulaId === 'fee.mpf_informal' ? FIXED_ROUNDING : ROUNDING[p.rounding],
     inputs,
     result: { value: fig.value.toString(), prov: 'computed', ...sourceOf(p) },
   };

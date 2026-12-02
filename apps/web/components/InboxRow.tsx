@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ago } from '../lib/inbox';
+import { ago, rowFigure } from '../lib/inbox';
 import type { NoticeView } from '../lib/notice-view';
 import { Figure } from './Figure';
 import { ReadingChip } from './ReadingChip';
@@ -35,7 +35,7 @@ function KindIcon({ kind, haunted }: { kind: string | null; haunted: boolean }) 
  */
 export function InboxRow({ v, exorcised = false }: { v: NoticeView; exorcised?: boolean }) {
   const time = ago(v.createdAt);
-  const stake = v.assessment?.atStake;
+  const stake = rowFigure(v);
   const status: PillStatus = exorcised ? { kind: 'exorcised' } : (v.assessment?.status ?? { kind: v.status === 'failed' ? 'failed' : 'reading' });
   return (
     // Stacked at every width: title and short line get the full row, then amount, pill, reading and time under them,
