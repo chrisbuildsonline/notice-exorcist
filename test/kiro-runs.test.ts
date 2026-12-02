@@ -96,6 +96,6 @@ describe('links to docs/kiro-runs/ (F25 R6)', () => {
 
   it('docs/DEVPOST.md links to it in "How we used Kiro"', () => {
     // DEVPOST.md sits in docs/, so the link is relative to it
-    expect(section(read('docs/DEVPOST.md'), '## How we used Kiro')).toContain('[docs/kiro-runs/](kiro-runs/)');
+    expect(section(read('docs/DEVPOST.md'), '## How we used Kiro')).toContain('[docs/kiro-runs/](https://github.com/chrisbuildsonline/notice-exorcist/tree/main/docs/kiro-runs)');
   });
 });
