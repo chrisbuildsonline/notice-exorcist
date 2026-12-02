@@ -125,6 +125,11 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
   ].filter(Boolean);
   const t = a?.totals;
   const unchecked = a ? uncheckedCaption(a) : null;
+  // Plausibility, honestly: we have no source for how often a real notice or invoice misses the MPF cap.
+  const planted =
+    v.source === 'specimen' && a?.lines.some((l) => l.state === 'disagrees' && l.label === 'Merchandise Processing Fee')
+      ? 'This specimen’s MPF error is planted: it shows what the engine checks, the fee table’s minimum and maximum. We have no source on how often real notices or invoices miss the cap.'
+      : null;
   // Phone: one job per screen. A tapped line replaces the list with the line view.
   const listOnly = explicit ? 'max-md:hidden' : '';
 
@@ -156,6 +161,11 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
                 {v.reading ? <ReadingChip reading={v.reading} /> : null}
               </div>
               {meta.length ? <p className="mt-2 font-mono text-mono text-text-muted">{meta.join(' · ')}</p> : null}
+              {planted ? (
+                <p data-testid="planted-note" className="mt-2 max-w-2xl text-caption text-text-muted">
+                  {planted}
+                </p>
+              ) : null}
             </div>
             <Exorcise id="exorcise-why" reason={reason} href={exorcise} className="hidden shrink-0 md:block" />
           </div>
