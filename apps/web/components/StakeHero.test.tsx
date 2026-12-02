@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { form29Stake } from '../lib/form29-stake';
 import { specimenStake } from '../lib/inbox';
 import { EmptyInbox } from './EmptyInbox';
 import { Figure } from './Figure';
@@ -12,7 +13,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '
 // item 4, the first 10 seconds: the landing's stake, built from the specimen's real reading and the engine
 describe('StakeHero', () => {
   it("says the notice's printed total, the engine's, the gap and the reply date, each figure with its tag", async () => {
-    const html = renderToStaticMarkup(<StakeHero stake={(await specimenStake(Date.parse('2026-12-02T10:00:00Z')))!} />);
+    const html = renderToStaticMarkup(<StakeHero stake={(await form29Stake(Date.parse('2026-12-02T10:00:00Z')))!} />);
     const t = text(html);
     expect(t).toMatch(/The notice bills \$17,519\.09 .*stated/);
     expect(t).toMatch(/Recomputed: \$17,151\.72 .*computed/);

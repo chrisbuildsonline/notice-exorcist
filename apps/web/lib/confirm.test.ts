@@ -128,13 +128,14 @@ describe('confirm flow (R4.9)', () => {
   it('courier: the payable total is recomputed with the unchecked courier fee as stated, honesty flags are listed', async () => {
     const id = await filed('specimen-3-courier.pdf');
     const a = view(id).assessment!;
+    expect(a.lines.find((l) => l.label === 'Duty disbursement fee')).toMatchObject({ stated: { value: '18' }, state: 'unsupported' });
     expect(a.totals).toMatchObject({
       name: 'Total payable',
-      statedTotal: { value: '175.29', prov: 'stated' },
-      computedTotal: { value: '202.32', prov: 'computed' },
-      difference: { value: '27.03', prov: 'computed' },
+      statedTotal: { value: '202.32', prov: 'stated' },
+      computedTotal: { value: '170.51', prov: 'computed' },
+      difference: { value: '31.81', prov: 'computed' },
     });
-    expect(a.flags.map((f) => f.path)).toEqual(expect.arrayContaining(['importer.name', 'importer.address']));
+    expect(a.flags.map((f) => f.path)).toEqual(expect.arrayContaining(['importer.name', 'importer.address', 'noticeType']));
   });
 
   it('CONFIRM_BELOW raises the confidence a reading needs; below it every line waits for the user', async () => {

@@ -87,11 +87,12 @@ describe('GET /api/notices/[id] (fixture mode)', () => {
     expect(b.assessment!.lines.find((l) => l.label === 'Duty disbursement fee')!.calc).toBeNull();
   });
 
-  it('courier: the planted MPF disagrees (the engine clamps to the minimum), the courier fee is not checked', async () => {
+  it('courier: the informal MPF disagrees (the engine fixed amount, not the formal minimum), the courier fee is not checked', async () => {
     const b = await fileAndGet('specimen-3-courier.pdf');
-    const mpf = b.assessment!.lines.find((l) => l.label === 'Merchandise Processing Fee')!;
+    const mpf = b.assessment!.lines.find((l) => l.label === 'Merchandise Processing Fee (informal entry)')!;
     expect(mpf.state).toBe('disagrees');
-    expect(mpf.computed?.value).toBe('34.58');
+    expect(mpf.stated?.value).toBe('34.58');
+    expect(mpf.computed?.value).toBe('2.77');
     expect(b.assessment!.lines.find((l) => l.label === 'Duty disbursement fee')!.state).toBe('unsupported');
     expect(b.assessment!.status).toEqual({ kind: 'haunted', count: 1 });
   });

@@ -19,7 +19,7 @@ const flagsOf = (id: string) => {
 
 /** Confirms every flagged value as read, as a user pressing Confirm fields does. */
 const confirmAll = (id: string) => {
-  const r = confirmFields(id, flagsOf(id).map((f) => ({ path: f.path, value: f.read ?? '' })));
+  const r = confirmFields(id, flagsOf(id).map((f) => ({ path: f.path, value: f.read ?? (f.path === 'noticeType' ? 'Duty and Tax Invoice' : 'Los Angeles') })));
   expect(r).toEqual({ ok: true });
   expect(flagsOf(id)).toEqual([]);
 };
@@ -29,19 +29,19 @@ const newest = () => listNotices()[0]!.id;
 describe('POST /api/specimens', () => {
   beforeEach(() => {
     freshDataDir();
-    // strict, so the hero Form 29 still has values to confirm (on the normal server it has none, F31)
+    // strict, so the Form 29 also has values to confirm (on the normal server it has none, F31); the courier default always has some
     process.env.CONFIRM_BELOW = '0.96';
   });
   afterEach(() => {
     delete process.env.CONFIRM_BELOW;
   });
 
-  it('files the haunted Form 29 by default and goes back to the inbox', async () => {
+  it('files the courier duty invoice by default and goes back to the inbox', async () => {
     const res = await post({});
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe('/');
     expect(noticeCount()).toBe(1);
-    expect(listNotices()[0]).toMatchObject({ source: 'specimen', filename: 'specimen-2-form29.pdf', status: 'ready' });
+    expect(listNotices()[0]).toMatchObject({ source: 'specimen', filename: 'specimen-3-courier.pdf', status: 'ready' });
   });
 
   it('the Try a specimen button (reuse=1) opens the notice already filed for that specimen instead of adding a copy', async () => {
@@ -52,18 +52,18 @@ describe('POST /api/specimens', () => {
     const again = await post({ reuse: '1' });
     expect(again.status).toBe(303);
     expect(again.headers.get('location')).toBe(`/notices/${id}`);
-    const named = await post({ reuse: '1', specimen: 'specimen-2-form29' });
+    const named = await post({ reuse: '1', specimen: 'specimen-3-courier' });
     expect(named.headers.get('location')).toBe(`/notices/${id}`);
     expect(noticeCount()).toBe(1);
   });
 
   it('reuse is per specimen: another specimen is still filed once', async () => {
     await post({ reuse: '1' });
-    const courier = await post({ reuse: '1', specimen: 'specimen-3-courier' });
-    expect(courier.headers.get('location')).toBe('/');
+    const form29 = await post({ reuse: '1', specimen: 'specimen-2-form29' });
+    expect(form29.headers.get('location')).toBe('/');
     expect(noticeCount()).toBe(2);
-    const again = await post({ reuse: '1', specimen: 'specimen-3-courier' });
-    const id = listNotices().find((n) => n.filename === 'specimen-3-courier.pdf')!.id;
+    const again = await post({ reuse: '1', specimen: 'specimen-2-form29' });
+    const id = listNotices().find((n) => n.filename === 'specimen-2-form29.pdf')!.id;
     expect(again.headers.get('location')).toBe(`/notices/${id}`);
     expect(noticeCount()).toBe(2);
   });

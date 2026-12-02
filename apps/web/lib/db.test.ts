@@ -28,7 +28,7 @@ describe('db', () => {
   });
 
   it('lists the bundled specimens, each with a recorded reading', () => {
-    expect(SPECIMENS.map((s) => s.id)).toEqual(['specimen-2-form29', 'specimen-3-courier', 'specimen-1-form28']);
+    expect(SPECIMENS.map((s) => s.id)).toEqual(['specimen-3-courier', 'specimen-2-form29', 'specimen-1-form28']);
     for (const s of SPECIMENS) expect(existsSync(s.path), s.path).toBe(true);
   });
 });

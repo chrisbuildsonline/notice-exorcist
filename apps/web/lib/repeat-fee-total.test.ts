@@ -12,12 +12,13 @@ import { freshDataDir } from './test-env';
 // F31 R1, R2: the hero Form 29 lists the MPF row twice among its totals. It is counted once and not asked again.
 // The inbox heading shows the amount in dispute.
 
+const FORM29 = 'specimen-2-form29';
 const RULE = 'form29_total_repeats_fee';
 const note = (fee: string) => `The reader listed the ${fee} row a second time among the totals. It is the same row, so it is counted once and not asked again.`;
 
-/** The hero's recorded reading, as the store replays it. */
+/** The Form 29's recorded reading, as the store replays it. */
 async function heroReading(): Promise<any> {
-  const bytes = new Uint8Array(readFileSync(SPECIMENS[0]!.path));
+  const bytes = new Uint8Array(readFileSync(SPECIMENS.find((x) => x.id === FORM29)!.path));
   const r = await extractNotice({ bytes }, { config: extractConfig('specimen'), fixturesDir: fixturesDir() });
   expect(r.ok).toBe(true);
   return r;
@@ -58,14 +59,14 @@ const paths = (a: Assessment) => [...a.flags.map((f) => f.path), ...a.lines.flat
 
 /** Files the hero in the store and views it with its confirmations, as the notice page does. */
 async function heroView(): Promise<NoticeView> {
-  const { id, settled } = fileSpecimen()!;
+  const { id, settled } = fileSpecimen(FORM29)!;
   await settled;
   return noticeView(getNotice(id)!, confirmationsFor(id));
 }
 
 /** The hero with every flagged value confirmed as read, so R2 does not hang on R1. */
 async function confirmedHero(): Promise<NoticeView> {
-  const { id, settled } = fileSpecimen()!;
+  const { id, settled } = fileSpecimen(FORM29)!;
   await settled;
   const a = noticeView(getNotice(id)!).assessment!;
   const values = [...a.flags, ...a.lines.flatMap((l) => l.confirm)].map((f) => ({ path: f.path, value: f.read ?? '' }));

@@ -8,12 +8,14 @@ import { fileSpecimen, filedSpecimen, getNotice, restartSpecimen } from './intak
 import { noticeView } from './notice-view';
 import { freshDataDir } from './test-env';
 
+const FORM29 = 'specimen-2-form29';
+
 // An approved reply is the user's finished work: the inbox shows its notice as exorcised, and Try a specimen never
 // resets it.
 
 /** Files the Form 29, confirms every flagged value as read and approves the reply. Returns the notice id. */
 async function approvedCopy(): Promise<string> {
-  const { id, settled } = fileSpecimen()!;
+  const { id, settled } = fileSpecimen(FORM29)!;
   await settled;
   const a = noticeView(getNotice(id)!).assessment!;
   const values = [...a.flags, ...a.lines.flatMap((l) => l.confirm)].map((f) => ({ path: f.path, value: f.read ?? '' }));
@@ -26,7 +28,7 @@ async function approvedCopy(): Promise<string> {
 describe('an approved specimen copy', () => {
   beforeEach(() => {
     freshDataDir();
-    // strict, so the hero Form 29 has values to confirm and the copy is the user's work (on the normal server it has none, F31)
+    // strict, so the Form 29 has values to confirm and the copy is the user's work (on the normal server it has none, F31)
     process.env.CONFIRM_BELOW = '0.96';
   });
   afterEach(() => {
@@ -41,21 +43,21 @@ describe('an approved specimen copy', () => {
 
   it('is never reopened or reset by Try a specimen: there is nothing to restart, so a fresh copy is filed', async () => {
     const id = await approvedCopy();
-    expect(filedSpecimen()).toBeNull();
-    expect(restartSpecimen()).toBeNull();
+    expect(filedSpecimen(FORM29)).toBeNull();
+    expect(restartSpecimen(FORM29)).toBeNull();
     expect([...(await approvedNotices([id]))]).toEqual([id]);
   });
 });
 
-describe('an approved copy with nothing to confirm (the hero on the normal server)', () => {
+describe('an approved copy with nothing to confirm (the Form 29 on the normal server)', () => {
   it('is not reopened by Try a specimen: a fresh copy is filed instead', async () => {
     freshDataDir();
     delete process.env.CONFIRM_BELOW;
-    const { id, settled } = fileSpecimen()!;
+    const { id, settled } = fileSpecimen(FORM29)!;
     await settled;
     const row = (await ensureDraft(id))!;
     expect(await recordApproval(row, (await draftView(row)).hash)).toEqual({ ok: true });
-    expect(filedSpecimen()).toBeNull();
-    expect(restartSpecimen()).toBeNull();
+    expect(filedSpecimen(FORM29)).toBeNull();
+    expect(restartSpecimen(FORM29)).toBeNull();
   });
 });
