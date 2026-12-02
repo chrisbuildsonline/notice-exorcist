@@ -25,21 +25,14 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/ritual-sound-polish/tasks.md",
-        "apps/web/lib/sound.ts",
-        "apps/web/components/SoundToggle.tsx",
-        "apps/web/components/DraftWorkspace.tsx",
-        "apps/web/components/NoticeRitual.tsx",
-        "apps/web/lib/confirm.ts",
-        "apps/web/components/ConfirmForm.tsx",
-        "apps/web/app/api/notices/?id?/confirm/route.ts",
-        "apps/web/app/api/specimens/route.ts",
-        "apps/web/components/EmptyInbox.tsx",
-        "apps/web/components/GhostGlyph.tsx",
-        "apps/web/app/globals.css",
+        ".kiro/specs/visitor-inbox/tasks.md",
+        "apps/web/proxy.ts",
+        "apps/web/lib/visitor.ts",
+        "apps/web/lib/db.ts",
+        "apps/web/lib/intake.ts",
         "apps/web/app/page.tsx",
-        "apps/web/app/notices/?id?/page.tsx",
-        "apps/web/app/notices/?id?/exorcise/page.tsx"
+        "apps/web/app/api/specimens/route.ts",
+        "apps/web/app/api/notices/route.ts"
       ],
       "deniedPaths": [
         "test/**",
@@ -69,7 +62,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run sound\\.test SoundToggle\\.test confirm-conflict\\.test ConfirmForm\\.conflict\\.test specimens/open\\.test skip-link-contrast\\.test$",
+        "^bunx vitest run visitor\\.test visitor-inbox\\.test$",
         "^bunx vitest run apps/web$",
         "^bun run typecheck$"
       ],
@@ -93,21 +86,14 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/ritual-sound-polish/tasks.md",
-          "apps/web/lib/sound.ts",
-          "apps/web/components/SoundToggle.tsx",
-          "apps/web/components/DraftWorkspace.tsx",
-          "apps/web/components/NoticeRitual.tsx",
-          "apps/web/lib/confirm.ts",
-          "apps/web/components/ConfirmForm.tsx",
-          "apps/web/app/api/notices/?id?/confirm/route.ts",
-          "apps/web/app/api/specimens/route.ts",
-          "apps/web/components/EmptyInbox.tsx",
-          "apps/web/components/GhostGlyph.tsx",
-          "apps/web/app/globals.css",
+          ".kiro/specs/visitor-inbox/tasks.md",
+          "apps/web/proxy.ts",
+          "apps/web/lib/visitor.ts",
+          "apps/web/lib/db.ts",
+          "apps/web/lib/intake.ts",
           "apps/web/app/page.tsx",
-          "apps/web/app/notices/?id?/page.tsx",
-          "apps/web/app/notices/?id?/exorcise/page.tsx"
+          "apps/web/app/api/specimens/route.ts",
+          "apps/web/app/api/notices/route.ts"
         ],
         "effect": "allow"
       },
@@ -143,7 +129,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run sound.test SoundToggle.test confirm-conflict.test ConfirmForm.conflict.test specimens/open.test skip-link-contrast.test",
+          "bunx vitest run visitor.test visitor-inbox.test",
           "bunx vitest run apps/web",
           "bun run typecheck"
         ],

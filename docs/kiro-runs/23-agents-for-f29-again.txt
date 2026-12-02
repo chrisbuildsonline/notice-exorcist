@@ -1,0 +1,35 @@
+[tool] Reading notice-specs.json:1, notice-builder.json:1
+[tool] status: Completed
+[tool] Creating notice-specs.json
+[tool] Creating notice-builder.json
+[tool] status: Completed
+[tool] status: Completed
+I copied both files to `.kiro/agents/` and ran no commands. I did the copy by reading each draft and writing the same text out. I haven't diffed the originals against the copies, so run `diff` or `cmp` if you want proof they match.
+
+**Checks**
+- **Rules match settings:** in both agents, the `fs_write` allow rule lists exactly the paths in `toolsSettings.write.allowedPaths`. The `fs_write` deny rule matches `deniedPaths`, and the shell allow rule matches `allowedCommands`.
+- **Write paths:** every allowed write path is an exact file path, with no globs.
+- **Shell commands:** every `toolsSettings` shell command is one exact command, anchored with `^…$`.
+  - notice-specs: `bunx vitest run visitor\.test visitor-inbox\.test` and `bun run typecheck`.
+  - notice-builder: the same two, plus `bunx vitest run apps/web`.
+- **Shell defaults:** both agents keep `denyByDefault: true` and `autoAllowReadonly: false`.
+
+**notice-specs may write:**
+- `.kiro/specs/visitor-inbox/requirements.md`
+- `.kiro/specs/visitor-inbox/design.md`
+- `.kiro/specs/visitor-inbox/tasks.md`
+- `apps/web/lib/visitor.test.ts`
+- `apps/web/lib/visitor-inbox.test.ts`
+- `e2e/visitor-inbox.spec.ts`
+
+**notice-builder may write:**
+- `.kiro/specs/visitor-inbox/tasks.md`
+- `apps/web/proxy.ts`
+- `apps/web/lib/visitor.ts`
+- `apps/web/lib/db.ts`
+- `apps/web/lib/intake.ts`
+- `apps/web/app/page.tsx`
+- `apps/web/app/api/specimens/route.ts`
+- `apps/web/app/api/notices/route.ts`
+
+The builder's deny list also blocks `**/*.test.ts`, `**/*.test.tsx` and `e2e/**`, so it cannot write any test.

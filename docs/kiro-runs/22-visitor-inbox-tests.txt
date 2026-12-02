@@ -1,0 +1,28 @@
+[tool] status: Failed
+[tool] Finding .kiro/specs/*/* in notice-exorcist
+[tool] Searching for 'visitor' in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+The spec folder is missing. Checking the earlier spec run and git history.
+[tool] status: Failed
+[tool] Reading 21-visitor-inbox-spec.txt:1, 22-visitor-inbox-tests.txt:1, COMMIT_EDITMSG:1
+[tool] status: Completed
+I wrote no tests and ran no commands. The spec this run depends on does not exist: `.kiro/specs/visitor-inbox/` has no `requirements.md`, `design.md` or `tasks.md`.
+
+The spec run never wrote them. `docs/kiro-runs/21-visitor-inbox-spec.txt` shows kiro-cli refusing all three writes with "tool permission approval is not supported in non-interactive mode". The three paths were not in the `notice-specs` write allowlist, so the writes needed approval, and a non-interactive run cannot give it.
+
+That transcript ends with a summary of the decisions in the drafts: `visitor.ts` exports, the three cases for the optional visitor argument, the `db.ts` migration, and task numbering 1 to 7. The summary still leaves out the "Test first" text of each task and the exact function signatures, so tests written from it would be my guess at the spec. I did not use it as a workaround.
+
+To unblock this:
+
+1. Add these exact paths to the `notice-specs` write allowlist in `.kiro/agents/`:
+   - `.kiro/specs/visitor-inbox/requirements.md`
+   - `.kiro/specs/visitor-inbox/design.md`
+   - `.kiro/specs/visitor-inbox/tasks.md`
+2. Rerun the spec prompt (`docs/kiro-runs/prompts/21-visitor-inbox-spec.txt`) and check that the three files exist.
+3. Rerun this prompt. These three paths already look writable for this run, but I did not test that:
+   - `apps/web/lib/visitor.test.ts`
+   - `apps/web/lib/visitor-inbox.test.ts`
+   - `e2e/visitor-inbox.spec.ts`
+
+My shell allowlist also refused one compound command (`git log`, `git status` and `cat`). That does not block anything here. `bunx vitest run visitor.test visitor-inbox.test` is the only command this task needs.

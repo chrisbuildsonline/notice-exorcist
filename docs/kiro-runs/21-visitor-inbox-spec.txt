@@ -1,0 +1,57 @@
+I'll read the reference spec and the code first.
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1, intake.ts:1, db.ts:1, page.tsx:1, route.ts:1, route.ts:1, route.ts:1, open.test.ts:1, notice-api.test.ts:1, playwright.config.ts:1
+[tool] status: Completed
+Now some context: helpers in test-env, any existing middleware or proxy, the Next version, and other callers of the functions that change.
+[tool] status: Failed
+The shell is not on my allowlist, so I'll use the file tools.
+[tool] Finding apps/web/{proxy.ts,middleware.ts,lib/visitor*.ts,lib/test...
+[tool] Searching for 'listNotices|fileSpecimen|filedSpecimen|restartSpecimen|se...' in notice-exorcist
+[tool] Searching for '"next"|"@playwright/test"' in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading test-env.ts:1, specimens.test.ts:1
+[tool] Searching for 'newContext|browser\.newPage|storageState|clearCookies|req...' in e2e
+[tool] Searching for 'next/headers|cookies\(\)' in web
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'newContext|storageState|request|api/specimens|api/notices...' in helpers.ts
+[tool] Reading page.tsx:1-40, listing honest-reading
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'export function noticeView|\.\.\.row' in notice-view.ts
+[tool] Reading helpers.ts:31-90, tasks.md:1-60
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Creating requirements.md
+[tool] status: Failed: Creating design.md
+[tool] status: Failed: Creating tasks.md
+I could not write any of the three files. kiro-cli refused each write with "tool permission approval is not supported in non-interactive mode". The `.kiro/specs/visitor-inbox/*` paths are apparently not in the notice-specs agent's write allowlist, so the write asked for approval, and this run cannot give it. I did not try another way to write them, and I ran no commands.
+
+To fix it, add these three exact paths to the `notice-specs` write allowlist in `.kiro/agents/` and rerun this prompt:
+- `.kiro/specs/visitor-inbox/requirements.md`
+- `.kiro/specs/visitor-inbox/design.md`
+- `.kiro/specs/visitor-inbox/tasks.md`
+
+I read the code, and the drafts were complete. These are the decisions in them, so the rerun gives the same spec:
+
+- `lib/visitor.ts` holds `VISITOR_COOKIE`, `parseVisitor` (an anchored v4 regex, returned in lower case), `visitorFromRequest(req)` (reads the `cookie` header), `currentVisitor()` (calls `import('next/headers')` inside the function), `visitorCookieOptions(secure)` and `requestIsHttps(req)`.
+- Routes read the visitor with `visitorFromRequest`, not `cookies()`. The route tests call `POST` directly with a plain `Request`, and `cookies()` throws outside a Next request.
+- `requestIsHttps` also checks `x-forwarded-proto`. Render ends TLS before the app, so the app sees `http:` even when the browser used https.
+- `proxy.ts` uses `request.cookies.set`, then `NextResponse.next({ request: { headers } })`, then `response.cookies.set`. The matcher skips `_next/static`, `_next/image` and `favicon.ico`.
+- The store functions take the visitor as a last, optional argument with three cases:
+  - Left out: no filter and NULL stored. This is today's behaviour, so the existing tests pass.
+  - A string: the list shows that visitor's notices plus the ones with no visitor. Reuse looks only at that visitor's own copies.
+  - `null` (a request with no cookie): the list shows only notices with no visitor, and reuse looks only at specimen copies with no visitor. Unknown requests get the least.
+- `db.ts` runs `PRAGMA table_info`, then `ALTER TABLE notices ADD COLUMN visitor TEXT` if the column is missing, then creates the index `notices_visitor`.
+- `NoticeRow` and `COLS` do not get `visitor`. Otherwise `GET /api/notices/[id]` would expose visitor A's id to anyone holding A's link, and they could put it in their own cookie and see A's inbox.
+- `apps/web/app/api/inbound/route.ts` needs no change. It already calls `fileNotice` without a visitor, which stores NULL.
+- The tasks are 1 to 2 `[unit]`, 3 to 5 `[integration]`, 6 `[e2e]` and 7 `[manual]` (README and DEVPOST). The e2e task empties the store with `emptyStore()` first, so other specs' notices with no visitor do not fill a new visitor's inbox.
+- No existing test should need a change. The open questions note that notices stored before F29 will have no visitor, so every visitor will see them.
