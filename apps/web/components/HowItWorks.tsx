@@ -1,11 +1,18 @@
+import { hostedDemo } from '../lib/reading';
 import { Pipeline } from './Pipeline';
 import { BlurFade } from './ui/blur-fade';
 import { MagicCard } from './ui/magic-card';
 
-const CARDS = [
+const READS = {
+  local: 'A local vision model reads the scan. Each notice says whether it was read live, replayed from a recording, or typed in by you.',
+  hosted:
+    'This hosted demo replays recorded readings of the specimens; run it on your own machine and a local vision model reads the scan. Each notice says which it was, or that you typed it in.',
+};
+
+const cards = (hosted: boolean) => [
   {
     title: 'It says how it read the notice',
-    body: 'A local vision model reads the scan. Each notice says whether it was read live, replayed from a recording, or typed in by you.',
+    body: hosted ? READS.hosted : READS.local,
   },
   {
     title: 'Code does the arithmetic',
@@ -31,7 +38,7 @@ export function HowItWorks() {
         <Pipeline />
       </BlurFade>
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {CARDS.map((c, i) => (
+        {cards(hostedDemo()).map((c, i) => (
           <BlurFade key={c.title} delay={i * 0.08}>
             <MagicCard className="h-full rounded-lg shadow-float" gradientFrom="#b3a6ff" gradientTo="#5b3df5" gradientSize={240}>
               <div className="relative z-30 p-5">

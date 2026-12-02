@@ -6,6 +6,12 @@ export type Reading = { kind: ReadingKind; label: string; detail: string };
 /** The stored meta of a reading. `provider` is a string: stored JSON can hold `manual`, which ExtractMeta does not allow. */
 export type StoredMeta = { provider: string; model: string };
 
+/**
+ * The hosted demo (Render sets RENDER=true; HOSTED_DEMO=1 elsewhere): no model runs there, so the specimens replay
+ * their recorded readings and live reading is only for a copy run on your own machine.
+ */
+export const hostedDemo = (env: Record<string, string | undefined> = process.env) => env.RENDER === 'true' || env.HOSTED_DEMO === '1';
+
 /** The source of a stored reading, from its meta only. Null for a provider the app cannot name. */
 export function readingOf(meta: StoredMeta): Reading | null {
   const model = meta.model;

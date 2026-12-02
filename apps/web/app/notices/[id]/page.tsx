@@ -20,6 +20,7 @@ import { confirmationsFor } from '../../../lib/confirm';
 import { canDraft } from '../../../lib/draft-builder';
 import { getNotice } from '../../../lib/intake';
 import { noticeView, uncheckedCaption } from '../../../lib/notice-view';
+import { hostedDemo } from '../../../lib/reading';
 import { auraOf } from '../../../lib/states';
 import { lineTariffs } from '../../../lib/tariff-mcp';
 
@@ -27,6 +28,7 @@ export const dynamic = 'force-dynamic';
 
 const PILL = 'items-center justify-center gap-2 rounded-full px-6 text-body font-medium';
 const FAILURE_HINT = 'To read it with a model, start Ollama with qwen2.5vl:7b on this machine, then press Try reading again.';
+const HOSTED_HINT = 'This hosted demo runs no model: it replays the recorded readings of the bundled specimens. Live reading runs on your own machine (see the README).';
 
 /** "2026-11-16" -> "16 Nov 2026". Dates as printed on the notice, never money. */
 const date = (iso: string | null) =>
@@ -119,6 +121,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
     v.header?.entryNumber && `Entry ${v.header.entryNumber}`,
     v.header?.noticeDate && `notice ${date(v.header.noticeDate)}`,
     v.header?.respondBy && `respond by ${date(v.header.respondBy)}`,
+    v.header?.datesMoved && 'specimen dates moved to this week',
   ].filter(Boolean);
   const t = a?.totals;
   const unchecked = a ? uncheckedCaption(a) : null;
@@ -164,7 +167,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
             <p className="mt-2 text-body text-text-secondary">{v.failure?.message ?? 'Figures appear once every line is read and checked.'}</p>
             {v.failure ? (
               <>
-                <p className="mt-2 text-caption text-text-muted">{FAILURE_HINT}</p>
+                <p className="mt-2 text-caption text-text-muted">{hostedDemo() ? HOSTED_HINT : FAILURE_HINT}</p>
                 {/* F27: a failed reading always has a next step. Typing it in is the one primary pill here. */}
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Link
