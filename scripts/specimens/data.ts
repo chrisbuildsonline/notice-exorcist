@@ -190,16 +190,18 @@ const specimen3: Specimen = {
     },
   ],
   fees: [
-    // Planted: the bare 0.3464% of 2180.00, without the fee-table minimum the engine clamps to.
-    { name: 'Merchandise Processing Fee', kind: 'mpf', stated: '7.55', plantedError: true, expectedFee: '34.58' },
+    // Planted: the formal-entry MPF minimum (34.58) charged on an informal entry. A shipment of 2,500 or less may be
+    // entered informally (19 CFR 143.21(a)); the FY 2027 informal-entry MPF, automated and not prepared by CBP, is 2.77
+    // (CBP Dec. 26-14, 91 FR 48398, Table 2). The invoice overcharges by 31.81.
+    { name: 'Merchandise Processing Fee (informal entry)', kind: 'mpf', stated: '34.58', plantedError: true, expectedFee: '2.77' },
     { name: 'Duty disbursement fee', kind: 'courier_fee', stated: '18.00' },
   ],
   statedTotals: [
     { name: 'Total entered value', stated: '2180.00' },
-    { name: 'Total payable', stated: '175.29' },
+    { name: 'Total payable', stated: '202.32' },
   ],
   notes: [
-    'The MPF is a planted error: it is the ad valorem percentage of the total entered value, without the fee-table minimum.',
+    'The MPF is a planted error: the formal-entry minimum charged on an informal entry, where the FY 2027 informal-entry MPF is 2.77.',
     'The duty disbursement fee is the courier’s own charge, not a government fee. The duty engine has no formula for it.',
     'Total payable is the arithmetic sum of the stated line duties, the stated MPF and the duty disbursement fee.',
   ],

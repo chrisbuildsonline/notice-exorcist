@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T03:19:57.536Z",
+  "generatedAt": "2026-12-02T04:40:06.949Z",
   "model": "qwen2.5vl:7b",
   "threshold": 0.8,
   "inputs": [
@@ -83,7 +83,7 @@
     {
       "file": "specimen-3-courier.pdf",
       "specimenId": "specimen-3-courier",
-      "sha256": "09d06b5e4fe98aae09aa5db2c5d7ceab5d7d145bc905c366fbe5d8bb672270b1",
+      "sha256": "90a463d849360c704e632c11e20dea10cdcd4bf31b9f8fd7b5240eb72fb5bc42",
       "ok": true,
       "schemaValid": true,
       "kind": "courier_duty_invoice",
@@ -108,7 +108,7 @@
           "path": "importer.address",
           "expected": "9 Wrenfield Court, Portland, OR 97214",
           "actual": "Customs brokerage desk",
-          "confidence": 0.95,
+          "confidence": 0.9,
           "flagged": true
         },
         {
