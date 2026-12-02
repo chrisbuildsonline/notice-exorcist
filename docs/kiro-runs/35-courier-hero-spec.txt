@@ -1,0 +1,29 @@
+[tool] Reading tasks.md:1
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I wrote the three spec files for F32 `courier-hero` in `.kiro/specs/courier-hero/`. I ran no command and read only `demo-polish/tasks.md`, as you asked.
+
+- `requirements.md` (42 lines): your facts and sources go at the top, then R1 to R5 as numbered SHALL statements. I added R2.2, which says other MPF lines still use `computeMpf`, and R2.3, which pins the courier result: 170.51, over by 31.81.
+- `design.md` (47 lines): one section per requirement, with the sum written out (94.60 + 28.62 + 26.52 + 2.77 + 18.00 = 170.51, against 202.32 printed). It ends with an out-of-scope note: the courier's own fees are never checked, and the Form 29 logic does not change.
+- `tasks.md` (39 lines): it follows the demo-polish format with a new `[unit]` tag. Tasks 1 to 5 are unticked. Task 1 names `packages/duty-engine/src/mpf-informal.test.ts`, and tasks 2 to 5 name `apps/web/lib/courier-hero.test.tsx`. Task 6 is the `[manual]` list.
+
+The design fills in some details you didn't specify:
+- The fee entry stores the fee as `amount: "2.77"`, with no rate, min or max.
+- `fee-table.ts` checks that both quotes appear in the saved source file.
+- `computeInformalMpf` has no rounding step.
+- The unit test checks that 2026-09-30 returns `no_fee_table_for_date`.
+
+Task 6 covers the files outside this agent's allowlist:
+- Existing tests that pin the Form 29 as the hero or the old courier MPF.
+- `packages/duty-engine/src/fee-table.test.ts`, which expects every entry to have a rate.
+- e2e specs that expect Try a specimen to open the Form 29.
+- A check that the courier specimen files match the facts in `requirements.md`.
+- `README.md`: the hero paragraph, the demo walk, the screenshots, "Nineteen features" and the task counts.
+- `docs/DEVPOST.md`: lead with the courier invoice.
