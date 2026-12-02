@@ -1,0 +1,19 @@
+[tool] Reading tasks.md:1
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I wrote the F34 rate-check spec in `.kiro/specs/rate-check/`, following the format of `judge-ready/tasks.md`. The requirements file is 29 lines, the design 39 and the tasks 30. I read no other file and ran no command. All four tasks are unticked. Tasks 1 to 3 each cover one requirement and name `apps/web/lib/rate-check.test.ts` `[integration]`. Task 4 is the `[manual]` task for you.
+
+The spec settles a few points you didn't specify, so check these:
+
+- **How rates are compared:** R2 says two rates match when they "parse to the same rate". The design reads that as comparing the parsed parts with `Decimal.eq`, not comparing the raw strings. So `9.2%` and `9.2 %` match.
+- **Unparseable snapshot rate:** your three states don't cover a snapshot rate that `parseRateText` returns as `unsupported`. The design computes that line as today, leaves its state open and tells the agent to stop and ask. Task 4 asks you to decide it.
+- **Line 2's expected duty:** I took 3187.16 from your brief and didn't check it against the Form 29 reading.
+- **Edition:** the design reads the edition string from the same place `htsCandidates` does. I didn't confirm where that is in `tariff.ts`.
+- **Existing specimens:** task 4 asks you to check whether any bundled specimen line, including the courier invoice, prints a rate that differs from the snapshot. If one does, that line will now disagree, and its totals, draft text and hash will change in existing tests.
+
+The README needs the spec count changed from "Twenty features" to twenty-one, new task counts, and new wording for what Verified means. `docs/DEVPOST.md` needs the same wording change. Task 4 lists both, since neither file is in the agents' allowlists.
