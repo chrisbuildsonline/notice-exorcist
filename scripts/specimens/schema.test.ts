@@ -94,11 +94,12 @@ describe('Fields schema', () => {
 });
 
 describe('specimen data', () => {
-  it('has the three specimens with 0, 1 and 1 planted errors', () => {
+  it('has the four specimens with 0, 1, 1 and 1 planted errors', () => {
     expect(SPECIMENS.map((s) => [s.specimenId, plantedCount(s)])).toEqual([
       ['specimen-1-form28', 0],
       ['specimen-2-form29', 1],
       ['specimen-3-courier', 1],
+      ['specimen-4-form29-rate', 1],
     ]);
   });
 

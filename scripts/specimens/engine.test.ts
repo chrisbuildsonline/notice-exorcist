@@ -157,3 +157,21 @@ describe('specimen 3 (courier duty invoice)', () => {
     expect(s.notes.some((n) => n.includes('Total payable'))).toBe(true);
   });
 });
+
+describe('specimen 4 (form 29 at the wrong rate)', () => {
+  const s = byId('specimen-4-form29-rate');
+  const l2 = s.lines.find((l) => l.n === 2)!;
+
+  it('every line is right at its printed rate: the error is the rate, not the arithmetic', () => {
+    for (const l of s.lines) expect(l.dutyStated, `line ${l.n}`).toBe(lineDuty(s, l));
+  });
+
+  it('line 2 prints 20% under 4202.32.10.00; at that code\'s general rate the duty is expectedDuty', () => {
+    expect([l2.hts, l2.rateText, l2.plantedError]).toEqual(['4202.32.10.00', '20%', true]);
+    expect(lineDuty(s, { ...l2, rateText: '12.1¢/kg + 4.6%' })).toBe(l2.expectedDuty);
+  });
+
+  it('the MPF is right: the FY 2027 maximum', () => {
+    expect(s.fees.find((f) => f.kind === 'mpf')!.stated).toBe(mpf(s));
+  });
+});
