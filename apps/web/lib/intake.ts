@@ -80,8 +80,11 @@ async function read(db: Db, id: string, bytes: Uint8Array, source: Source): Prom
     .run(result.ok ? 'ready' : 'failed', result.ok ? result.notice.kind : null, JSON.stringify(stored), id);
 }
 
-/** Stores a checked file and starts reading it. `settled` resolves when the reading is stored. */
-export function fileNotice(input: { bytes: Uint8Array; filename: string; source: Source }): { id: string; settled: Promise<void> } {
+/**
+ * Stores a checked file and starts reading it. `settled` resolves when the reading is stored. `visitor` (F29) marks
+ * the browser that filed it; with none or null the notice is an owner notice, listed in every inbox.
+ */
+export function fileNotice(input: { bytes: Uint8Array; filename: string; source: Source; visitor?: string | null }): { id: string; settled: Promise<void> } {
   const checked = checkUpload(input.bytes);
   if (!checked.ok) throw new Error(checked.error);
   const id = randomUUID();
@@ -90,9 +93,19 @@ export function fileNotice(input: { bytes: Uint8Array; filename: string; source:
   const filePath = join(dir, id);
   writeFileSync(filePath, input.bytes);
   const db = getDb();
-  db.prepare('INSERT INTO notices (id, status, created_at, source, filename, mime, file_path) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(id, 'reading', new Date().toISOString(), input.source, input.filename.slice(0, 200), checked.mime, filePath);
+  db.prepare('INSERT INTO notices (id, status, created_at, source, filename, mime, file_path, visitor) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(id, 'reading', new Date().toISOString(), input.source, input.filename.slice(0, 200), checked.mime, filePath, input.visitor ?? null);
   return { id, settled: read(db, id, input.bytes, input.source) };
+}
+
+/**
+ * F29: the filter on notices for a visitor. undefined: no filter. null: owner rows only. An id: that visitor's rows,
+ * and with `owner` the owner rows too. The id is always a bound parameter.
+ */
+function scope(visitor: string | null | undefined, owner: boolean): { sql: string; args: string[] } {
+  if (visitor === undefined) return { sql: '1 = 1', args: [] };
+  if (visitor === null) return { sql: 'visitor IS NULL', args: [] };
+  return owner ? { sql: '(visitor = ? OR visitor IS NULL)', args: [visitor] } : { sql: 'visitor = ?', args: [visitor] };
 }
 
 /**
@@ -108,28 +121,30 @@ export function rereadNotice(id: string): { settled: Promise<void> } | 'not_fail
   return { settled: read(db, id, new Uint8Array(readFileSync(row.file_path)), row.source) };
 }
 
-/** Files one bundled specimen (the haunted Form 29 unless another id is named). */
-export function fileSpecimen(id = SPECIMENS[0]!.id) {
+/** Files one bundled specimen (the haunted Form 29 unless another id is named), for `visitor` if given. */
+export function fileSpecimen(id = SPECIMENS[0]!.id, visitor?: string | null) {
   const s = SPECIMENS.find((x) => x.id === id);
   if (!s) return null;
-  return fileNotice({ bytes: new Uint8Array(readFileSync(s.path)), filename: s.filename, source: 'specimen' });
+  return fileNotice({ bytes: new Uint8Array(readFileSync(s.path)), filename: s.filename, source: 'specimen', visitor });
 }
 
 /**
  * The newest notice filed from this bundled specimen (not an upload of the same file) that did not fail and has no
  * confirmed value yet, or null. A copy whose values were confirmed is the user's work at a later step: reopening it
- * would skip the confirm step, so the caller files a fresh copy instead.
+ * would skip the confirm step, so the caller files a fresh copy instead. With a visitor (F29) only that visitor's
+ * copies count; with null only owner copies; with none, every copy.
  */
-export function filedSpecimen(id = SPECIMENS[0]!.id): string | null {
+export function filedSpecimen(id = SPECIMENS[0]!.id, visitor?: string | null): string | null {
   const s = SPECIMENS.find((x) => x.id === id);
   if (!s) return null;
+  const where = scope(visitor, false);
   const row = getDb()
     .prepare(
-      `SELECT id FROM notices n WHERE source = 'specimen' AND filename = ? AND status != 'failed'
+      `SELECT id FROM notices n WHERE source = 'specimen' AND filename = ? AND status != 'failed' AND ${where.sql}
        AND NOT EXISTS (SELECT 1 FROM confirmations c WHERE c.notice_id = n.id)
        ORDER BY created_at DESC, rowid DESC LIMIT 1`,
     )
-    .get(s.filename) as { id: string } | undefined;
+    .get(s.filename, ...where.args) as { id: string } | undefined;
   return row?.id ?? null;
 }
 
@@ -137,18 +152,20 @@ export function filedSpecimen(id = SPECIMENS[0]!.id): string | null {
  * F23: the newest copy of this bundled specimen whose values were confirmed, reset to the confirm step (its
  * confirmations, reply draft, approval and export removed), or null when there is none. Specimens are sample data, so
  * pressing Try a specimen again restarts the walk on that copy instead of filing another: copies never pile up.
- * Uploaded and forwarded notices are never touched.
+ * Uploaded and forwarded notices are never touched. The visitor scopes the copies as in filedSpecimen (F29), so one
+ * visitor never resets another's copy.
  */
-export function restartSpecimen(id = SPECIMENS[0]!.id): string | null {
+export function restartSpecimen(id = SPECIMENS[0]!.id, visitor?: string | null): string | null {
   const s = SPECIMENS.find((x) => x.id === id);
   if (!s) return null;
   const db = getDb();
+  const where = scope(visitor, false);
   const row = db
     .prepare(
-      `SELECT id FROM notices WHERE source = 'specimen' AND filename = ? AND status != 'failed'
+      `SELECT id FROM notices WHERE source = 'specimen' AND filename = ? AND status != 'failed' AND ${where.sql}
        ORDER BY created_at DESC, rowid DESC LIMIT 1`,
     )
-    .get(s.filename) as { id: string } | undefined;
+    .get(s.filename, ...where.args) as { id: string } | undefined;
   if (!row) return null;
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -182,6 +199,10 @@ export type NoticeRow = {
 
 const COLS = 'id, kind, status, created_at, source, filename, extracted_json';
 
-export const listNotices = () => getDb().prepare(`SELECT ${COLS} FROM notices ORDER BY created_at DESC, rowid DESC`).all() as NoticeRow[];
+/** Newest first. A visitor id lists its own notices and the owner notices; null only owner notices; none, all (F29). */
+export const listNotices = (visitor?: string | null) => {
+  const where = scope(visitor, true);
+  return getDb().prepare(`SELECT ${COLS} FROM notices WHERE ${where.sql} ORDER BY created_at DESC, rowid DESC`).all(...where.args) as NoticeRow[];
+};
 
 export const getNotice = (id: string) => (getDb().prepare(`SELECT ${COLS} FROM notices WHERE id = ?`).get(id) as NoticeRow | undefined) ?? null;

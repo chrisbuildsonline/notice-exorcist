@@ -13,11 +13,13 @@ import { inboxCaption, specimenPreview, specimenStake, totalAtStake } from '../l
 import { listNotices } from '../lib/intake';
 import { noticeView } from '../lib/notice-view';
 import { inboxFog } from '../lib/states';
+import { currentVisitor } from '../lib/visitor';
 
 export const dynamic = 'force-dynamic';
 
 export default async function InboxPage() {
-  const views = listNotices().map((row) => noticeView(row, confirmationsFor(row.id)));
+  // F29: this browser's notices and the owner notices (forwarded email), never another visitor's.
+  const views = listNotices(await currentVisitor()).map((row) => noticeView(row, confirmationsFor(row.id)));
   const empty = views.length === 0;
   const total = totalAtStake(views);
   const preview = empty ? await specimenPreview() : null;

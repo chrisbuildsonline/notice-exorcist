@@ -1,0 +1,78 @@
+I'll start with the spec and the tests.
+[tool] status: Failed
+[tool] status: Failed
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Reading visitor.test.ts:1, visitor-inbox.test.ts:1, visitor-inbox.spec.ts:1
+[tool] status: Completed
+Now the files I'll change.
+[tool] Reading db.ts:1, intake.ts:1, route.ts:1, route.ts:1, page.tsx:1
+[tool] status: Completed
+Checking for an existing middleware or proxy and the Next version.
+[tool] Finding apps/web/{proxy,middleware}.ts in notice-exorcist
+[tool] Searching for '"next"' in package.json
+[tool] status: Completed
+[tool] status: Completed
+Task 1: the visitor module.
+[tool] Creating visitor.ts
+[tool] status: Completed
+Task 2: the proxy.
+[tool] Creating proxy.ts
+[tool] status: Completed
+[tool] status: Failed
+Only the exact commands are allowed, so I'll finish the store and intake changes before running `bunx vitest run visitor.test visitor-inbox.test`.
+[tool] Editing db.ts
+[tool] Editing db.ts
+[tool] status: Completed
+[tool] status: Completed
+Now intake.
+[tool] Editing intake.ts
+[tool] Editing intake.ts
+[tool] Editing intake.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the two routes and the page.
+[tool] Editing route.ts
+[tool] Editing route.ts
+[tool] Editing route.ts
+[tool] Editing route.ts
+[tool] Editing page.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run visitor.test visitor-inbox.test
+[tool] status: Completed
+[tool] Running: bunx vitest run apps/web
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+All three commands pass: 44 tests in the two F29 files, 784 in `apps/web`, and typecheck. Ticking tasks 1 to 5.
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I've written the code for F29 (visitor-inbox), and tasks 1 to 5 now pass and are ticked. All three commands pass: `bunx vitest run visitor.test visitor-inbox.test` (44 tests), `bunx vitest run apps/web` (66 files, 784 tests) and `bun run typecheck`. Task 6 needs the e2e run, which I could not do, so it stays unticked. Task 7 is the human step.
+
+**What changed** (only files on the write allowlist):
+- **`apps/web/lib/visitor.ts`** (new): the cookie name and one-year lifetime, plus functions that read and check the visitor id from a cookie, a request or the current page. It loads `next/headers` only inside `currentVisitor()`, so the proxy and Vitest can import it.
+- **`apps/web/proxy.ts`** (new): when a request has no valid id, the proxy makes one with `crypto.randomUUID()`. It puts the id on the request, so the first page load or form POST already uses it, and sets it as an httpOnly, `SameSite=Lax`, one-year cookie. The cookie gets `Secure` when the first `x-forwarded-proto` value is `https`, or when the URL is https and that header is absent. The matcher has one entry, as in the design.
+- **`apps/web/lib/db.ts`**: the `notices` table has a `visitor TEXT` column. `migrate()` adds that column to an older store if it is missing, then creates the `notices_visitor` index.
+- **`apps/web/lib/intake.ts`**: the filing, listing and specimen-reuse functions take an optional visitor as their last argument. One helper builds the filter with bound parameters. Leaving the visitor out means no filter, `null` means owner notices only, and an id means that visitor's notices (the inbox list also includes owner notices).
+- **The routes and the page**: `POST /api/specimens` and `POST /api/notices` pass the request's visitor on. The inbox page lists `listNotices(await currentVisitor())`. `api/inbound/route.ts` is unchanged, so forwarded email still files owner notices.
+
+**What the e2e test needs from the code** (`e2e/visitor-inbox.spec.ts`, not run):
+- The first `page.goto('/')` gets the cookie from the proxy.
+- The inbox renders with that same id, because the proxy passed it on with the request headers.
+- Try a specimen is a same-origin form POST, so the Lax cookie goes with it.
+- When the inbox already has rows (for example an email notice), the pill sends no `open=1` and the answer is `/`. The test handles this by looking for the one new row link.
+
+I found no test that looks wrong. `.kiro/specs/visitor-inbox/tasks.md` still says "All tasks are open" in its intro. I left that line alone; it could be updated in task 7.

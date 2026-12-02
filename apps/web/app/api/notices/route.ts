@@ -1,6 +1,7 @@
 import { cappedRequest, fileNotice } from '../../../lib/intake';
 import { checkUpload } from '../../../lib/upload-check';
 import { NO_FILE, OVERSIZE } from '../../../lib/upload-messages';
+import { visitorOf } from '../../../lib/visitor';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,6 @@ export async function POST(request: Request) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const checked = checkUpload(bytes);
   if (!checked.ok) return Response.json({ error: checked.error, code: checked.code }, { status: checked.status });
-  const { id } = fileNotice({ bytes, filename: file.name || 'notice', source: 'upload' });
+  const { id } = fileNotice({ bytes, filename: file.name || 'notice', source: 'upload', visitor: visitorOf(request) });
   return Response.json({ id }, { status: 201 });
 }

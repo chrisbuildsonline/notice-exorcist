@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS notices (
   filename TEXT NOT NULL,
   mime TEXT NOT NULL,
   file_path TEXT NOT NULL,
-  extracted_json TEXT
+  extracted_json TEXT,
+  visitor TEXT
 );
 CREATE TABLE IF NOT EXISTS lines (
   id TEXT PRIMARY KEY,
@@ -79,6 +80,11 @@ CREATE VIRTUAL TABLE IF NOT EXISTS rulings USING fts5(number, date, hts, text);
 
 export function migrate(db: Db, opts: { inboxToken?: string } = {}): void {
   db.exec(SCHEMA);
+  // F29: a store made before the visitor column gets it here; its rows keep NULL, so they are owner notices.
+  const cols = db.prepare('PRAGMA table_info(notices)').all() as { name: string }[];
+  if (!cols.some((c) => c.name === 'visitor')) db.exec('ALTER TABLE notices ADD COLUMN visitor TEXT');
+  // Not in SCHEMA: on an old store SCHEMA runs before the column exists.
+  db.exec('CREATE INDEX IF NOT EXISTS notices_visitor ON notices(visitor)');
   if (opts.inboxToken) db.prepare('INSERT OR IGNORE INTO inbox_tokens (token, user_id) VALUES (?, ?)').run(opts.inboxToken, 'local');
 }
 
