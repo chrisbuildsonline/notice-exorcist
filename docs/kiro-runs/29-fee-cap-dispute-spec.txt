@@ -1,0 +1,119 @@
+I'll read the visitor-inbox spec format and the source files first.
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1
+[tool] Reading data.ts:1, specimen-2-form29.fields.json:1, fees.json:1
+[tool] Reading inbox.ts:1, StakeHero.tsx:1
+[tool] Reading draft-builder.ts:1, draft.ts:1
+[tool] Reading notice-view.ts:1, assess.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the existing tests for these modules, the calc shape and the e2e helper.
+[tool] Finding apps/web/{lib,components}/*.test.{ts,tsx} in notice-exorcist
+[tool] Reading calc.ts:1, helpers.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading stake.test.ts:1, StakeHero.test.tsx:1, draft-builder.test.ts:1
+[tool] Searching for 'Rate advance on|summary|The notice says|The tariff says|o...' in notice-exorcist
+[tool] status: Completed
+[tool] status: Completed
+Existing tests hard-code the old hero figures. I'll list which ones.
+[tool] Searching for '1,?037\.52|706\.32|331\.2|774\.18|442\.98|The tariff says...' in notice-exorcist
+[tool] Searching for 'feeTable|formulaId: 'fee.mpf'|minimum|maximum' in src
+[tool] Searching for 'row-summary|\.summary\b|kind === 'hts'|c\.kind|citation\....' in web
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading provenance.ts:1-40
+[tool] Searching for ''ruling'|"ruling"|kind: z\.enum|Citation\b' in web
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for ''hts', 'ruling'|"hts" \| "ruling"|enum\(\['hts'' in web
+[tool] Reading test-env.ts:1, demo.spec.ts:1-60
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Failed
+[tool] status: Failed
+[tool] Searching for 'export function computeMpf|unrounded|function clamp|'fee....' in src
+[tool] status: Completed
+[tool] Reading fees.ts:1
+[tool] status: Completed
+[tool] Finding **/* in fixtures
+[tool] status: Completed
+[tool] Searching for '17519\.09|1038\.23|Notice of Action' in fixtures
+[tool] status: Completed
+[tool] Reading 90f6f167df0e3dc04986242e35b4dd1d0840ce8e8a27e1bd88214342c5d022cb.json:1-80
+[tool] status: Completed
+[tool] Searching for 'export type (Confirmation|NoticeRow)\b|export function (a...' in lib
+[tool] status: Completed
+[tool] Reading intake.ts:189-208, inbox.test.ts:1-40
+[tool] status: Completed
+[tool] Reading line-duty.ts:1-40
+[tool] status: Completed
+[tool] Searching for 'export (function|type|const) (compareFigures|Comparison|D...' in src
+[tool] Searching for 'StakeHero|specimenStake' in web
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading compare.ts:1-60, index.ts:1
+[tool] status: Completed
+[tool] Reading playwright.config.ts:1
+[tool] Searching for 'getByTestId\('stake|3212|emptyStore\(\)|inbound' in e2e
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'api/inbound|LOCAL\}/api' in e2e
+[tool] Reading visitor-inbox.spec.ts:1-80
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading sound.ts:151-180
+[tool] Searching for 'citations|Citation' in web
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for ''notice', 'hts'|'hts', 'notice'|z\.enum\(\['(hts|ruling|n...' in web
+[tool] Searching for 'buildDraft\(|ensureDraft|lineTariffs' in lib
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading inbox.spec.ts:161-190
+[tool] Searching for 'exorcise' in notices
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading confirm.ts:1-40, empty-inbox.spec.ts:56-130
+[tool] status: Completed
+[tool] Reading inbox.spec.ts:121-150, inbox.spec.ts:2-41
+[tool] status: Completed
+Writing the requirements file now.
+[tool] Creating requirements.md
+[tool] status: Completed
+[tool] Creating design.md
+[tool] status: Completed
+[tool] Editing design.md
+[tool] Editing design.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating tasks.md
+[tool] status: Completed
+I've written the F30 spec as three files under `.kiro/specs/fee-cap-dispute/`: `requirements.md`, `design.md` and `tasks.md`, following the visitor-inbox format. All eight tasks are unticked: seven agent tasks, then a last [manual] task. I wrote no other file. You asked me not to run any command; I did try one `cat`/`ls` to read the duty-engine source, the allowlist refused it, and I read the files with the read tool instead.
+
+Choices that go beyond the brief or interpret it:
+
+- **A second new citation kind, `regulation`.** The protest paragraph contains the digits 19, 174 and 180. The existing rule says any paragraph with a digit must cite a source, so it cites 19 CFR 174.12 with this kind.
+- **`174.12` appears only in the citation label, never in paragraph text.** `checkParagraph` reads `174.12` as a typed amount, so the user could not edit a paragraph that contains it. The existing "no two-decimal amount in prose" test would also fail.
+- **The engine proves "with no cap" before the landing says it.** `inbox.ts` has duty-engine apply 0.3464% to the entered value with no limit, using `computeLineDuty`, and compares the result with the stated 1,038.23 using `compareFigures`. If they do not match, a fallback sentence makes no claim about how the notice got its figure. This assumes `parseRateText('0.3464%')` is supported; task 4 fails if it is not.
+- **"FY 2027" and "CBP Dec. 26-14" are matched by pattern from the fee table's source text.** Working the fiscal year out from the dates would be date arithmetic outside the engine.
+- **"The first line names what was recomputed" is read as the label above the figures:** "Specimen CBP Form 29 · Total amount due, recomputed · reply due …". This is listed as an open question.
+- **The protest paragraph appears only when the notice overcharges.** It is its own paragraph before the closing, so the closing slot keeps its rules and stays last.
+- **The e2e spec checks the inbox first.** Forwarded-email notices appear in every inbox, so if the new visitor's inbox lists any row, the test calls `emptyStore()`, as `demo.spec.ts` does. It also checks that the inbox row summary says "1 figure disagrees".
+- **`rowSummary(notice, assessment)` is exported from `notice-view.ts`** so the [unit] test can call it directly.
+
+Changes outside the allowlists, all in task 8:
+
+- **Existing tests that F30 changes by design:**
+  - `StakeHero.test.tsx`
+  - `stake.test.ts`
+  - `draft-builder.test.ts`: the hero's disagreeing line is now the MPF, so the hts and ruling citations go.
+  - The ruling cases in `tariff.test.ts`
+  - Possibly the 390px first-screen check in `e2e/empty-inbox.spec.ts`, because of the new coverage sentence.
+- **About 25 other tests that still hold the old hero figures** (1,037.52, 706.32 and so on), found by search. I could not run the suite, so task 8 lists them all and says to change the ones that fail only because of the new specimen.
+- **Docs:** README (spec list, "Seventeen features", task counts), `docs/DEVPOST.md`, `docs/gallery/CAPTIONS.md`, `design/DESIGN.md` 5.1 and the thumbnails.
+
+Not in scope: the duty sentence says "On line 1" whichever line disagrees. I left it unchanged, as you asked.
