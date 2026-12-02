@@ -158,9 +158,9 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
                 </span>
                 {v.reading ? <ReadingChip reading={v.reading} /> : null}
               </div>
-              {meta.length ? <p className="mt-2 font-mono text-mono text-text-muted">{meta.join(' · ')}</p> : null}
+              {meta.length ? <p className="mt-1 font-mono text-mono text-text-muted md:mt-2">{meta.join(' · ')}</p> : null}
               {planted ? (
-                <p data-testid="planted-note" className="mt-2 max-w-2xl text-caption text-text-muted">
+                <p data-testid="planted-note" className="mt-2 hidden max-w-2xl text-caption text-text-muted md:block">
                   {planted}
                 </p>
               ) : null}
@@ -256,7 +256,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
             ) : null}
             {/* The stitch: every figure's tag names one of these sources (stated, computed, tariff). */}
             {a ? (
-              <dl data-testid="sources" aria-label="Where each figure comes from" className={`mt-3 grid gap-x-6 gap-y-1 px-1 text-caption text-text-muted sm:grid-cols-2 ${listOnly}`}>
+              <dl data-testid="sources" aria-label="Where each figure comes from" className={`mt-3 hidden gap-x-6 gap-y-1 px-1 text-caption text-text-muted md:grid md:grid-cols-2 ${listOnly}`}>
                 <div>
                   <dt className="inline font-semibold text-text-secondary">stated</dt>{' '}
                   <dd className="inline">
