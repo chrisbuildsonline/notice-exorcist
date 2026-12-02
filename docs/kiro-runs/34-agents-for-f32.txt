@@ -1,0 +1,11 @@
+[tool] Reading notice-specs.json:1, notice-builder.json:1
+[tool] status: Completed
+[tool] Creating notice-specs.json
+[tool] Creating notice-builder.json
+[tool] status: Completed
+[tool] status: Completed
+Both files are written to `.kiro/agents/`. I wrote the content as read and ran no commands. I did not diff the copies against the scratchpad sources, and I added no trailing newline.
+
+- **Blocks agree:** In both agents, `toolsSettings` and `permissions.rules` match on the write allow list, the write deny list and the shell commands. Each shell rule is the same command as its regex, with the `\\.` escapes removed.
+- **notice-specs:** It can write the three `courier-hero` spec files, `mpf-informal.test.ts` and `courier-hero.test.tsx`. Its shell is limited to the vitest run for those two tests and `bun run typecheck`.
+- **notice-builder:** It can write `courier-hero/tasks.md`, the duty-engine fee files and `index.ts`, `assess.ts`, `db.ts`, `draft-builder.ts`, `StakeHero.tsx` and `SpecimenCard.tsx`. It is denied all `*.test.ts(x)` files and `e2e/**`. Its shell is limited to the `courier-hero` vitest run, `bunx vitest run apps/web` and `bun run typecheck`.

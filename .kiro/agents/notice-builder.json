@@ -25,14 +25,16 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/demo-polish/tasks.md",
+        ".kiro/specs/courier-hero/tasks.md",
+        "packages/duty-engine/src/fees.ts",
+        "packages/duty-engine/src/fee-table.ts",
+        "packages/duty-engine/data/fees.json",
+        "packages/duty-engine/src/index.ts",
         "apps/web/lib/assess.ts",
-        "apps/web/lib/inbox.ts",
-        "apps/web/components/EmptyInbox.tsx",
-        "apps/web/app/page.tsx",
-        "apps/web/components/InboxRow.tsx",
-        "apps/web/components/ApprovalCard.tsx",
-        "apps/web/components/LinePanel.tsx"
+        "apps/web/lib/db.ts",
+        "apps/web/lib/draft-builder.ts",
+        "apps/web/components/StakeHero.tsx",
+        "apps/web/components/SpecimenCard.tsx"
       ],
       "deniedPaths": [
         "test/**",
@@ -62,7 +64,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run repeat-fee-total\\.test demo-polish\\.test$",
+        "^bunx vitest run mpf-informal\\.test courier-hero\\.test$",
         "^bunx vitest run apps/web$",
         "^bun run typecheck$"
       ],
@@ -86,14 +88,16 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/demo-polish/tasks.md",
+          ".kiro/specs/courier-hero/tasks.md",
+          "packages/duty-engine/src/fees.ts",
+          "packages/duty-engine/src/fee-table.ts",
+          "packages/duty-engine/data/fees.json",
+          "packages/duty-engine/src/index.ts",
           "apps/web/lib/assess.ts",
-          "apps/web/lib/inbox.ts",
-          "apps/web/components/EmptyInbox.tsx",
-          "apps/web/app/page.tsx",
-          "apps/web/components/InboxRow.tsx",
-          "apps/web/components/ApprovalCard.tsx",
-          "apps/web/components/LinePanel.tsx"
+          "apps/web/lib/db.ts",
+          "apps/web/lib/draft-builder.ts",
+          "apps/web/components/StakeHero.tsx",
+          "apps/web/components/SpecimenCard.tsx"
         ],
         "effect": "allow"
       },
@@ -129,7 +133,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run repeat-fee-total.test demo-polish.test",
+          "bunx vitest run mpf-informal.test courier-hero.test",
           "bunx vitest run apps/web",
           "bun run typecheck"
         ],
