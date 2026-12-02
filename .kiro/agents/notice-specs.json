@@ -25,13 +25,11 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/fee-cap-dispute/requirements.md",
-        ".kiro/specs/fee-cap-dispute/design.md",
-        ".kiro/specs/fee-cap-dispute/tasks.md",
-        "apps/web/lib/fee-cap-stake.test.ts",
-        "apps/web/lib/dispute-route.test.ts",
-        "apps/web/lib/row-summary.test.ts",
-        "e2e/fee-cap.spec.ts"
+        ".kiro/specs/demo-polish/requirements.md",
+        ".kiro/specs/demo-polish/design.md",
+        ".kiro/specs/demo-polish/tasks.md",
+        "apps/web/lib/repeat-fee-total.test.ts",
+        "apps/web/components/demo-polish.test.tsx"
       ],
       "deniedPaths": [
         "test/**",
@@ -58,7 +56,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run fee-cap-stake\\.test dispute-route\\.test row-summary\\.test$",
+        "^bunx vitest run repeat-fee-total\\.test demo-polish\\.test$",
         "^bun run typecheck$"
       ],
       "deniedCommands": [],
@@ -81,13 +79,11 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/fee-cap-dispute/requirements.md",
-          ".kiro/specs/fee-cap-dispute/design.md",
-          ".kiro/specs/fee-cap-dispute/tasks.md",
-          "apps/web/lib/fee-cap-stake.test.ts",
-          "apps/web/lib/dispute-route.test.ts",
-          "apps/web/lib/row-summary.test.ts",
-          "e2e/fee-cap.spec.ts"
+          ".kiro/specs/demo-polish/requirements.md",
+          ".kiro/specs/demo-polish/design.md",
+          ".kiro/specs/demo-polish/tasks.md",
+          "apps/web/lib/repeat-fee-total.test.ts",
+          "apps/web/components/demo-polish.test.tsx"
         ],
         "effect": "allow"
       },
@@ -120,7 +116,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run fee-cap-stake.test dispute-route.test row-summary.test",
+          "bunx vitest run repeat-fee-total.test demo-polish.test",
           "bun run typecheck"
         ],
         "effect": "allow"
