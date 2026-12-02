@@ -37,7 +37,7 @@ By tasks: there are 16 specs (287 tasks). Four of them have a transcript of Kiro
 - For a disagreeing notice the app builds a cited reply in code. When the notice charges more than its own values and rates give, the reply is a dispute that asks for the corrected figure and the difference back. You edit the words, tick an approval bound to the draft's sha256 hash, and the exorcism plays: lines clear of fog, red wax seals land on the wrong ones with their difference, and a paper ghost carries the total off as the room lights up. Optional ritual sound (Web Audio, off by default).
 - Export is a PDF with the calculation trail and sources. Nothing is filed or sent automatically, and the app never says money was recovered: a dispute asks for the difference back, it does not promise it.
 
-Measured accuracy (in-sample, `packages/notice-extract/eval/results/RESULTS.md`): 96.3% of fields read exactly right (234 of 243) across five inputs; all 9 of 9 wrong fields were flagged for the user to confirm.
+Measured accuracy (in-sample, `packages/notice-extract/eval/results/RESULTS.md`): 94% of fields read exactly right (234 of 249) across five inputs; 9 of the 15 wrong fields were flagged for the user to confirm, and the other 6 are the Form 29's Total amount due shifted one row by a flagged misread, in each of its three inputs.
 
 ## Inspiration
 
@@ -49,7 +49,7 @@ A TypeScript monorepo (Bun workspaces): a Next.js front end and API routes; an e
 
 ## Challenges
 
-Trust. A model that reads a scan can misread a digit, so every money figure the API returns must carry a `stated`, `computed` or `tariff` provenance record and a source, or the response is refused (`apps/web/lib/provenance-guard.ts`). Confidence scores were not enough: 8 of the 9 wrong fields in the eval were read with confidence 0.95 and were caught only by rule checks. Rate text is messy, so the parser covers a grammar we can test and returns everything else as `unsupported`. Honesty about the reader was the last challenge: the demo replays recorded replies, so F27 labels every reading and reads live only when a model really answers.
+Trust. A model that reads a scan can misread a digit, so every money figure the API returns must carry a `stated`, `computed` or `tariff` provenance record and a source, or the response is refused (`apps/web/lib/provenance-guard.ts`). Confidence scores were not enough: 14 of the 15 wrong fields in the eval were read with confidence 0.95; rule checks caught 8 of them, and 6 were not caught. Rate text is messy, so the parser covers a grammar we can test and returns everything else as `unsupported`. Honesty about the reader was the last challenge: the demo replays recorded replies, so F27 labels every reading and reads live only when a model really answers.
 
 ## Accomplishments
 

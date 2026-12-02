@@ -130,7 +130,9 @@ describe('extractNotice', () => {
 
     it('Form 29: a total repeating a fee is flagged and both paths are in needsConfirmation', async () => {
       const r = reply('specimen-2-form29');
-      r.statedTotals.push({ name: stated('Merchandise Processing Fee'), stated: stated('44.50') });
+      // The rule, not the specimen: two printed totals, then the MPF row read again as a third.
+      r.statedTotals = r.statedTotals.slice(0, 2);
+      r.statedTotals.push({ name: stated('Merchandise Processing Fee'), stated: r.fees[0].stated });
       const res = await runOk(r);
       expect(res.honesty.map((h) => h.path)).toEqual(['statedTotals[2].name', 'statedTotals[2].stated']);
       expect(res.needsConfirmation).toEqual(['statedTotals[2].name', 'statedTotals[2].stated']);

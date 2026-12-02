@@ -64,10 +64,10 @@ describe('compareToSpecimen', () => {
 
   it('ignores oracle keys: a truth with expectedDuty gives the same result as one without', () => {
     const t = truth();
-    expect(t.lines[0]?.expectedDuty).toBe('442.98');
+    expect(t.fees[0]?.expectedFee).toBe('670.86');
     const bare = structuredClone(t);
-    delete bare.lines[0]!.expectedDuty;
-    delete bare.lines[0]!.plantedError;
+    delete bare.fees[0]!.expectedFee;
+    delete bare.fees[0]!.plantedError;
     expect(compareToSpecimen(notice() as Notice, t)).toEqual(compareToSpecimen(notice() as Notice, bare));
   });
 

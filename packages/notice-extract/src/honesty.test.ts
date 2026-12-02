@@ -119,8 +119,11 @@ describe('courier_importer_is_courier', () => {
 });
 
 describe('form29_total_repeats_fee', () => {
+  // The rule, not the specimen: two printed totals and an MPF of 44.50, then the row under test as the third total.
   const withRow = (name: string, stated: string) => {
     const n = form29();
+    n.statedTotals = n.statedTotals.slice(0, 2);
+    n.fees = [{ ...n.fees[0], stated: field('44.50') }];
     n.statedTotals.push({ name: field(name), stated: field(stated) });
     return n;
   };

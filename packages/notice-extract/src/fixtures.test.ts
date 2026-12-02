@@ -71,8 +71,8 @@ describe('recorded fixtures replayed through the honesty guard', () => {
     async (file) => {
       const { r, raw } = await replay(file);
       expect(raw.statedTotals[2].name.value).toBe('Merchandise Processing Fee');
-      expect(raw.statedTotals[2].stated.value).toBe('44.50');
-      expect(r.notice.statedTotals[2]?.stated.value).toBe('44.50');
+      expect(raw.statedTotals[2].stated.value).toBe('1038.23');
+      expect(r.notice.statedTotals[2]?.stated.value).toBe('1038.23');
       expect(r.needsConfirmation).toEqual(expect.arrayContaining(['statedTotals[2].name', 'statedTotals[2].stated']));
     },
   );

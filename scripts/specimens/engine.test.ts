@@ -72,30 +72,28 @@ describe('specimen 2 (Form 29 rate advance)', () => {
     expect(kinds.some((k) => k === 'compound' || k === 'specific')).toBe(true);
   });
 
-  it('has exactly one planted error, on a line', () => {
-    expect(s.lines.filter((l) => l.plantedError).length).toBe(1);
-    expect(s.fees.filter((f) => f.plantedError).length).toBe(0);
+  it('has exactly one planted error, on the MPF: an overcharge with no cap', () => {
+    expect(s.lines.filter((l) => l.plantedError).length).toBe(0);
+    const fees = s.fees.filter((f) => f.plantedError);
+    expect(fees.map((f) => f.kind)).toEqual(['mpf']);
   });
 
-  it('planted line disagrees with the engine by at least $1.00 and expectedDuty is the engine figure', () => {
-    const l = s.lines.find((x) => x.plantedError)!;
-    const engine = lineDuty(s, l);
-    expect(l.dutyStated).not.toBe(engine);
-    expect(l.expectedDuty).toBe(engine);
-    expect(atLeastOneDollar(l.dutyStated!, engine)).toBe(true);
-  });
-
-  it('every other line duty equals the engine to the cent', () => {
-    for (const l of s.lines.filter((x) => !x.plantedError)) {
+  it('every line duty equals the engine to the cent', () => {
+    for (const l of s.lines) {
       expect(l.expectedDuty).toBeUndefined();
       expect(l.dutyStated, `line ${l.n}`).toBe(lineDuty(s, l));
     }
   });
 
-  it('stated MPF equals the engine', () => {
-    const fees = s.fees.filter((f) => f.kind === 'mpf');
-    expect(fees.length).toBe(1);
-    expect(fees[0]!.stated).toBe(mpf(s));
+  it('the stated MPF is above the engine, which is the fee-table maximum, and expectedFee is the engine figure', () => {
+    const fee = s.fees.find((f) => f.kind === 'mpf')!;
+    const engine = mpf(s);
+    expect(fee.expectedFee).toBe(engine);
+    expect(Number(fee.stated)).toBeGreaterThan(Number(engine) + 1);
+    const r = computeMpf({ enteredValue: stated(s, totalEnteredValue(s)), entryDate: s.dates.entry, table: FEE_TABLE, applies: true });
+    if (r.status !== 'ok') throw new Error(r.status);
+    const { maximum } = r.fee.prov.kind === 'computed' ? r.fee.prov.inputs : {};
+    expect(maximum?.value.toFixed(2)).toBe(engine);
   });
 });
 

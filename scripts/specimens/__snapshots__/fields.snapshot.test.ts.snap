@@ -76,9 +76,11 @@ exports[`committed specimens > specimen-2-form29.fields.json equals serialize(sp
   "entryNumber": "ZZ9-0423518-7",
   "fees": [
     {
+      "expectedFee": "670.86",
       "kind": "mpf",
       "name": "Merchandise Processing Fee",
-      "stated": "44.50"
+      "plantedError": true,
+      "stated": "1038.23"
     }
   ],
   "importer": {
@@ -90,50 +92,48 @@ exports[`committed specimens > specimen-2-form29.fields.json equals serialize(sp
   "lines": [
     {
       "description": "Cotton waffle-weave kitchen towels",
-      "dutyStated": "774.18",
-      "expectedDuty": "442.98",
+      "dutyStated": "10336.20",
       "hts": "6302.91.00",
       "n": 1,
-      "plantedError": true,
-      "quantity": "320",
+      "quantity": "7480",
       "rateText": "9.2%",
       "unit": "doz.",
-      "value": "4815.00"
+      "value": "112350.00"
     },
     {
       "description": "Card wallets, outer surface of laminated plastic sheeting",
-      "dutyStated": "136.59",
+      "dutyStated": "3187.16",
       "hts": "4202.32.10.00",
       "n": 2,
-      "quantity": "186",
+      "quantity": "4340",
       "rateText": "12.1¢/kg + 4.6%",
       "unit": "kg",
-      "value": "2480.00"
+      "value": "57870.00"
     },
     {
       "description": "Acacia wood side tables",
       "dutyStated": "0.00",
       "hts": "9403.60.80",
       "n": 3,
-      "quantity": "40",
+      "quantity": "930",
       "rateText": "Free",
       "unit": "No.",
-      "value": "3600.00"
+      "value": "84000.00"
     },
     {
       "description": "Melamine dinner plates",
-      "dutyStated": "126.75",
+      "dutyStated": "2957.50",
       "hts": "3924.10.20.00",
       "n": 4,
-      "quantity": "260",
+      "quantity": "5200",
       "rateText": "6.5%",
       "unit": "kg",
-      "value": "1950.00"
+      "value": "45500.00"
     }
   ],
   "notes": [
-    "Line 1 stated duty is a planted error: the rate is applied to the entered value with its first two digits transposed, an overcharge.",
-    "Total duty is the arithmetic sum of the stated line duties, so it carries the planted error."
+    "The MPF is a planted error: the ad valorem percentage of the total entered value, without the fee-table maximum, an overcharge.",
+    "Every line duty is right. Total amount due is the arithmetic sum of the stated line duties and the stated MPF, so it carries the planted error."
   ],
   "noticeType": "Notice of Action",
   "port": "Long Beach, CA",
@@ -141,11 +141,15 @@ exports[`committed specimens > specimen-2-form29.fields.json equals serialize(sp
   "statedTotals": [
     {
       "name": "Total entered value",
-      "stated": "12845.00"
+      "stated": "299720.00"
     },
     {
       "name": "Total duty",
-      "stated": "1037.52"
+      "stated": "16480.86"
+    },
+    {
+      "name": "Total amount due",
+      "stated": "17519.09"
     }
   ]
 }

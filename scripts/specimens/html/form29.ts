@@ -23,9 +23,9 @@ ${meta([
   <div><span>Reply to</span>Entry Review Office (fictional)<br>Import Specialist team</div>
 </div>
 <h2>Proposed classification and duty</h2>
-<p class="text">We propose to advance the rate of duty on this entry. The lines below show the classification, rate and duty as proposed.</p>
+<p class="text">We propose to advance the rate of duty on this entry, as shown below.</p>
 ${linesTable(s.lines, true)}
-${sumsTable([...s.statedTotals, ...s.fees])}
+${sumsTable([...s.statedTotals.filter((t) => !/due/i.test(t.name)), ...s.fees, ...s.statedTotals.filter((t) => /due/i.test(t.name))])}
 <p class="text">If you disagree, reply in writing by the response date with your reasons and any supporting documents. If we do not hear from you, the entry may be liquidated as proposed.</p>
 <p class="sign">Import Specialist, Entry Review Office (fictional)</p>`;
   return page(`${s.noticeType} ${s.entryNumber}`, body);

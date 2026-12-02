@@ -37,6 +37,6 @@ describe('toSpecimen', () => {
     const out = toSpecimen(notice, 'x');
     expect(notice).toEqual(before);
     expect(out.lines[1]?.rateText).toBe('12.1¢/kg + 4.6%');
-    expect(out.statedTotals[1]?.stated).toBe('1037.52');
+    expect(out.statedTotals[1]?.stated).toBe('16480.86');
   });
 });

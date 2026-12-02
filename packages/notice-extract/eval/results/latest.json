@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T02:36:03.694Z",
+  "generatedAt": "2026-12-02T03:19:57.536Z",
   "model": "qwen2.5vl:7b",
   "threshold": 0.8,
   "inputs": [
@@ -31,13 +31,13 @@
     {
       "file": "specimen-2-form29.pdf",
       "specimenId": "specimen-2-form29",
-      "sha256": "4dad30f6297eda5269ba6dbe5ecd3ddd1bf5d6e8d0a79693628b99b95a1a1ce6",
+      "sha256": "3cc5d071acfb839378ed1b2c320127896ba283de13b2b75bdd88548379dc7614",
       "ok": true,
       "schemaValid": true,
       "kind": "cbp_form_29",
       "matched": 50,
-      "total": 52,
-      "rate": 96.2,
+      "total": 54,
+      "rate": 92.6,
       "needsConfirmation": 2,
       "guards": [
         {
@@ -54,15 +54,29 @@
       "wrong": [
         {
           "path": "statedTotals[2].name",
+          "expected": "Total amount due",
           "actual": "Merchandise Processing Fee",
           "confidence": 0.95,
           "flagged": true
         },
         {
           "path": "statedTotals[2].stated",
-          "actual": "44.50",
+          "expected": "17519.09",
+          "actual": "1038.23",
           "confidence": 0.95,
           "flagged": true
+        },
+        {
+          "path": "statedTotals[3].name",
+          "actual": "Total amount due",
+          "confidence": 0.95,
+          "flagged": false
+        },
+        {
+          "path": "statedTotals[3].stated",
+          "actual": "17519.09",
+          "confidence": 0.95,
+          "flagged": false
         }
       ]
     },
@@ -116,13 +130,13 @@
     {
       "file": "specimen-2-form29.png",
       "specimenId": "specimen-2-form29",
-      "sha256": "dad72759b427e1bff697a5ebe419225cfed3b0c16a012bd1c4d864c5ed6b47bc",
+      "sha256": "ac68d09b729d60fc14f8bcc1689192e11bbb34995fd302e3f205a8dd30f07f13",
       "ok": true,
       "schemaValid": true,
       "kind": "cbp_form_29",
       "matched": 50,
-      "total": 52,
-      "rate": 96.2,
+      "total": 54,
+      "rate": 92.6,
       "needsConfirmation": 2,
       "guards": [
         {
@@ -139,28 +153,42 @@
       "wrong": [
         {
           "path": "statedTotals[2].name",
+          "expected": "Total amount due",
           "actual": "Merchandise Processing Fee",
           "confidence": 0.95,
           "flagged": true
         },
         {
           "path": "statedTotals[2].stated",
-          "actual": "44.50",
+          "expected": "17519.09",
+          "actual": "1038.23",
           "confidence": 0.95,
           "flagged": true
+        },
+        {
+          "path": "statedTotals[3].name",
+          "actual": "Total amount due",
+          "confidence": 0.95,
+          "flagged": false
+        },
+        {
+          "path": "statedTotals[3].stated",
+          "actual": "17519.09",
+          "confidence": 0.95,
+          "flagged": false
         }
       ]
     },
     {
       "file": "specimen-2-form29.photo.jpg",
       "specimenId": "specimen-2-form29",
-      "sha256": "e0801742ef1c31abe1486568d041f90ee768bfa2471b949c12464ca8643bba57",
+      "sha256": "532783aea498ffc987ba3590dc3f3ac131181e7841b6bb4fb2d17bc307276397",
       "ok": true,
       "schemaValid": true,
       "kind": "cbp_form_29",
       "matched": 50,
-      "total": 52,
-      "rate": 96.2,
+      "total": 54,
+      "rate": 92.6,
       "needsConfirmation": 2,
       "guards": [
         {
@@ -177,23 +205,37 @@
       "wrong": [
         {
           "path": "statedTotals[2].name",
+          "expected": "Total amount due",
           "actual": "Merchandise Processing Fee",
           "confidence": 0.95,
           "flagged": true
         },
         {
           "path": "statedTotals[2].stated",
-          "actual": "44.50",
+          "expected": "17519.09",
+          "actual": "1038.23",
           "confidence": 0.95,
           "flagged": true
+        },
+        {
+          "path": "statedTotals[3].name",
+          "actual": "Total amount due",
+          "confidence": 0.95,
+          "flagged": false
+        },
+        {
+          "path": "statedTotals[3].stated",
+          "actual": "17519.09",
+          "confidence": 0.95,
+          "flagged": false
         }
       ]
     }
   ],
   "overall": {
     "matched": 234,
-    "total": 243,
-    "rate": 96.3
+    "total": 249,
+    "rate": 94
   },
   "perField": {
     "actionType": {
@@ -328,18 +370,18 @@
     },
     "statedTotals[].name": {
       "matched": 8,
-      "total": 11,
-      "rate": 72.7
+      "total": 14,
+      "rate": 57.1
     },
     "statedTotals[].stated": {
       "matched": 8,
-      "total": 11,
-      "rate": 72.7
+      "total": 14,
+      "rate": 57.1
     }
   },
   "flaggedWrong": {
     "flagged": 9,
-    "wrong": 9,
-    "rate": 100
+    "wrong": 15,
+    "rate": 60
   }
 }
