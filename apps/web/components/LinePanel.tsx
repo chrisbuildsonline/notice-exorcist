@@ -184,7 +184,11 @@ export function LinePanel(props: {
                       {r.number} ↗
                     </a>
                     <span className="ml-2 text-caption text-text-muted">{r.date.slice(0, 4)}</span>
-                    <p className="mt-0.5 text-caption text-text-secondary">{r.title}</p>
+                    <p className="mt-0.5 text-caption text-text-secondary">
+                      {r.title}
+                      {/* CBP's own record cuts some subjects mid-sentence ("… phone cases from"); say so, add nothing */}
+                      {/\b(from|of|for|in|and|to|with|by)\s*$/i.test(r.title) ? '… (cut short in CBP’s record)' : null}
+                    </p>
                   </li>
                 ))}
               </ul>

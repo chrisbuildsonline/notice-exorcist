@@ -8,7 +8,7 @@ export function SkippedNote({ skipped }: { skipped: Skipped[] }) {
   if (!skipped.length) return null;
   const n = skipped.length;
   return (
-    <div data-testid="skipped-note" className="mt-3 max-w-prose rounded-md bg-surface-muted px-4 py-3 text-caption text-text-secondary">
+    <div data-testid="skipped-note" className="relative z-10 mt-3 max-w-prose rounded-md bg-surface-muted px-4 py-3 text-caption text-text-secondary">
       <p className="font-semibold text-ink">{n === 1 ? '1 line was' : `${n} lines were`} left out of this reply.</p>
       <ul className="mt-1">
         {skipped.map((s) => (
