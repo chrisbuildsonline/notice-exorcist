@@ -146,7 +146,7 @@ for (const [vp, size] of [
 ] as const) {
   test(`inbox to notice (${vp}): Tab reaches Try a specimen in DOM order with a ring at each stop, Enter opens the specimen`, async ({ page }) => {
     // the beforeAll copy is confirmed, so the button would not reopen it (F19): make sure an untouched copy is filed
-    expect((await page.request.post('/api/specimens', { form: { specimen: 'specimen-2-form29', reuse: '1' }, maxRedirects: 0 })).status()).toBe(303);
+    expect((await page.request.post('/api/specimens', { form: { specimen: 'specimen-4-form29-rate', reuse: '1' }, maxRedirects: 0 })).status()).toBe(303);
     await page.setViewportSize(size);
     await page.goto('/');
     const rows = await rowTitles(page).count();

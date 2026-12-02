@@ -36,7 +36,8 @@ test.beforeAll(async ({ browser, baseURL }) => {
   // its own notices, so emptying the store here is safe (as demo.spec.ts does).
   emptyStore();
   const page = await browser.newPage({ baseURL });
-  expect((await page.request.post('/api/specimens', { form: { specimen: 'specimen-2-form29' }, maxRedirects: 0 })).status()).toBe(303);
+  // F34: Try a specimen files the wrong-rate Form 29, so that is the untouched copy the presses below reopen
+  expect((await page.request.post('/api/specimens', { form: { specimen: 'specimen-4-form29-rate' }, maxRedirects: 0 })).status()).toBe(303);
   await page.close();
 });
 
