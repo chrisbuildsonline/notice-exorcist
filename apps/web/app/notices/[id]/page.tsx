@@ -254,6 +254,31 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
                 {unchecked}
               </p>
             ) : null}
+            {/* The stitch: every figure's tag names one of these sources (stated, computed, tariff). */}
+            {a ? (
+              <dl data-testid="sources" aria-label="Where each figure comes from" className={`mt-3 grid gap-x-6 gap-y-1 px-1 text-caption text-text-muted sm:grid-cols-2 ${listOnly}`}>
+                <div>
+                  <dt className="inline font-semibold text-text-secondary">stated</dt>{' '}
+                  <dd className="inline">
+                    {v.reading?.kind === 'recorded'
+                      ? 'read from the scan by the vision model; this demo replays its recorded reading'
+                      : v.reading?.kind === 'manual'
+                        ? 'typed in by you'
+                        : 'read from the scan by the vision model'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold text-text-secondary">computed</dt> <dd className="inline">by duty-engine, in code, never by a model</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold text-text-secondary">tariff</dt>{' '}
+                  <dd className="inline">the USITC HTS snapshot (2026 Revision 23) or the CBP fee table (CBP Dec. 26-14)</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold text-text-secondary">candidates and rulings</dt> <dd className="inline">looked up through tariff-mcp, the MCP server Kiro also calls</dd>
+                </div>
+              </dl>
+            ) : null}
 
             <div className="mt-8 grid grid-cols-1 gap-4 md:mt-12 md:gap-6 lg:grid-cols-12 lg:items-start">
               <div className={`lg:col-span-7 ${listOnly}`}>
