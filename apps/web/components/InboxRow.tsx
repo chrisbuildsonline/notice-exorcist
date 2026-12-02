@@ -38,11 +38,12 @@ export function InboxRow({ v, exorcised = false }: { v: NoticeView; exorcised?: 
   const stake = v.assessment?.atStake;
   const status: PillStatus = exorcised ? { kind: 'exorcised' } : (v.assessment?.status ?? { kind: v.status === 'failed' ? 'failed' : 'reading' });
   return (
-    // Phone: stacked (title, short line, then amount + pill + time). Desktop: one 72px row.
+    // Stacked at every width: title and short line get the full row, then amount, pill, reading and time under them,
+    // so the chips never squeeze the words into a narrow column.
     <li className="relative -mx-3 flex min-h-[72px] gap-3 rounded-sm px-3 py-3 transition-colors duration-120 hover:bg-surface-muted md:items-center md:gap-4">
       <KindIcon kind={v.kind} haunted={status.kind === 'haunted'} />
-      <div className="min-w-0 flex-1 md:flex md:items-center md:gap-5">
-        <div className="min-w-0 md:flex-1">
+      <div className="min-w-0 flex-1">
+        <div className="min-w-0">
           {/* The whole row opens the notice; the figure's source tag stays its own button above the link. */}
           <p data-testid="row-title" className="line-clamp-2 text-body font-medium md:line-clamp-none">
             <Link href={`/notices/${v.id}`} className="rounded-sm after:absolute after:inset-0 after:rounded-sm after:content-['']">
@@ -53,11 +54,11 @@ export function InboxRow({ v, exorcised = false }: { v: NoticeView; exorcised?: 
             {v.summary}
           </p>
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 md:mt-0 md:shrink-0 md:flex-nowrap md:gap-5">
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-4">
           {stake ? <Figure value={stake.value} prov={stake.prov} source={stake.source} /> : <span className="text-number num text-text-muted">—</span>}
           <StatusPill notice={status} />
           {v.reading ? <ReadingChip reading={v.reading} /> : null}
-          <span className="ml-auto whitespace-nowrap text-caption text-text-muted md:ml-0 md:w-16 md:text-right">{time}</span>
+          <span className="ml-auto whitespace-nowrap text-caption text-text-muted">{time}</span>
         </div>
       </div>
     </li>

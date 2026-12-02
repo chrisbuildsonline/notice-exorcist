@@ -89,7 +89,7 @@ export function InboxHeading({
         {shown ? (
           <div data-testid="at-stake" role="group" aria-labelledby="at-stake-label" className="mt-6">
             <p id="at-stake-label" className="text-label uppercase text-text-muted">
-              {disputed ? 'In dispute' : 'Recomputed duty and fees'}
+              {disputed ? 'Disputed' : 'Recomputed duty and fees'}
             </p>
             <div className="mt-1">
               <Figure {...shown} size="display" />

@@ -51,7 +51,7 @@ export default async function InboxPage() {
         <InboxHeading
           total={total}
           disputed={disputed}
-          caption={inboxCaption(views.map((v) => (exorcised.has(v.id) && v.assessment ? { ...v, assessment: { ...v.assessment, status: { kind: 'at_peace' as const } } } : v)))}
+          caption={inboxCaption(views, exorcised)}
           hero={!empty}
           action={
             empty ? null : (
@@ -60,7 +60,7 @@ export default async function InboxPage() {
                   <UploadIcon />
                   Upload a notice
                 </UploadButton>
-                <SpecimenPill />
+                <SpecimenPill open />
               </div>
             )
           }

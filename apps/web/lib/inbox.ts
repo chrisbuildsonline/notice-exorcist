@@ -45,15 +45,18 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * "recomputed across 3 notices: 2 haunted · 1 at peace". The figure above it is the engine's recomputed duty and fees
  * (F23), and a notice that could not be read is counted on its own, never as haunted.
  */
-export function inboxCaption(views: NoticeView[]): string {
+export function inboxCaption(views: NoticeView[], approved: ReadonlySet<string> = new Set()): string {
   if (views.length === 0) return 'No notices yet';
-  const count = (k: string) => views.filter((v) => v.assessment?.status.kind === k).length;
+  // A notice whose reply is approved is counted as such, never as haunted or at peace.
+  const count = (k: string) => views.filter((v) => !approved.has(v.id) && v.assessment?.status.kind === k).length;
+  const replied = views.filter((v) => approved.has(v.id)).length;
   const reading = views.filter((v) => v.status === 'reading').length;
   const failed = views.filter((v) => v.status === 'failed').length;
   const parts = [
     count('haunted') && `${count('haunted')} haunted`,
     count('unverified') && `${count('unverified')} unverified`,
     count('at_peace') && `${count('at_peace')} at peace`,
+    replied && `${replied} ${replied === 1 ? 'reply' : 'replies'} approved`,
     reading && `${reading} reading`,
     failed && `${failed} couldn’t read`,
   ].filter(Boolean);

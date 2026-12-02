@@ -79,13 +79,25 @@ export function DraftWorkspace({
     [],
   );
   const phase: RitualPhase = !approved ? 'haunted' : run === 'done' ? 'settled' : run;
+  const played = useRef(false);
+  // Phone: once the moment settles, its summary ("Total off by …") is brought into view above the returning bar.
+  useEffect(() => {
+    if (run !== 'done' || !played.current || !card.current || !window.matchMedia('(max-width: 767px)').matches) return;
+    played.current = false;
+    card.current.querySelector<HTMLElement>('[role=status]')?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+  }, [run, reduced]);
   function startRitual() {
     cancelRun.current();
     cancelCues.current();
     if (!notice) return;
     cancelRun.current = runRitual(notice.ritual.count, notice.ritual.sealed, reduced, setRun);
     cancelCues.current = scheduleCues(ritualCues(notice.ritual, reduced), (k) => sound.cue(k));
-    if (card.current) revealGently(card.current, reduced);
+    // Phone: the card is taller than the screen, so the first seal is brought to the middle, clear of the bar,
+    // which hides while the moment plays. Wider screens keep the gentle reveal of the whole card.
+    const seal = card.current?.querySelector<HTMLElement>('[data-seal]');
+    if (seal && window.matchMedia('(max-width: 767px)').matches) seal.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    else if (card.current) revealGently(card.current, reduced);
+    played.current = true;
   }
   function stopRitual() {
     cancelRun.current();
@@ -249,7 +261,10 @@ export function DraftWorkspace({
         </aside>
       </div>
 
-      <div data-testid="thumb-bar" className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-canvas from-85% to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden">
+      <div
+        data-testid="thumb-bar"
+        className={`fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-canvas from-85% to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden ${approved && run !== 'done' ? 'invisible' : ''}`}
+      >
         <ApprovalCheck {...check} draft={draft} variant="bar" />
         <ExportPill {...pill} variant="bar" className="mt-2" />
       </div>
