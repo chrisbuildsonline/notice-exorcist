@@ -142,6 +142,7 @@ export function filedSpecimen(id = SPECIMENS[0]!.id, visitor?: string | null): s
     .prepare(
       `SELECT id FROM notices n WHERE source = 'specimen' AND filename = ? AND status != 'failed' AND ${where.sql}
        AND NOT EXISTS (SELECT 1 FROM confirmations c WHERE c.notice_id = n.id)
+       AND NOT EXISTS (SELECT 1 FROM approvals a JOIN drafts d ON d.id = a.draft_id WHERE d.notice_id = n.id)
        ORDER BY created_at DESC, rowid DESC LIMIT 1`,
     )
     .get(s.filename, ...where.args) as { id: string } | undefined;

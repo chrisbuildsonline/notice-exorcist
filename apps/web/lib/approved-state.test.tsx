@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { StatusPill } from '../components/StatusPill';
 import { approvedNotices, recordApproval } from './approval';
 import { confirmFields } from './confirm';
@@ -26,6 +26,11 @@ async function approvedCopy(): Promise<string> {
 describe('an approved specimen copy', () => {
   beforeEach(() => {
     freshDataDir();
+    // strict, so the hero Form 29 has values to confirm and the copy is the user's work (on the normal server it has none, F31)
+    process.env.CONFIRM_BELOW = '0.96';
+  });
+  afterEach(() => {
+    delete process.env.CONFIRM_BELOW;
   });
 
   it('is listed as approved, and the pill for it says Exorcised', async () => {
@@ -39,5 +44,18 @@ describe('an approved specimen copy', () => {
     expect(filedSpecimen()).toBeNull();
     expect(restartSpecimen()).toBeNull();
     expect([...(await approvedNotices([id]))]).toEqual([id]);
+  });
+});
+
+describe('an approved copy with nothing to confirm (the hero on the normal server)', () => {
+  it('is not reopened by Try a specimen: a fresh copy is filed instead', async () => {
+    freshDataDir();
+    delete process.env.CONFIRM_BELOW;
+    const { id, settled } = fileSpecimen()!;
+    await settled;
+    const row = (await ensureDraft(id))!;
+    expect(await recordApproval(row, (await draftView(row)).hash)).toEqual({ ok: true });
+    expect(filedSpecimen()).toBeNull();
+    expect(restartSpecimen()).toBeNull();
   });
 });
