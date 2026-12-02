@@ -44,11 +44,11 @@ test('the specimen flow runs to an exported PDF with no network but localhost', 
   // F28: the empty inbox's Try a specimen opens the notice; back to the inbox to see its row
   await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
   await page.goto(LOCAL);
-  const row = page.getByRole('listitem').filter({ hasText: 'Courier duty invoice' });
+  const row = page.getByRole('listitem').filter({ hasText: 'CBP Form 29 · Notice of Action' });
   await expect(row.getByText('Haunted · 1')).toBeVisible();
 
   // open it, confirm the flagged reads, draft the reply, approve it and export it
-  await row.getByRole('link', { name: 'Courier duty invoice' }).click();
+  await row.getByRole('link', { name: 'CBP Form 29 · Notice of Action' }).click();
   await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
   await confirmAsRead(page.request, page.url());
   await page.reload();

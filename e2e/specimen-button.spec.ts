@@ -17,7 +17,7 @@ async function f19(page: Page, name: string) {
 }
 
 const tryIt = (page: Page) => page.getByRole('button', { name: /^Try a specimen/ }).filter({ visible: true });
-const form29s = (page: Page) => page.getByRole('link', { name: 'Courier duty invoice' }); // F32: the specimen that leads
+const form29s = (page: Page) => page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' });
 const confirmForm = (page: Page) => page.getByRole('form', { name: 'Confirm fields' });
 
 /** Presses Try a specimen and returns where the server sent the browser (`/` after filing, the notice when reused). */
@@ -32,11 +32,11 @@ async function press(page: Page): Promise<string> {
 }
 
 test.beforeAll(async ({ browser, baseURL }) => {
-  // One untouched courier copy and nothing else, so the presses below have one outcome each. Every other spec files
+  // One untouched Form 29 copy and nothing else, so the presses below have one outcome each. Every other spec files
   // its own notices, so emptying the store here is safe (as demo.spec.ts does).
   emptyStore();
   const page = await browser.newPage({ baseURL });
-  expect((await page.request.post('/api/specimens', { form: { specimen: 'specimen-3-courier' }, maxRedirects: 0 })).status()).toBe(303);
+  expect((await page.request.post('/api/specimens', { form: { specimen: 'specimen-2-form29' }, maxRedirects: 0 })).status()).toBe(303);
   await page.close();
 });
 
@@ -110,16 +110,17 @@ test('populated inbox at 390: Try a specimen is the one ink pill, in the sticky 
   expect(errors).toEqual([]);
 });
 
-test('a second press reopens the same untouched copy (F23): still one row', async ({ page }) => {
+test('a second press reopens the same copy, which has nothing to confirm (F23, F31): still one row', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize(desktop);
   await page.goto('/');
 
-  // the first press opens the untouched courier copy, at its confirm step (the reader flagged the importer)
+  // the first press opens the untouched copy; since F31 the hero has nothing to confirm, so Exorcise is open
   const first = await press(page);
   expect(first).toMatch(/^\/notices\/[\w-]+$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Courier duty invoice' })).toBeVisible();
-  await expect(confirmForm(page)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
+  await expect(confirmForm(page)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Exorcise this notice' }).first()).toBeVisible();
 
   // pressed again: the same copy; no second copy is filed
   await page.goto('/');

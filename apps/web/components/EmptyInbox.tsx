@@ -39,6 +39,24 @@ export function TrySpecimen({ className, children, open = false }: { className: 
 }
 
 /**
+ * The second example, the courier duty invoice: a link-styled button inside a sentence, never a second pill, so the
+ * Inbox keeps one primary action and the courier stays one click away, empty or not.
+ */
+export function TryOther({ className = '', children }: { className?: string; children: string }) {
+  return (
+    <form action="/api/specimens" method="post" className={`text-caption text-text-muted ${className}`}>
+      <input type="hidden" name="specimen" value="specimen-3-courier" />
+      <input type="hidden" name="reuse" value="1" />
+      <input type="hidden" name="open" value="1" />
+      {children}{' '}
+      <button type="submit" className="inline rounded-xs font-medium text-accent underline underline-offset-2">
+        the courier invoice example
+      </button>
+    </form>
+  );
+}
+
+/**
  * The Inbox's one primary pill, `Try a specimen`, empty or not (DESIGN.md 5.1): inline from md up, in the sticky thumb
  * bar on a phone. It is one element either way, so it keeps its place in the DOM and Tab reaches it where it reads.
  */
@@ -133,16 +151,7 @@ export function EmptyInbox({ preview, stake }: { preview: Assessment | null; sta
               Upload a notice
             </UploadButton>
           </div>
-          {/* the Form 29 specimen, kept as the second example: a link-styled button inside the sentence, not a second pill */}
-          <form action="/api/specimens" method="post" className="mt-3 text-caption text-text-muted">
-            <input type="hidden" name="specimen" value="specimen-2-form29" />
-            <input type="hidden" name="reuse" value="1" />
-            <input type="hidden" name="open" value="1" />
-            Try a specimen opens this courier invoice. No key, no sign-up. Also:{' '}
-            <button type="submit" className="inline rounded-xs font-medium text-accent underline underline-offset-2">
-              the Form 29 example
-            </button>
-          </form>
+          <TryOther className="mt-3">Try a specimen opens this Form 29. No key, no sign-up. Also:</TryOther>
         </div>
       </div>
       <div className="min-w-0 lg:col-span-5">

@@ -638,15 +638,14 @@ for (const [vp, size] of VIEWPORTS) {
 const rows = (page: Page) => page.locator('[aria-labelledby=notices-label] li');
 const tryIt = (page: Page) => page.getByRole('button', { name: 'Try a specimen' }).filter({ visible: true });
 
-// F32: Try a specimen leads with the courier invoice (the name is kept for the older tests below)
 async function landsOnForm29(page: Page) {
   await page.waitForURL((u) => /^\/notices\/[\w-]+$/.test(u.pathname));
-  await expect(page.getByRole('heading', { level: 1, name: 'Courier duty invoice' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
   return new URL(page.url()).pathname;
 }
 
 for (const [vp, size] of VIEWPORTS) {
-  test(`Try a specimen on the empty inbox at ${vp} opens the haunted courier invoice in one press`, async ({ page, browser, baseURL }) => {
+  test(`Try a specimen on the empty inbox at ${vp} opens the haunted Form 29 in one press`, async ({ page, browser, baseURL }) => {
     test.setTimeout(60_000);
     const errors = watchErrors(page);
     await page.setViewportSize(size);

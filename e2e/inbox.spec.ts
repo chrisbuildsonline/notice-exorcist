@@ -92,19 +92,19 @@ for (const [name, vp] of [['desktop', desktop], ['phone', phone]] as const) {
   });
 }
 
-test('Try a specimen files the haunted courier invoice with no key, checked by the engine', async ({ page }) => {
+test('Try a specimen files the haunted Form 29 with no key, checked by the engine', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize(desktop);
   await page.goto('/');
   await page.getByRole('button', { name: 'Try a specimen' }).click();
   // F28: from the empty inbox it opens the haunted notice in one click; the inbox then lists it
   await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Courier duty invoice' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
   await page.goto('/');
-  const row = page.getByRole('listitem').filter({ hasText: 'Courier duty invoice' });
+  const row = page.getByRole('listitem').filter({ hasText: 'CBP Form 29 · Notice of Action' });
   await expect(row).toBeVisible();
   await expect(row.getByText('Haunted · 1')).toBeVisible();
-  await expect(row.getByText('$152.51')).toBeVisible();
+  await expect(row.getByText('$17,151.72')).toBeVisible();
   await expect(row.getByRole('button', { name: /^computed: duty-engine total\.sum/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -115,13 +115,13 @@ test('Try a specimen again opens the specimen already filed instead of adding a 
   await page.goto('/');
   const titles = page.getByTestId('row-title');
   const before = await titles.count();
-  await expect(page.getByRole('link', { name: 'Courier duty invoice' })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Try a specimen' }).click();
   await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Courier duty invoice' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CBP Form 29 · Notice of Action' })).toBeVisible();
   await page.goto('/');
   await expect(titles).toHaveCount(before);
-  await expect(page.getByRole('link', { name: 'Courier duty invoice' })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' })).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

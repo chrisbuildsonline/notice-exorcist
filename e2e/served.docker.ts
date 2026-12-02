@@ -7,10 +7,15 @@ import { approveBox, exportPill } from './helpers';
 // to the inbox, or opens a copy filed earlier that is not confirmed yet. Either way the copy starts at the confirm step.
 test('the container serves the inbox and the specimen flow to a PDF, with no key', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Try a specimen' }).filter({ visible: true })).toBeVisible();
-  // F32: Try a specimen leads with the courier invoice; this check walks the second example, the Form 29, to a PDF
-  const filed = await page.request.post('/api/specimens', { form: { specimen: 'specimen-2-form29', reuse: '1', open: '1' }, maxRedirects: 0 });
-  await page.goto(filed.headers().location!);
+  const rows = page.getByRole('link', { name: 'CBP Form 29 · Notice of Action' });
+  const before = await rows.count();
+  const answer = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/specimens');
+  await page.getByRole('button', { name: 'Try a specimen' }).filter({ visible: true }).click();
+  if ((await answer).headers().location === '/') {
+    // filed: the newest row is the copy just filed
+    await expect(rows).toHaveCount(before + 1);
+    await rows.first().click();
+  }
   await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
   await expect(page.locator('[data-state=disagrees]')).toHaveCount(1);
   // F26: the image has bun, so the line panel's lists came from tariff-mcp over MCP

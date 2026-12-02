@@ -86,9 +86,8 @@ for (const [vp, size] of [
       await shot(page, `${name}-1-empty`);
     });
 
-    await test.step('When I open the second example, then the haunted Form 29 is filed with the money at stake', async () => {
-      // F32: Try a specimen leads with the courier invoice; the Form 29 is the second example, linked under it
-      await page.getByRole('button', { name: 'the Form 29 example' }).click();
+    await test.step('When I try a specimen, then the haunted Form 29 is filed with the money at stake', async () => {
+      await page.getByRole('button', { name: 'Try a specimen' }).click();
       // F28: it opens the haunted notice in one click; the inbox lists it with the money at stake
       await expect(page).toHaveURL(/\/notices\/[\w-]+$/);
       await page.goto('/');

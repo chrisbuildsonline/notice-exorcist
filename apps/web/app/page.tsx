@@ -1,6 +1,6 @@
 import { CopyButton, RefreshWhileReading, UploadButton } from '../components/ClientBits';
 import { Dropzone } from '../components/Dropzone';
-import { EmptyInbox, InboxHeading, PILL, SpecimenPill, UploadIcon, WHITE } from '../components/EmptyInbox';
+import { EmptyInbox, InboxHeading, PILL, SpecimenPill, TryOther, UploadIcon, WHITE } from '../components/EmptyInbox';
 import { GhostGlyph } from '../components/GhostGlyph';
 import { Haunt } from '../components/Haunt';
 import { HowItWorks } from '../components/HowItWorks';
@@ -87,11 +87,14 @@ export default async function InboxPage() {
             {empty ? (
               <EmptyInbox preview={preview} stake={stake} />
             ) : (
-              <ul className="mt-3 divide-y divide-line">
-                {views.map((v) => (
-                  <InboxRow key={v.id} v={v} exorcised={exorcised.has(v.id)} />
-                ))}
-              </ul>
+              <>
+                <ul className="mt-3 divide-y divide-line">
+                  {views.map((v) => (
+                    <InboxRow key={v.id} v={v} exorcised={exorcised.has(v.id)} />
+                  ))}
+                </ul>
+                <TryOther className="mt-4">Try a specimen files the Form 29 example. Also:</TryOther>
+              </>
             )}
           </section>
 

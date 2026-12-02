@@ -9,7 +9,7 @@ import { desktop, watchErrors } from './helpers';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const FORM29 = 'Courier duty invoice'; // F32: Try a specimen files the courier invoice
+const FORM29 = 'CBP Form 29 · Notice of Action';
 
 const visitorCookie = async (ctx: BrowserContext) => (await ctx.cookies()).find((c) => c.name === 'nx_visitor');
 
