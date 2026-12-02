@@ -1,6 +1,6 @@
 # Kiro run transcripts
 
-This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 (runs 04 to 19), the runs in which two custom Kiro agents built F27 and F28, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
+This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 and 2026-12-02 (runs 04 to 26), the runs in which two custom Kiro agents built F27, F28 and F29, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
 
 ## Unedited
 
@@ -83,6 +83,20 @@ kiro-cli 2.33.0, v2 engine, from the repo root, captured with the same Bun redir
 [hooks.log](hooks.log) is not a transcript: it is the agents' hooks writing one line each time they fire (`scripts/spec-check.ts --hook <event>`), because kiro-cli keeps hook output out of its own output.
 
 Each run's output was committed as Kiro wrote it, in a commit whose subject starts with `kiro:` for code and tests; fixes by Claude Code came in later commits, and the commit messages say so.
+
+## Runs of 2026-12-02: F29 visitor inbox
+
+Same setup as the runs of 2026-12-01, kiro-cli 2.33.0. F29 scopes the inbox to a visitor cookie, so one visitor on the hosted app never sees another's notices.
+
+| Run | Command | What it shows |
+|---|---|---|
+| [20](20-agents-for-f29.txt) | `kiro-cli chat --no-interactive --trust-tools=fs_read,fs_write "$(cat docs/kiro-runs/prompts/20-agents-for-f29.txt)"` | Kiro refuses to copy our agent drafts: we had moved `toolsSettings` to F29 but left `permissions.rules` on the F28 files. It writes nothing. |
+| [21](21-visitor-inbox-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/21-visitor-inbox-spec.txt)"` | Started before we read run 20: every write to `.kiro/specs/visitor-inbox/` is refused, and Kiro lists the decisions its spec would have held. |
+| [22](22-visitor-inbox-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/22-visitor-inbox-tests.txt)"` | Started by our script with no spec in place; we stopped it by hand. The file is its output up to the stop, as written. |
+| [23](23-agents-for-f29-again.txt) | same as 20, prompt 23 | With `permissions.rules` fixed in the drafts, Kiro checks both blocks agree and writes the two agents. |
+| [24](24-visitor-inbox-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/24-visitor-inbox-spec.txt)"` | F29: Kiro writes `.kiro/specs/visitor-inbox/` (7 tasks), prompt the same as 21. |
+| [25](25-visitor-inbox-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/25-visitor-inbox-tests.txt)"` | F29: two unit and integration test files and one e2e spec, run once: they fail because the code is missing. Prompt the same as 22. |
+| [26](26-visitor-inbox-code.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/26-visitor-inbox-code.txt)"` | F29 code: `proxy.ts`, `lib/visitor.ts` and the scoped store; its 44 tests, the `apps/web` suite and typecheck pass, and it ticks tasks 1 to 5. |
 
 ## What this folder does not show
 
