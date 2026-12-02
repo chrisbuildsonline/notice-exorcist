@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const FEES = ['mpf', 'hmf'] as const;
+/** mpf_informal is the fixed MPF for an informal entry (19 CFR 24.23(b)(2)). */
+export const FEES = ['mpf', 'hmf', 'mpf_informal'] as const;
 export type FeeKind = (typeof FEES)[number];
 
 const nonEmpty = z.string().min(1);
@@ -11,7 +12,9 @@ const FeeEntrySchema = z
   .object({
     fee: z.enum(FEES),
     /** Percent, as printed in the source ("0.3464" means 0.3464%). */
-    rate: decimalString,
+    rate: decimalString.optional(),
+    /** Fixed fee in US dollars, for a fee that is not a percent of value. An entry has a rate or an amount, not both. */
+    amount: decimalString.optional(),
     minimum: decimalString.optional(),
     maximum: decimalString.optional(),
     effectiveFrom: isoDate,
@@ -25,7 +28,10 @@ const FeeEntrySchema = z
   })
   .strict()
   .refine((e) => e.effectiveFrom <= e.effectiveTo, 'effectiveFrom is after effectiveTo')
-  .refine((e) => e.fee !== 'mpf' || (e.minimum !== undefined && e.maximum !== undefined), 'mpf needs minimum and maximum');
+  .refine((e) => e.fee !== 'mpf' || (e.minimum !== undefined && e.maximum !== undefined), 'mpf needs minimum and maximum')
+  .refine((e) => (e.rate === undefined) !== (e.amount === undefined), 'expected exactly one of rate and amount')
+  .refine((e) => (e.fee === 'mpf_informal') === (e.amount !== undefined), 'mpf_informal has an amount; mpf and hmf have a rate')
+  .refine((e) => e.amount === undefined || (e.minimum === undefined && e.maximum === undefined), 'a fixed amount has no minimum or maximum');
 
 export type FeeEntry = z.infer<typeof FeeEntrySchema>;
 

@@ -44,7 +44,7 @@ export function computeMpf(input: FeeInput): FeeResult {
   if (!input.applies) return { status: 'not_applicable' };
   if (!entry) return { status: 'unsupported', reason: 'no_fee_table_for_date' };
   const prov = tableProv(entry);
-  const ratePercent = { value: new D(entry.rate), prov };
+  const ratePercent = { value: new D(entry.rate!), prov };
   const minimum = { value: new D(entry.minimum!), prov };
   const maximum = { value: new D(entry.maximum!), prov };
   const raw = new D(enteredValue.value).times(ratePercent.value).div(100);
@@ -58,6 +58,24 @@ export function computeHmf(input: FeeInput & { ocean: boolean }): FeeResult {
   const entry = findEntry(input.table, 'hmf', input.entryDate);
   if (!input.ocean || !input.applies) return { status: 'not_applicable' };
   if (!entry) return { status: 'unsupported', reason: 'no_fee_table_for_date' };
-  const ratePercent = { value: new D(entry.rate), prov: tableProv(entry) };
+  const ratePercent = { value: new D(entry.rate!), prov: tableProv(entry) };
   return result('fee.hmf', new D(enteredValue.value).times(ratePercent.value).div(100), { enteredValue, ratePercent });
+}
+
+export type InformalMpfInput = {
+  /** ISO date (YYYY-MM-DD) of the entry; picks the fiscal-year row of the fee table. */
+  entryDate: string;
+  table: FeeTable;
+};
+
+/**
+ * Merchandise Processing Fee for an informal entry, automated and not prepared by CBP personnel
+ * (19 CFR 24.23(b)(2)(i)): a fixed amount from the fee table. The amount is already in cents,
+ * so there is no rounding step, and the figure keeps the fee table's tariff provenance.
+ */
+export function computeInformalMpf(input: InformalMpfInput): FeeResult {
+  const entry = findEntry(input.table, 'mpf_informal', input.entryDate);
+  if (!entry) return { status: 'unsupported', reason: 'no_fee_table_for_date' };
+  const amount = new D(entry.amount!);
+  return { status: 'ok', fee: { value: amount, prov: tableProv(entry) }, unrounded: amount, formulaId: 'fee.mpf_informal' };
 }

@@ -1,0 +1,41 @@
+[tool] Reading requirements.md:1, mpf-informal.test.ts:1, fees.ts:1, fee-table.ts:1, index.ts:1, tasks.md:1
+[tool] Searching for '2026-10-01' in fees.json
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading fees.json:1, design.md:1-60
+[tool] Searching for 'required as of October 1, 2026\.|Informal Entry or 2\.77 ...' in fy2027-user-fees-notice.txt
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Failed
+[tool] Searching for 'Fiscal Year 2027 are|2\.77' in fy2027-user-fees-notice.txt
+[tool] status: Completed
+[tool] Reading fy2027-user-fees-notice.txt:38-41, fy2027-user-fees-notice.txt:220-224
+[tool] status: Completed
+[tool] Searching for 'FeeKind|FeeTableRef|TariffProv =|\.rate\b' in src
+[tool] status: Completed
+[tool] Reading provenance.ts:2-31, fee-table.test.ts:56-95
+[tool] status: Completed
+[tool] Editing fee-table.ts
+[tool] Editing fee-table.ts
+[tool] Editing fee-table.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing fees.ts
+[tool] Editing fees.ts
+[tool] Editing index.ts
+[tool] Editing fees.json
+[tool] Running: bunx vitest run mpf-informal.test courier-hero.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The engine code for R1 is written, but `mpf-informal.test.ts` still fails 1 of its 5 tests, so I left task 1 unticked. Typecheck passes, and `courier-hero.test.tsx` fails all 6 as expected.
+
+- **What I added:** an `mpf_informal` entry in `data/fees.json` (2.77, 2026-10-01 to 2027-09-30, the two R1.2 quotes). `fee-table.ts` now accepts either a rate or a fixed amount. `computeInformalMpf` in `fees.ts` returns the fee table's 2.77 with `tariff` provenance and formula id `fee.mpf_informal`, and it is exported from `index.ts`. The only change to existing functions is `entry.rate!` in `computeMpf` and `computeHmf`, since `rate` is now optional.
+- **The failing test looks wrong:** "quotes the saved source verbatim" looks for the quotes in the raw file text. In `fy2027-user-fees-notice.txt` both quotes are split across lines, and the 2.77 row has double spaces, so no single-line quote can match. `fee-table.test.ts` squashes whitespace before matching, and with that step both quotes would match. The fix is to add that step to the test.
+- **One more file needs changing (task 6):** `fee-table.test.ts` builds the path as `data/` plus `localCopy`. The new test requires `localCopy` to be `data/sources/...`, while older entries use `sources/...`, so that test will look for `data/data/sources/...`. It also expects every entry to have a rate.
+- **Not done:** design 1 says `fee-table.ts` should check that the quotes appear in the saved source file. I skipped that because the steering bans filesystem access in duty-engine.

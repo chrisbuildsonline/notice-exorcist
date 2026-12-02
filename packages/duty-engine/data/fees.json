@@ -59,6 +59,21 @@
       "retrievedOn": "2026-11-14"
     },
     {
+      "fee": "mpf_informal",
+      "amount": "2.77",
+      "effectiveFrom": "2026-10-01",
+      "effectiveTo": "2027-09-30",
+      "sourceName": "Federal Register 91 FR 48398 (July 31, 2026), CBP Dec. 26-14, Customs User Fees To Be Adjusted for Inflation in Fiscal Year 2027, Table 2, row (a)(10)(C)(i), 19 CFR 24.23(b)(2)(i)",
+      "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2026-07-31/html/2026-15530.htm",
+      "documentNumber": "FR Doc. 2026-15530",
+      "localCopy": "data/sources/fy2027-user-fees-notice.txt",
+      "quotes": [
+        "set forth in this notice for Fiscal Year 2027 are required as of October 1, 2026.",
+        "(a)(10)(C)(i)......................... (b)(2)(i)................ Fee: Informal Entry or 2.77 Release; Automated and Not Prepared by CBP Personnel."
+      ],
+      "retrievedOn": "2026-11-14"
+    },
+    {
       "fee": "hmf",
       "rate": "0.125",
       "effectiveFrom": "2024-10-01",
