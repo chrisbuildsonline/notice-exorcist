@@ -1,0 +1,59 @@
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1, intake.ts:1, db.ts:1, page.tsx:1, route.ts:1, route.ts:1, route.ts:1, open.test.ts:1, notice-api.test.ts:1, playwright.config.ts:1
+[tool] status: Completed
+[tool] Searching for 'listNotices|fileSpecimen|filedSpecimen|restartSpecimen|se...' in notice-exorcist
+[tool] Finding apps/web/{proxy,middleware}.ts in notice-exorcist
+[tool] Reading test-env.ts:1, package.json:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Finding {.kiro/specs/visitor-inbox/**,apps/web/lib/visitor*,e2e/v... in notice-exorcist
+[tool] Reading specimens.test.ts:1, inbound.test.ts:1-60
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'api/inbound|source: 'email'|newContext\(' in e2e
+[tool] status: Completed
+[tool] Searching for '(request|api)\.(post|get)\(|playwrightRequest|request\.ne...' in e2e
+[tool] status: Completed
+[tool] Reading tasks.md:1-40, helpers.ts:141-200
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] status: Completed
+[tool] Creating design.md
+[tool] status: Completed
+[tool] Editing design.md
+[tool] Editing design.md
+[tool] Editing design.md
+[tool] Editing requirements.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the tasks.
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I wrote the three F29 spec files in `.kiro/specs/visitor-inbox/`, following the format of `ritual-sound-polish`. I ran no commands, so the hook and `test/writeup.test.ts` haven't checked them yet.
+
+- **`requirements.md`** has R1 to R11: visitor module, proxy, store and migration, filing, inbox list, Try a specimen, what stays reachable, calls with no visitor, privacy, boundaries, and tests. It also lists out of scope and open questions.
+- **`design.md`** shows the code for each of the seven allowed files, the test approach, the human steps outside the allowlists and the design decisions.
+- **`tasks.md`** has seven unticked tasks:
+  1. `[unit]` the visitor module.
+  2. `[unit]` the proxy.
+  3. `[integration]` the store and its migration.
+  4. `[integration]` filtering in `intake.ts`.
+  5. `[integration]` the routes, including inbound.
+  6. `[e2e]` two visitors in the browser, plus the `page.tsx` change.
+  7. `[manual]` README, DEVPOST and the task counts.
+
+Choices you may want to check:
+
+- **`undefined` vs `null`.** Leaving out the visitor argument means no filter, as you asked. Passing `null` means owner notices only. A route request without a valid cookie is treated as `null`, so it stores NULL and only reuses NULL copies. That keeps the existing route tests passing, which send no cookie. It also means a request without a cookie can never reach a visitor's copy.
+- **Old rows are shared.** Rows stored before F29 have no visitor, so they show up in every inbox. On the hosted app the store is empty after each deploy, so this only matters for local stores.
+- **Visitor id lookup.** Route handlers read the id from the request's `Cookie` header with `visitorOf(req)`. The page uses `currentVisitor()` through `cookies()`. That way the Vitest route tests can pass the cookie directly.
+- **One test reads a Next internal header.** To check that the proxy passes the new id on to the request, the test reads `x-middleware-request-cookie`. If a later Next renames that header, this one check will fail; it's listed under open questions.
+- **Shared e2e store.** The e2e spec doesn't expect an empty inbox, because other specs and `inbox.spec.ts`'s forwarded email leave notices in the shared store. It finds each visitor's new notice as the one link that wasn't in that inbox before the press.
+
+R9.1 (the id is not logged) and R9.3 (the id is only a filter, not authentication) are not covered by any task.
+
+No other file needs to change for this spec. `playwright.config.ts` already has the shared cookie, and `apps/web/app/api/inbound/route.ts` stays as it is.
