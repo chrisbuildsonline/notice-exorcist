@@ -80,6 +80,7 @@ export function LinePanel(props: {
         <p data-testid="explanation" className="mt-2 text-body text-text-secondary">
           {explainLine(l)}
         </p>
+        <p data-testid="checked" className="mt-2 text-caption text-text-muted">{checkedSentence(l)}</p>
         <dl className="mt-4 grid grid-cols-1 gap-3 rounded-md bg-surface-muted p-4 sm:grid-cols-2">
           <div>
             <dt className="text-caption text-text-muted">Notice says</dt>
