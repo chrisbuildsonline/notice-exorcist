@@ -1,6 +1,6 @@
 # Kiro run transcripts
 
-This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 and 2026-12-02 (runs 04 to 27), the runs in which two custom Kiro agents built F27, F28 and F29, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
+This folder holds the raw output of real runs made in this repo: on 2026-11-30 for F25 (spec: `.kiro/specs/kiro-run-evidence/`), kiro-cli chat runs and one hook command run by hand; and on 2026-12-01 and 2026-12-02 (runs 04 to 29), the runs in which two custom Kiro agents built F27, F28 and F29, listed further down. kiro-cli was version 2.33.0 (`kiro-cli --version`), logged in, with the built-in default agent (`kiro_default`) and its default model. The JSON events name the v2 agent engine.
 
 ## Unedited
 
@@ -98,6 +98,13 @@ Same setup as the runs of 2026-12-01, kiro-cli 2.33.0. F29 scopes the inbox to a
 | [25](25-visitor-inbox-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/25-visitor-inbox-tests.txt)"` | F29: two unit and integration test files and one e2e spec, run once: they fail because the code is missing. Prompt the same as 22. |
 | [26](26-visitor-inbox-code.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/26-visitor-inbox-code.txt)"` | F29 code: `proxy.ts`, `lib/visitor.ts` and the scoped store; its 44 tests, the `apps/web` suite and typecheck pass, and it ticks tasks 1 to 5. |
 | [27](27-visitor-inbox-ticks.txt) | `kiro-cli chat --no-interactive --agent notice-builder --model claude-sonnet-5.5 "$(cat …/27-visitor-inbox-ticks.txt)"` | Kiro reruns the F29 unit tests and ticks task 6, which our e2e run proved; task 7 stays open, since the full e2e suite was not run. |
+
+## Runs of 2026-12-02: F30 fee-cap dispute
+
+| Run | Command | What it shows |
+|---|---|---|
+| [28](28-agents-for-f30.txt) | `kiro-cli chat --no-interactive --trust-tools=fs_read,fs_write "$(cat docs/kiro-runs/prompts/28-agents-for-f30.txt)"` | Kiro checks that `toolsSettings` and `permissions.rules` agree and points both agents at F30. |
+| [29](29-fee-cap-dispute-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/29-fee-cap-dispute-spec.txt)"` | F30: Kiro writes `requirements.md` and `design.md`, then our capture stops it at the 15-minute limit before `tasks.md`. Claude Code wrote the tasks, tests and code, and `tasks.md` says so. No test or code run was made for F30. |
 
 ## What this folder does not show
 

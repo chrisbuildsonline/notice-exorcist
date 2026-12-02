@@ -18,13 +18,13 @@ All accuracy and duty results are in-sample: they come from the three bundled sp
 - **IDE hooks** (`.kiro/hooks/`): four file-edit hooks that ask the agent to check, not fix: `engine-property-tests`, `ui-money-literals`, `spec-task-has-test` and `refresh-fixture-index`. They advise; nothing is blocked. `test/kiro-config.test.ts` checks every hook's shape and that its file patterns match real paths.
 - **MCP** (`.kiro/settings/mcp.json`): registers tariff-mcp, our stdio server with five tools: `lookup_tariff`, `search_rulings`, `explain_rate`, `calculate_duty` and `line_candidates`. Kiro used it to look up real schedule lines and compute line duties with the real engine. `calculate_duty` always asks for approval; a test fails if it is auto-approved.
 
-Who built what, counted by `git blame` at commit 9c27539 with `bun scripts/who-built-what.ts`:
+Who built what, counted by `git blame` at commit cbd73dd with `bun scripts/who-built-what.ts`:
 
 | Who | Specs and steering | Code | Tests | Docs | Total | Share |
 |---|---:|---:|---:|---:|---:|---:|
-| Kiro (kiro-cli) | 5284 | 1271 | 4005 | 0 | 10560 | 27% |
-| Claude Code | 0 | 10843 | 15651 | 842 | 27336 | 71% |
-| Magic UI (installed, adapted) | 0 | 596 | 0 | 0 | 596 | 2% |
+| Kiro (kiro-cli) | 5862 | 1389 | 4627 | 0 | 11878 | 30% |
+| Claude Code | 0 | 11024 | 15870 | 881 | 27775 | 69% |
+| Magic UI (installed, adapted) | 0 | 598 | 0 | 0 | 598 | 1% |
 | Human | 0 | 0 | 0 | 0 | 0 | 0% |
 
 By tasks: there are 17 specs (292 tasks). Four of them have a transcript of Kiro writing them; the other twelve have none, so the table's count of `.kiro/` lines as Kiro's is by rule, not evidence. Kiro's agents built 31 tasks end to end (spec, failing tests, code): 25 for F27 and F28 and 6 for F29; Claude Code built the other ticked tasks from Kiro's specs and did the 2 human-step tasks. The human set the brief and makes the calls; git blame cannot tell a person's line from an agent's, so no line is counted to the human.
