@@ -53,6 +53,7 @@ describe('the shared line module on bun:sqlite', () => {
       rate: '9.1%',
       source: 'data/hts/ch63.json; 2026 Revision 3',
       edition: '2026 Revision 3',
+      heading: '6302 Bed linen, table linen, toilet linen and kitchen linen',
       printed: true,
     });
     expect(rest.map((c) => c.code)).toEqual(['6302.93.20']);

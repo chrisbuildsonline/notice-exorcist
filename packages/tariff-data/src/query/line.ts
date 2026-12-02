@@ -16,7 +16,8 @@ export interface LineDb {
   prepare(sql: string): LineStatement;
 }
 
-export type HtsCandidate = { code: string; description: string; rate: string; source: string; edition: string; printed: boolean };
+/** `heading`: the 4-digit heading the line sits under, code and text, so a line like "Card wallets" reads in context. */
+export type HtsCandidate = { code: string; description: string; heading?: string; rate: string; source: string; edition: string; printed: boolean };
 export type RulingRef = { number: string; date: string; title: string; url: string };
 export type LineQuery = { hts: string | null; description: string | null };
 
@@ -54,6 +55,12 @@ const COLS = 'h.seq, h.chapter, h.indent, h.code, h.description, h.general, h.so
 
 const edition = (db: LineDb) => get<{ value: string }>(db, "SELECT value FROM meta WHERE key = 'edition'")?.value ?? '';
 
+/** The 4-digit heading of a line, "4202 Trunks, suitcases, …", or undefined when the index has none. */
+function headingOf(db: LineDb, code: string): string | undefined {
+  const h = get<{ code: string; description: string }>(db, 'SELECT code, description FROM hts_lines WHERE code = ?', code.slice(0, 4));
+  return h && h.code !== code ? `${h.code} ${h.description.replace(/:$/, '')}` : undefined;
+}
+
 /** "Of cotton" alone says little: a short description is shown under its nearest parent line. */
 function described(db: LineDb, l: Line): string {
   if (l.description.length >= 40) return l.description;
@@ -80,7 +87,7 @@ export function htsCandidates(db: LineDb, q: LineQuery, limit = 3): HtsCandidate
     const own = byCode(code);
     // A 10-digit statistical suffix has no rate of its own: the rate is on its 8-digit line, cited as that line.
     const rated = own?.general ? own : code.length === 13 ? byCode(code.slice(0, 10)) : undefined;
-    if (own && rated?.general) out.push({ code, description: described(db, own), rate: rated.general, source: rated.source, edition: ed, printed: true });
+    if (own && rated?.general) out.push({ code, description: described(db, own), heading: headingOf(db, code), rate: rated.general, source: rated.source, edition: ed, printed: true });
   }
   const search = `
     SELECT ${COLS} FROM hts_fts JOIN hts_lines h ON h.seq = hts_fts.rowid
@@ -90,7 +97,7 @@ export function htsCandidates(db: LineDb, q: LineQuery, limit = 3): HtsCandidate
   for (const h of hits) {
     if (out.length >= limit) break;
     if (out.some((c) => c.code === h.code)) continue;
-    out.push({ code: h.code, description: described(db, h), rate: h.general, source: h.source, edition: ed, printed: false });
+    out.push({ code: h.code, description: described(db, h), heading: headingOf(db, h.code), rate: h.general, source: h.source, edition: ed, printed: false });
   }
   return out;
 }

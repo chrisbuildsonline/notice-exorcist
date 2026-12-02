@@ -27,7 +27,7 @@ export interface TariffMcp {
   pid(): number | null;
 }
 
-const candidate = z.object({ code: z.string(), description: z.string(), rate: z.string(), source: z.string(), edition: z.string(), printed: z.boolean() });
+const candidate = z.object({ code: z.string(), description: z.string(), heading: z.string().optional(), rate: z.string(), source: z.string(), edition: z.string(), printed: z.boolean() });
 const ruling = z.object({ number: z.string(), date: z.string(), title: z.string(), url: z.string() });
 const result = z.object({ candidates: z.array(candidate), rulings: z.array(ruling) });
 
