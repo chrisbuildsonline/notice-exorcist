@@ -125,6 +125,8 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
   ].filter(Boolean);
   const t = a?.totals;
   const unchecked = a ? uncheckedCaption(a) : null;
+  // page 1 as an image beside the confirm fields: a specimen's bundled PNG, or an uploaded PNG or JPEG
+  const scan = v.source === 'specimen' || /\.(png|jpe?g)$/i.test(v.title) ? `/api/notices/${id}/scan` : null;
   const planted = v.source === 'specimen' && a?.lines.some((l) => l.state === 'disagrees') ? 'A synthetic specimen: its error is planted to show what the engine checks.' : null;
   // Phone: one job per screen. A tapped line replaces the list with the line view.
   const listOnly = explicit ? 'max-md:hidden' : '';
@@ -285,8 +287,14 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
                   <section aria-label="Other flagged fields" className="mt-4 rounded-lg bg-surface p-5 shadow-float md:mt-6 md:p-6">
                     <p className="text-label uppercase text-text-muted">Needs a decision</p>
                     <p className="mt-1 text-body text-text-secondary">These values on the notice were read with low confidence or failed a consistency check.</p>
-                    <div className="mt-4">
+                    {/* the paper beside the fields, so each value can be checked against what is printed, not guessed */}
+                    <div className={`mt-4 grid gap-4 ${scan ? 'md:grid-cols-2' : ''}`}>
                       <ConfirmForm noticeId={id} flags={a.flags} title="Confirm fields" />
+                      {scan ? (
+                        <a href={scan} target="_blank" rel="noreferrer" className="block self-start rounded-md ring-1 ring-line">
+                          <img src={scan} alt="The notice as scanned, page 1" className="w-full rounded-md" />
+                        </a>
+                      ) : null}
                     </div>
                   </section>
                 ) : null}

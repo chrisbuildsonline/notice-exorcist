@@ -15,7 +15,8 @@ async function editApproveExport(page: Page, name: string) {
   await expect(approveBox(page)).not.toBeChecked();
   await expect(exportPill(page)).toHaveAttribute('aria-disabled', 'true');
 
-  const first = page.getByTestId('draft-block').first();
+  // the greeting, after the To, From and Re lines (F33)
+  const first = page.getByTestId('draft-block').filter({ hasText: /^Dear Officer,$/ });
   await first.click();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type(GREETING);
@@ -30,7 +31,7 @@ async function editApproveExport(page: Page, name: string) {
   await expect(exportPill(page)).not.toHaveAttribute('aria-disabled', 'true');
   await shot(page, `${name}-approved`);
   const approved = (await page.getByTestId('draft-block').allInnerTexts()).map(bare).filter(Boolean);
-  expect(approved[0]).toBe(bare(GREETING));
+  expect(approved[3]).toBe(bare(GREETING));
   const draft = (await (await page.request.get(`/api/drafts/${await draftIdOf(page)}`)).json()) as { hash: string; state: string };
   expect(draft.state).toBe('approved');
 

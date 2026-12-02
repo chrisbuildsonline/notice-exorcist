@@ -37,7 +37,11 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
 
   const blocks = page.getByTestId('draft-block');
   expect(await blocks.count()).toBeGreaterThanOrEqual(4);
-  await expect(blocks.first()).toHaveText('Dear Officer,');
+  // F33: a usable letter: To, From and Re come before the greeting
+  await expect(blocks.nth(0)).toHaveText(/^To: U\.S\. Customs and Border Protection, port of /);
+  await expect(blocks.nth(1)).toHaveText(/^From: /);
+  await expect(blocks.nth(2)).toHaveText(/^Re: .*ZZ9-0423518-7/);
+  await expect(blocks.nth(3)).toHaveText('Dear Officer,');
   for (const b of await blocks.all()) await expect(b).toHaveAttribute('contenteditable', 'plaintext-only');
 
   // the disputed line, the MPF: its figures are Figure tokens with a provenance tag, its claims cite sources
@@ -89,7 +93,8 @@ test('a typed amount is refused before anything is sent, and undo restores the b
   page.on('request', (r) => {
     if (r.method() === 'PUT') puts.push(r.url());
   });
-  const first = page.getByTestId('draft-block').first();
+  // the greeting, after the To, From and Re lines (F33)
+  const first = page.getByTestId('draft-block').nth(3);
   await first.click();
   await page.keyboard.press('End');
   await page.keyboard.type(' You owe us $57.96.');
@@ -105,9 +110,9 @@ test('a typed amount is refused before anything is sent, and undo restores the b
 
   await alert.getByRole('button', { name: 'Undo my edit' }).click();
   await expect(alert).toHaveCount(0);
-  await expect(page.getByTestId('draft-block').first()).toHaveText('Dear Officer,');
+  await expect(page.getByTestId('draft-block').nth(3)).toHaveText('Dear Officer,');
   await page.reload();
-  await expect(page.getByTestId('draft-block').first()).toHaveText('Dear Officer,');
+  await expect(page.getByTestId('draft-block').nth(3)).toHaveText('Dear Officer,');
   expect(errors).toEqual([]);
 });
 
