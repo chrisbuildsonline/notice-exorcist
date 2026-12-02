@@ -37,7 +37,7 @@ By tasks: there are 20 specs (308 tasks). Seven have a transcript of Kiro writin
 - For a disagreeing notice the app builds a cited reply in code. When the notice charges more than its own values and rates give, the reply is a dispute that asks for the corrected figure and the difference back. You edit the words, tick an approval bound to the draft's sha256 hash, and the exorcism plays: lines clear of fog, red wax seals land on the wrong ones with their difference, and a paper ghost carries the total off as the room lights up. Optional ritual sound (Web Audio, off by default).
 - Export is a PDF with the calculation trail and sources. Nothing is filed or sent automatically, and the app never says money was recovered: a dispute asks for the difference back, it does not promise it.
 
-Measured accuracy (in-sample, `packages/notice-extract/eval/results/RESULTS.md`): 94% of fields read exactly right (234 of 249) across five inputs; 9 of the 15 wrong fields were flagged for the user to confirm, and the other 6 are the Form 29's Total amount due shifted one row by a flagged misread, in each of its three inputs.
+Measured accuracy (in-sample, `packages/notice-extract/eval/results/RESULTS.md`): 95% of fields read exactly right (286 of 301) across six inputs; 9 of the 15 wrong fields were flagged for the user to confirm, and the other 6 are the Form 29's Total amount due shifted one row by a flagged misread, in each of its three inputs.
 
 ## Inspiration
 

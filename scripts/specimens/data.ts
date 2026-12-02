@@ -207,4 +207,51 @@ const specimen3: Specimen = {
   ],
 };
 
-export const SPECIMENS: Specimen[] = [specimen1, specimen2, specimen3];
+/**
+ * A Form 29 rate advance at the wrong rate: line 2 prints its declared code, 4202.32.10.00 (card wallets of laminated
+ * plastic sheeting, general rate 12.1¢/kg + 4.6% in the 2026 HTS Revision 23 snapshot), but applies 20%, the rate of
+ * the neighbouring subheading 4202.32.20.00. The arithmetic at the printed rate is right; the rate is not. The MPF is
+ * right (capped at 670.86).
+ */
+const specimen4: Specimen = {
+  specimenId: 'specimen-4-form29-rate',
+  kind: 'cbp_form_29',
+  noticeType: 'Notice of Action',
+  actionType: 'rate_advance',
+  entryNumber: 'ZZ9-0427705-2',
+  dates: { entry: '2026-10-09', notice: '2026-10-28', responseDeadline: '2026-11-17' },
+  importer: { name: 'Fernhollow Supply LLC', address: '2210 Quarry Mill Drive, Boise, ID 83702' },
+  port: 'Long Beach, CA',
+  courier: null,
+  informationRequested: [],
+  lines: [
+    { n: 1, description: 'Cotton waffle-weave kitchen towels', hts: '6302.91.00', value: '112350.00', quantity: '7480', unit: 'doz.', rateText: '9.2%', dutyStated: '10336.20' },
+    {
+      n: 2,
+      description: 'Card wallets, outer surface of laminated plastic sheeting',
+      hts: '4202.32.10.00',
+      value: '57870.00',
+      quantity: '4340',
+      unit: 'kg',
+      // Planted: the 20% rate of 4202.32.20.00 applied under the declared code 4202.32.10.00.
+      rateText: '20%',
+      dutyStated: '11574.00',
+      plantedError: true,
+      expectedDuty: '3187.16',
+    },
+    { n: 3, description: 'Acacia wood side tables', hts: '9403.60.80', value: '84000.00', quantity: '930', unit: 'No.', rateText: 'Free', dutyStated: '0.00' },
+    { n: 4, description: 'Melamine dinner plates', hts: '3924.10.20.00', value: '45500.00', quantity: '5200', unit: 'kg', rateText: '6.5%', dutyStated: '2957.50' },
+  ],
+  fees: [{ name: 'Merchandise Processing Fee', kind: 'mpf', stated: '670.86' }],
+  statedTotals: [
+    { name: 'Total entered value', stated: '299720.00' },
+    { name: 'Total duty', stated: '24867.70' },
+    { name: 'Total amount due', stated: '25538.56' },
+  ],
+  notes: [
+    'Line 2 is a planted error: the rate of 4202.32.20.00 (20%) applied under the declared code 4202.32.10.00, whose general rate is 12.1¢/kg + 4.6%.',
+    'The arithmetic at the printed rate is right; only the rate is wrong. Total duty and Total amount due carry the planted error.',
+  ],
+};
+
+export const SPECIMENS: Specimen[] = [specimen1, specimen2, specimen3, specimen4];

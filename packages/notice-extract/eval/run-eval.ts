@@ -24,6 +24,7 @@ export const ACCEPTANCE_INPUTS = [
   { file: 'specimen-3-courier.pdf', specimenId: 'specimen-3-courier' },
   { file: 'specimen-2-form29.png', specimenId: 'specimen-2-form29' },
   { file: 'specimen-2-form29.photo.jpg', specimenId: 'specimen-2-form29' },
+  { file: 'specimen-4-form29-rate.pdf', specimenId: 'specimen-4-form29-rate' },
 ] as const;
 
 export type EvalInput = { file: string; specimenId: string; bytes: Uint8Array; truth: unknown };

@@ -62,10 +62,10 @@ describe('docs/DEVPOST.md', () => {
   });
 
   it('quotes the eval figures that RESULTS.md holds, as in-sample', () => {
-    expect(results).toContain('94% (234 of 249 fields)');
+    expect(results).toContain('95% (286 of 301 fields)');
     expect(results).toContain('60% (9 of 15)');
-    expect(devpost).toContain('94%');
-    expect(devpost).toContain('234 of 249');
+    expect(devpost).toContain('95%');
+    expect(devpost).toContain('286 of 301');
     expect(devpost).toContain('9 of the 15');
     expect(devpost).toMatch(/in-sample/i);
   });
