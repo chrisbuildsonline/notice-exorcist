@@ -39,7 +39,7 @@ export type RateCheck = {
 
 /** F35 R2.3: the Section 301 check of a 9903.88 line, or the missing finding on a product line (R2.10). */
 export type Section301 = {
-  state: 'not_china' | 'not_listed' | 'rate' | 'ok' | 'missing';
+  state: 'not_china' | 'not_listed' | 'rate' | 'ok' | 'missing' | 'origin_unknown';
   list: string;
   heading: string;
   rate: string;
@@ -408,9 +408,10 @@ export function assess(r: ExtractOk): Assessment {
       const hts = l.hts.value;
       if (!line || !hts || is301(hts) || coveredBy301.has(i)) return;
       const origin = originOf(l.description.value ?? '');
-      const entry = isChina(origin) ? listOf(hts) : null;
+      // F36 R1.2: a listed line that prints no origin is origin unknown. Its duty and state are unchanged.
+      const entry = isChina(origin) || origin === null ? listOf(hts) : null;
       if (!entry) return;
-      line.section301 = { state: 'missing', list: entry.list, heading: entry.heading, rate: entry.rate, note: entry.note, edition: s301Edition, origin, covered: hts };
+      line.section301 = { state: origin === null ? 'origin_unknown' : 'missing', list: entry.list, heading: entry.heading, rate: entry.rate, note: entry.note, edition: s301Edition, origin, covered: hts };
     });
 
     // The engine takes the unit with the quantity but its trail keeps only numbers: name the printed unit on each

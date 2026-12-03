@@ -1,0 +1,26 @@
+[tool] Reading requirements.md:1, tasks.md:1, origin-dispute.test.tsx:1
+[tool] status: Completed
+[tool] Searching for 'section301|Section301|missing|listOf|origin' in assess.ts
+[tool] Searching for 'section301|missing' in explain.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'missing|listOf\(|originOf\(' in assess.ts
+[tool] status: Completed
+[tool] Reading assess.ts:399-438, explain.ts:16-45
+[tool] status: Completed
+Three edits: the type, the assess branch, and the explain guard.
+[tool] Editing assess.ts
+[tool] Editing assess.ts
+[tool] Editing explain.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+I left task 1 unticked: the R1 test passes, but `bun run typecheck` still fails on errors in files outside this task.
+- **Change:** `Section301['state']` in `assess.ts` now includes `'origin_unknown'`. A listed product line that prints no origin and has no 301 line covering it gets that state, with `origin: null` and its own HTS code as `covered`. Its duty and state are not changed.
+- **Explanation:** `explainLine` in `explain.ts` now gives an `origin_unknown` line the same text as a `missing` line. In `bunx vitest run origin-dispute.test`, the R1 case passes and the other 8 cases fail, since they belong to tasks 2 to 5.
+- **LinePanel.tsx:** typecheck fails at `components/LinePanel.tsx(206,52)` (TS2366, "Function lacks ending return statement"). That function probably needs an `origin_unknown` case; R2.3 gives the sentence for it. The file belongs to task 2, so I didn't touch it.
+- **Test file:** typecheck also fails in `lib/origin-dispute.test.tsx` at lines 127, 128 and 134 with TS2532, "possibly undefined", on `withBasis[0]` and `importer`. These look like test bugs that no code change will fix. They need a `!` or a guard in the test, and I can't edit tests.
