@@ -32,3 +32,9 @@ All tasks are open. Tasks 1 to 3 are done by the agents; task 4 is done by a hum
   - `docs/DEVPOST.md`: the same wording on what is checked.
   - Then run `bun run test`, `bun run typecheck` and `bun run e2e`, all green.
   - Test: none.
+- [ ] 5. [integration] The reply letter states the Section 301 finding.
+  - Test first: more cases in `apps/web/lib/section301.test.ts`. File the bundled specimen `specimen-5-form29-301` with `fileSpecimen` under `freshDataDir`, confirm the flagged fields as read, as `apps/web/lib/dispute-route.test.ts` does, and call `buildDraft`. Pass tariff results for line 2 with a printed candidate and a ruling, to show both sentences are left out.
+  - Line 2 is the `not_china` Section 301 line (List 3, `9903.88.03`, U.S. note 20(f)) covering line 1, polyester backpacks of origin Vietnam: stated $24,100.00, recomputed $0.00.
+  - The paragraphs hold the R4.3 sentence with Vietnam. The citation of R4.7 is there once. Line 2's paragraph has no `Applying` sentence, no printed-rate sentence and no CROSS ruling sentence.
+  - Then change `apps/web/lib/draft-builder.ts` (design 4).
+  - Covers R4.1 to R4.8.

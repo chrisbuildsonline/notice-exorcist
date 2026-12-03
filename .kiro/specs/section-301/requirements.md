@@ -38,3 +38,14 @@ On a notice, a Section 301 charge is its own line. Its `hts` is the 9903.88 head
 - R3.6 For `missing`: "Section 301 {list} ({heading}) lists this code at {rate} for products of China, but the notice charges none."
 - R3.7 For any other line: "Section 301 is checked against Lists 1, 2, 3 and 4A of HTS {edition}; this line has no 301 duty."
 - R3.8 Each of these sentences is followed once by "Exclusions and the 2024 increases (9903.91) are not checked."
+
+## R4 Reply letter (`apps/web/lib/draft-builder.ts`)
+
+- R4.1 In `buildDraft`, a disagreeing line whose `section301` state is `not_china`, `not_listed` or `rate` gets one R4 sentence in place of the "Applying ..." sentence.
+- R4.2 Such a line gets no HTS printed-rate sentence and no CROSS ruling sentence.
+- R4.3 For `not_china`: "Heading {heading} (Section 301 {list}, HTS {edition} chapter 99 {note}) applies only to products of China, and the notice prints the origin of the goods it covers as {origin}, so no Section 301 duty is due: {computed}, an overcharge of {difference}."
+- R4.4 For `not_listed`: "HTS {covered} is not among the subheadings of Section 301 {list} (heading {heading}, HTS {edition} chapter 99 {note}), so no Section 301 duty is due: {computed}, {gap} {difference}."
+- R4.5 For `rate`: "Heading {heading} (Section 301 {list}, HTS {edition} chapter 99 {note}) is {rate}; applying it to the entered value of {entered} gives {computed}, {gap} {difference}."
+- R4.6 `{computed}`, `{difference}` and `{entered}` are placed with `fig(...)` as in the other sentences. `{gap}` is the existing `gap(l.direction)` wording.
+- R4.7 Each R4 sentence cites, once, a citation of kind `hts` labelled `Section 301 {list} · {heading} · {note} · HTS {edition}` with href `https://hts.usitc.gov/search?query={heading}`.
+- R4.8 Every other line keeps its sentences as before. The line's opening sentence ("{line}: the notice states duty of {stated}.") is unchanged.

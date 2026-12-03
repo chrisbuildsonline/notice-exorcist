@@ -32,6 +32,15 @@ The snapshot is data, not code. No figure comes from the model. Rates come from 
 - Then it appends "Exclusions and the 2024 increases (9903.91) are not checked." once.
 - `{covered code}` is the covered line's `hts` as printed.
 
+## 4. `apps/web/lib/draft-builder.ts`
+
+- In the `a.lines.forEach` of `buildDraft`, after the two fee branches and before the `Applying ...` sentence, check `l.section301?.state`.
+- For `not_china`, `not_listed` and `rate`, push the R4 sentence after the opening sentence, join the parts, push them to `body` and return. The printed-rate and ruling sentences are not reached.
+- The citation is `cite({ kind: 'hts', label: \`Section 301 ${list} · ${heading} · ${note} · HTS ${edition}\`, href: \`https://hts.usitc.gov/search?query=${encodeURIComponent(heading)}\` })`, placed once, before the sentence's final period.
+- Figures use the existing ids: `${key}.computed`, `${key}.difference` and, for `rate`, `${key}.enteredValue`.
+- `{covered}` is `l.section301.covered` as assess gives it. `{origin}` is `l.section301.origin`.
+- `ok` and `missing` lines do not disagree on their own account, so they are not touched here.
+
 ## Open cases
 
 - A Section 301 line with no `line N`, or N out of range: treat as `not_listed` with `covered` null, or leave it unchecked. Decide in task 4.

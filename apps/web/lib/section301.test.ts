@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { extractNotice } from '@notice-exorcist/notice-extract';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { checkedSentence } from '../components/LinePanel';
 import { assess } from './assess';
+import { confirmationsFor, confirmFields } from './confirm';
 import { SPECIMENS } from './db';
-import { extractConfig, fixturesDir } from './intake';
+import { buildDraft } from './draft-builder';
+import { extractConfig, fileSpecimen, fixturesDir, getNotice } from './intake';
+import { noticeView } from './notice-view';
+import { freshDataDir } from './test-env';
 import * as s301 from './section301';
 import { listByHeading, listOf, originOf } from './section301';
 import { openTariff } from './tariff';
@@ -249,5 +253,78 @@ describe('Section 301 lines are checked (R2, R3)', () => {
   it('checkedSentence for a line with no 301 duty', () => {
     expect(code2).toBeTruthy();
     expectEnding(base.lines[0], `Section 301 is checked against Lists 1, 2, 3 and 4A of HTS ${EDITION}; this line has no 301 duty.`);
+  });
+});
+
+describe('the reply letter states the Section 301 finding (R4)', () => {
+  const SPECIMEN_301 = 'specimen-5-form29-301';
+
+  /** Files the specimen and confirms its flagged fields as read, as dispute-route.test.ts does. */
+  async function view301() {
+    const filed = fileSpecimen(SPECIMEN_301);
+    expect(filed, `the bundled specimen ${SPECIMEN_301}`).toBeDefined();
+    const { id: noticeId, settled } = filed!;
+    await settled;
+    const a = noticeView(getNotice(noticeId)!).assessment!;
+    const values = [...a.flags, ...a.lines.flatMap((l) => l.confirm)].map((f) => ({ path: f.path, value: f.read ?? '' }));
+    if (values.length) expect(confirmFields(noticeId, values)).toEqual({ ok: true });
+    return noticeView(getNotice(noticeId)!, confirmationsFor(noticeId));
+  }
+
+  /** Tariff results for line 2 with a printed candidate and a ruling, which R4.2 leaves out. */
+  const tariff: any = [
+    { candidates: [], rulings: [] },
+    {
+      candidates: [{ printed: true, code: '9903.88.03', rate: '25%', edition: 'PRINTED-EDITION-MARK' }],
+      rulings: [{ number: 'N999999', title: 'RULING-MARK', url: 'https://rulings.cbp.gov/ruling/N999999' }],
+    },
+  ];
+
+  let d: any;
+  let line2: any;
+
+  beforeEach(async () => {
+    freshDataDir();
+    const v = await view301();
+    line2 = v.assessment!.lines[1] as any;
+    d = buildDraft(v, tariff);
+  });
+
+  it('line 2 is the not_china Section 301 line covering line 1 from Vietnam', () => {
+    expect(line2.section301).toMatchObject({ state: 'not_china', list: 'List 3', heading: '9903.88.03', note: 'U.S. note 20(f)', origin: 'Vietnam' });
+    expect(line2.state).toBe('disagrees');
+    expect(Number(line2.stated?.value)).toBe(24100);
+    expect(line2.computed?.value).toBe('0.00');
+  });
+
+  it('the paragraphs hold the not_china sentence with Vietnam (R4.3)', () => {
+    const p = d.paragraphs.find((x: string) => x.includes('Heading 9903.88.03 (Section 301 List 3'));
+    expect(p, 'a paragraph with the R4.3 sentence').toBeDefined();
+    const head = `Heading 9903.88.03 (Section 301 List 3, HTS ${EDITION} chapter 99 U.S. note 20(f)) applies only to products of China, and the notice prints the origin of the goods it covers as Vietnam, so no Section 301 duty is due: `;
+    expect(p).toContain(head);
+    const rest = p.slice(p.indexOf(head) + head.length);
+    expect(rest).toContain(', an overcharge of ');
+    // the figures are placed with fig(...), from the line's own records
+    expect(d.figures.find((f: any) => f.id === 'line2.computed')).toMatchObject({ value: '0.00', prov: 'computed' });
+    expect(d.figures.find((f: any) => f.id === 'line2.difference')).toBeDefined();
+    expect(Number(d.figures.find((f: any) => f.id === 'line2.stated')?.value)).toBe(24100);
+  });
+
+  it('cites the Section 301 heading once (R4.7)', () => {
+    const label = `Section 301 List 3 · 9903.88.03 · U.S. note 20(f) · HTS ${EDITION}`;
+    const hits = d.citations.filter((c: any) => c.label === label);
+    expect(hits).toHaveLength(1);
+    expect(hits[0]).toMatchObject({ kind: 'hts', href: 'https://hts.usitc.gov/search?query=9903.88.03' });
+  });
+
+  it('line 2 has no Applying, printed-rate or CROSS ruling sentence (R4.1, R4.2)', () => {
+    const p = d.paragraphs.find((x: string) => x.includes('Heading 9903.88.03 (Section 301 List 3'))!;
+    expect(p).not.toContain('Applying');
+    expect(p).not.toContain('lists a general rate of');
+    expect(p).not.toContain('CROSS ruling');
+    const all = d.paragraphs.join('\n');
+    expect(all).not.toContain('PRINTED-EDITION-MARK');
+    expect(all).not.toContain('N999999');
+    expect(d.citations.some((c: any) => c.kind === 'ruling')).toBe(false);
   });
 });
