@@ -1,0 +1,19 @@
+[tool] Reading tasks.md:1
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I wrote the F35 spec in `.kiro/specs/section-301/`, and every task is open. `requirements.md` and `design.md` are 40 lines each, and `tasks.md` is 34. I read only `rate-check/tasks.md` and ran no commands.
+
+There are four tasks. Tasks 1 to 3 cover R1, R2 and R3, and each names `apps/web/lib/section301.test.ts`. Task 4 is the manual one: the specimen, older tests whose 301 sentence changes, README and DEVPOST.
+
+These choices went beyond your facts, so please check them:
+- I read "say that once in each 301 sentence" as adding "Exclusions and the 2024 increases (9903.91) are not checked." once after each 301 sentence, including the default one (R3.8).
+- The states are checked in this order: `not_china`, then `not_listed`, then `rate`, then `ok`. The origin matches "China" in any letter case. A covered line with no printed origin skips `not_china`.
+- An `ok` line is also computed at the list rate, so it matches.
+- Three cases are left for task 4 to decide: a Section 301 line with no `line N`, a `line N` that is out of range, and a heading that is not in the snapshot. The design suggests leaving the line unchanged for an unknown heading.
+- Task 1 is tagged `[unit]`, but it reads the committed JSON from disk. I added a `[unit]` tag line, defined as "with no index", for this.
+- Task 4 points at `bun run specimens:generate` for the specimen, and the README task count still says "Twenty-one features". Neither is in this agent's write allowlist, so a human has to do both.
