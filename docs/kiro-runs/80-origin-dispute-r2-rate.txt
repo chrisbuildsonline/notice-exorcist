@@ -1,0 +1,27 @@
+[tool] Reading requirements.md:1, tasks.md:1
+[tool] Searching for 'checkedSentence' in LinePanel.tsx
+[tool] Searching for 'R2|describe\(|it\(' in origin-dispute.test.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading origin-dispute.test.tsx:2-131, LinePanel.tsx:226-305
+[tool] status: Completed
+[tool] Editing LinePanel.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+1. I fixed `checkedSentence` in `apps/web/components/LinePanel.tsx` with one edit: an `origin_unknown` line now gives its rate-check sentence, then the origin-unknown sentence, then the exclusions sentence once. A 9903.88 line still gives only its short sentence and the exclusions sentence.
+2. `bunx vitest run origin-dispute.test` passes, 9 of 9 cases.
+3. `bun run typecheck` passes.
+4. I ticked tasks 1, 2 and 3 in `.kiro/specs/origin-dispute/tasks.md`, since all their cases pass. Task 6 is manual and stays open.
+5. I can't confirm the R2.3 case failed before the fix: my first test run went out alongside the edit, so it may have already seen the new code.

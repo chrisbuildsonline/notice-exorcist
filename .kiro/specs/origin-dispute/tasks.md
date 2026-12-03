@@ -10,15 +10,15 @@ All tests are in one file, `apps/web/lib/origin-dispute.test.tsx`. It files the 
 
 ---
 
-- [ ] 1. [integration] A listed line with no printed origin is origin unknown.
+- [x] 1. [integration] A listed line with no printed origin is origin unknown.
   - Test first: `apps/web/lib/origin-dispute.test.tsx`. On `specimen-3-courier`, the lines with hts `7117.19.90.00` and `6307.10.20` have `section301` with state `origin_unknown`, List 4A, `origin: null` and `covered` equal to their hts. Their duty and state are as before. `explainLine` gives each the text a `missing` line gets.
   - Then change `apps/web/lib/assess.ts` and `apps/web/lib/explain.ts` (design 1).
   - Covers R1.1 to R1.4.
-- [ ] 2. [integration] The line panel says what was checked.
+- [x] 2. [integration] The line panel says what was checked.
   - Test first: more cases in `apps/web/lib/origin-dispute.test.tsx`. On `specimen-3-courier`, the MPF line gives `checkedSentence` `''`, and the two List 4A lines give the exact R2.3 sentence followed once by the exclusions sentence. On `specimen-5-form29-301`, line 2 gives the exact R2.4 sentence followed once by the exclusions sentence, and its panel shows the R2.6 paragraph and no Candidate HTS codes or CROSS rulings sections.
   - Then change `apps/web/components/LinePanel.tsx` (design 2).
   - Covers R2.1 to R2.6.
-- [ ] 3. [integration] The letter asks for the basis of an origin finding and ends like a letter.
+- [x] 3. [integration] The letter asks for the basis of an origin finding and ends like a letter.
   - Test first: more cases in `apps/web/lib/origin-dispute.test.tsx`. On `specimen-5-form29-301`, `buildDraft` gives the paragraph with the `not_china` sentence followed by the exact R3.1 sentences with Vietnam. After the closing paragraph come `Sincerely,`, `[Your name]`, `[Your title]`, the importer's name and the build date (like `3 December 2026`), then `Enclosures: the calculation trail` with the exact R3.4 text for line 2.
   - Then change `apps/web/lib/draft-builder.ts` (design 3).
   - Covers R3.1 to R3.4.

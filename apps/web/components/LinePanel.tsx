@@ -244,8 +244,9 @@ export function checkedSentence(line: {
   const exclusions = 'Exclusions and the 2024 increases (9903.91) are not checked.';
   const tail = `${s301} ${exclusions}`;
   const rc = line.rateCheck;
-  // F36 R2.3, R2.4: the origin-unknown and 9903.88 sentences are followed only by the exclusions sentence.
-  if (!rc || line.section301?.state === 'origin_unknown' || isChapter99(line.hts)) return tail;
+  // F36 R2.4: a 9903.88 line gives only its short sentence, then the exclusions sentence.
+  // F36 R2.3: an origin_unknown line keeps its rate-check sentence first.
+  if (!rc || isChapter99(line.hts)) return tail;
   return `${rateSentence(rc)} ${tail}`;
 }
 
