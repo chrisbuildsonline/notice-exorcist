@@ -1,0 +1,11 @@
+[tool] Reading notice-builder.json:1, notice-builder.json:1
+[tool] status: Completed
+[tool] Editing notice-builder.json
+[tool] Editing notice-builder.json
+[tool] status: Completed
+[tool] status: Completed
+`.kiro/agents/notice-builder.json` now has the new write allowlist, and I ran no commands.
+
+- **Blocks agree:** in the source file, `toolsSettings.write.allowedPaths` and the `permissions.rules` fs_write allow entry both list only `.kiro/specs/section-301/tasks.md` and `apps/web/lib/draft-builder.ts`.
+- **What changed:** I read both files. They differed only in those two lists, which had `section301.ts`, `assess.ts` and `LinePanel.tsx` before. I replaced those two lists in place instead of retyping the whole file.
+- **Not re-checked:** the result should match the source, but I didn't diff it or re-read it after writing. I also didn't re-run `kiro-cli agent validate`.

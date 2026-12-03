@@ -26,9 +26,7 @@
     "write": {
       "allowedPaths": [
         ".kiro/specs/section-301/tasks.md",
-        "apps/web/lib/section301.ts",
-        "apps/web/lib/assess.ts",
-        "apps/web/components/LinePanel.tsx"
+        "apps/web/lib/draft-builder.ts"
       ],
       "deniedPaths": [
         "test/**",
@@ -83,9 +81,7 @@
         "capability": "fs_write",
         "match": [
           ".kiro/specs/section-301/tasks.md",
-          "apps/web/lib/section301.ts",
-          "apps/web/lib/assess.ts",
-          "apps/web/components/LinePanel.tsx"
+          "apps/web/lib/draft-builder.ts"
         ],
         "effect": "allow"
       },
