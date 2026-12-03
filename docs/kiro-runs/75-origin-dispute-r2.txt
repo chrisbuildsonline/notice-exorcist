@@ -1,0 +1,44 @@
+[tool] Reading requirements.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Searching for 'R2|describe\(|it\(|test\(' in origin-dispute.test.tsx
+[tool] status: Completed
+[tool] Reading origin-dispute.test.tsx:1-130
+[tool] status: Completed
+[tool] Searching for 'checkedSentence|section301|Candidate HTS|CROSS rulings|ex...' in LinePanel.tsx
+[tool] status: Completed
+[tool] Reading LinePanel.tsx:1-200
+[tool] status: Completed
+[tool] Reading LinePanel.tsx:201
+[tool] status: Completed
+[tool] Searching for '^## 2|checkedSentence|rate check|rateCheck' in design.md
+[tool] status: Completed
+[tool] Reading design.md:13-24
+[tool] status: Completed
+[tool] Searching for 'origin_unknown' in lib
+[tool] status: Completed
+[tool] Editing LinePanel.tsx
+[tool] Editing LinePanel.tsx
+[tool] Editing LinePanel.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The old rate-check body is still below my new helper; I'll read the end and remove it.
+[tool] Reading LinePanel.tsx:255
+[tool] status: Completed
+[tool] Editing LinePanel.tsx
+[tool] status: Completed
+[tool] Editing LinePanel.tsx
+[tool] Editing LinePanel.tsx
+[tool] Editing LinePanel.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+I couldn't finish R2. One of its two test cases fails because of how the test is written, and typecheck fails on errors inside the test file, so I left task 2 unticked.
+- **Code:** in `LinePanel.tsx`, `checkedSentence` now returns `''` for a line with no hts, and the checked paragraph is hidden when it's empty. Lines in `origin_unknown` get the R2.3 sentence, and 9903.88 lines get the short R2.4 sentence. Either way only the exclusions sentence follows, once. On a 9903.88 line, the candidate and ruling sections are replaced by the R2.6 paragraph.
+- **R2.1 to R2.3, R2.5 case:** passes.
+- **R2.4 to R2.6 case:** fails in `origin-dispute.test.tsx`. It renders `LinePanel` with only `{ line }`, so Next's `<Link>` gets no `href` and throws a prop-type error. The test needs to pass `backHref` (and `noticeId` and `tariff: null`), or the panel needs to hide the back link when there's no `backHref`. You'd have to decide which; I didn't change either.
+- **Typecheck:** fails only on `origin-dispute.test.tsx` lines 127, 128 and 134, in the task 3 cases (`withBasis[0]` and a value that may be undefined). Those need a `!` or a guard in the test. My edits add no type errors.

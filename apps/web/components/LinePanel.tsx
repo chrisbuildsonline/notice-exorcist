@@ -81,7 +81,7 @@ export function LinePanel(props: {
         <p data-testid="explanation" className="mt-2 text-body text-text-secondary">
           {explainLine(l)}
         </p>
-        <p data-testid="checked" className="mt-2 text-caption text-text-muted">{checkedSentence(l)}</p>
+        {checkedSentence(l) ? <p data-testid="checked" className="mt-2 text-caption text-text-muted">{checkedSentence(l)}</p> : null}
         <dl className="mt-4 grid grid-cols-1 gap-3 rounded-md bg-surface-muted p-4 sm:grid-cols-2">
           <div>
             <dt className="text-caption text-text-muted">Notice says</dt>
@@ -132,7 +132,13 @@ export function LinePanel(props: {
         </section>
       ) : null}
 
-      {l.hts || l.description ? (
+      {isChapter99(l.hts) ? (
+        <section className="mt-8">
+          <p data-testid="no-candidates" className="text-caption text-text-muted">
+            No HTS candidates or CROSS rulings: {l.hts} is a chapter 99 heading for an additional duty, not a classification of goods.
+          </p>
+        </section>
+      ) : l.hts || l.description ? (
         <>
           <section className="mt-8">
             <ListLabel via={props.via} ran={tariff !== null}>
@@ -203,7 +209,11 @@ export function LinePanel(props: {
 }
 
 /** F35 R3.2 to R3.7: the Section 301 sentence for a line. Values are quoted from the snapshot and the notice. */
-function section301Sentence(s: Section301 | null): string {
+function section301Sentence(s: Section301 | null, chapter99: boolean): string {
+  // F36 R2.4: on a 9903.88 line the explanation already states the finding, so say only what it was checked against.
+  if (s && chapter99 && s.state !== 'missing' && s.state !== 'origin_unknown') {
+    return `Checked against Section 301 ${s.list} (${s.heading}, HTS ${s.edition} ${s.note}).`;
+  }
   if (!s) return `Section 301 is checked against Lists 1, 2, 3 and 4A of HTS ${s301Edition}; this line has no 301 duty.`;
   const name = `Section 301 ${s.list} (${s.heading})`;
   switch (s.state) {
@@ -217,6 +227,8 @@ function section301Sentence(s: Section301 | null): string {
       return `${name} is ${s.rate}, and the line is on it.`;
     case 'missing':
       return `${name} lists this code at ${s.rate} for products of China, but the notice charges none.`;
+    case 'origin_unknown':
+      return `Origin unknown: ${name} lists this code at ${s.rate} for products of China, and the notice prints no origin, so Section 301 may apply.`;
   }
 }
 
@@ -224,15 +236,30 @@ function section301Sentence(s: Section301 | null): string {
 export function checkedSentence(line: {
   rateCheck?: { state: 'matches' | 'differs' | 'not_in_snapshot'; printed: string; tariff?: string | null; code: string; edition?: string | null } | null;
   section301?: Section301 | null;
+  hts?: string | null;
 }): string {
-  const tail = `${section301Sentence(line.section301 ?? null)} Exclusions and the 2024 increases (9903.91) are not checked.`;
+  // F36 R2.1: a line with no hts, such as the MPF, has nothing to check against.
+  if (!line.hts) return '';
+  const s301 = section301Sentence(line.section301 ?? null, isChapter99(line.hts));
+  const exclusions = 'Exclusions and the 2024 increases (9903.91) are not checked.';
+  const tail = `${s301} ${exclusions}`;
   const rc = line.rateCheck;
-  if (!rc) return tail;
+  // F36 R2.3, R2.4: the origin-unknown and 9903.88 sentences are followed only by the exclusions sentence.
+  if (!rc || line.section301?.state === 'origin_unknown' || isChapter99(line.hts)) return tail;
+  return `${rateSentence(rc)} ${tail}`;
+}
+
+/** The rate check sentence (rate-check R3). Rate text is quoted as printed or as in the snapshot. */
+function rateSentence(rc: { state: 'matches' | 'differs' | 'not_in_snapshot'; printed: string; tariff?: string | null; code: string; edition?: string | null }): string {
   if (rc.state === 'matches') {
-    return `Checked: the duty is the printed rate applied to the printed value, and ${rc.printed} is the general rate of HTS ${rc.code} in the ${rc.edition}. ${tail}`;
+    return `Checked: the duty is the printed rate applied to the printed value, and ${rc.printed} is the general rate of HTS ${rc.code} in the ${rc.edition}.`;
   }
   if (rc.state === 'differs') {
-    return `The notice applies ${rc.printed}, but HTS ${rc.code} has a general rate of ${rc.tariff} in the ${rc.edition}; the duty is recomputed at ${rc.tariff}. ${tail}`;
+    return `The notice applies ${rc.printed}, but HTS ${rc.code} has a general rate of ${rc.tariff} in the ${rc.edition}; the duty is recomputed at ${rc.tariff}.`;
   }
-  return `Checked: the arithmetic at the printed rate. HTS ${rc.code} is not in the bundled snapshot, so its rate is not checked. ${tail}`;
+  return `Checked: the arithmetic at the printed rate. HTS ${rc.code} is not in the bundled snapshot, so its rate is not checked.`;
 }
+
+/** A chapter 99 heading for Section 301 duty (9903.88), not a classification of goods. */
+export const isChapter99 = (hts: string | null | undefined): boolean => !!hts && hts.startsWith('9903.88');
+
