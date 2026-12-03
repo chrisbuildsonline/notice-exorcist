@@ -1,0 +1,13 @@
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1, section301.test.ts:1, db.ts:1-30
+[tool] status: Completed
+[tool] Creating section301.ts
+[tool] Running: bunx vitest run section301.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I created `apps/web/lib/section301.ts` with `listOf`, `listByHeading`, `originOf`, `section301Edition()` and an exported `edition` string.
+It reads `packages/tariff-data/data/section301.json` under `repoRoot()` once, synchronously, and keeps it in a module variable.
+`bunx vitest run section301.test`: all 7 R1 tests passed, and 11 of the 13 R2/R3 tests failed (20 tests in all).
+Those 11 fail because `assess.ts` and `LinePanel.tsx` don't have the Section 301 logic yet (tasks 2 and 3), so I left them alone.
+I ticked task 1 in `.kiro/specs/section-301/tasks.md`; no test looked wrong.

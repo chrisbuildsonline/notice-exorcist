@@ -8,7 +8,7 @@ All tasks are open. Tasks 1 to 3 are done by the agents; task 4 is done by a hum
 
 ---
 
-- [ ] 1. [unit] Section 301 lookups from the snapshot.
+- [x] 1. [unit] Section 301 lookups from the snapshot.
   - Test first: `apps/web/lib/section301.test.ts`. `listOf('4202.32.10.00')` is List 3 at `25%` via `9903.88.03`. `listOf('6302.91.00')` is List 4A at `7.5%` via `9903.88.15`. `listOf('3924.10.40')` is `null`. `listByHeading('9903.88.03')` is List 3; an unknown heading gives `null`. `originOf('Card wallets (origin: Vietnam)')` is `Vietnam`; a description with no origin gives `null`. The edition is exported.
   - Then write `apps/web/lib/section301.ts` (design 1).
   - Covers R1.1 to R1.5.
