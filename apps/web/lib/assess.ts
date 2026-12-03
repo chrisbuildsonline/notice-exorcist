@@ -399,9 +399,6 @@ export function assess(r: ExtractOk): Assessment {
       if (l.rateText.value !== null) line.printedRate = { value: l.rateText.value, prov: 'stated', source: l.rateText.prov.source };
       if (checked) line.rateCheck = checked.check;
       if (s301) line.section301 = s301.info;
-      // The engine's figure is rounded to cents; a 301 line shows it with both places (0.00, 14467.50).
-      const fig = items[items.length - 1]!.computed;
-      if (s301 && fig && line.computed) line.computed = { ...line.computed, value: fig.value.toFixed(2) };
       if (use && line.computed) line.computed = { ...line.computed, rate: { value: use.rate.raw, prov: 'tariff', source: use.source } };
     });
 

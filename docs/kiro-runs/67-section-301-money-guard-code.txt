@@ -1,0 +1,15 @@
+[tool] Searching for 'toFixed\(2\)' in assess.ts
+[tool] status: Completed
+[tool] Reading assess.ts:393-412
+[tool] status: Completed
+[tool] Editing assess.ts
+[tool] Running: bunx vitest run no-raw-money.test
+[tool] Running: bunx vitest run section301.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+1. I removed the `toFixed(2)` line in `apps/web/lib/assess.ts` that rewrote a Section 301 line's computed value, along with its comment and the `const fig` line, which only that line used.
+2. `bunx vitest run no-raw-money.test` passes (2 tests) and `bunx vitest run section301.test` passes (24 tests).
+3. `bun run typecheck` still fails, but not because of this edit: `apps/web/lib/visitor-inbox.test.ts` lines 292–293 pass an object with an optional `specimen` to a `Record<string, string>` parameter. I can't change that test file; it needs the argument narrowed or the parameter widened to `Record<string, string | undefined>`.
