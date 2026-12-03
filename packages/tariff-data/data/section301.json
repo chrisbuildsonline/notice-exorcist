@@ -1,6 +1,6 @@
 {
- "note": "Section 301 (China) tariff actions as printed in the HTS: the 8-digit subheadings each heading applies to, copied from chapter 99, subchapter III, U.S. note 20 of the 2026 HTS Revision 23, and each heading's rate from its general column. Exclusions (9903.88.05 onward) and the 2024 increases under 9903.91 are not included. Built by scripts/section301-parse.py.",
- "edition": "2026 HTS Revision 23",
+ "note": "Section 301 (China) tariff actions as printed in the HTS: the 8-digit subheadings each heading applies to, copied from chapter 99, subchapter III, U.S. note 20 of the 2026 HTS, Revision 23, and each heading's rate from its general column. Exclusions (9903.88.05 onward) and the 2024 increases under 9903.91 are not included. The subheadings were read from the chapter 99 PDF's text by scripts/section301-parse.py; the rates from the heading rows of the JSON export.",
+ "edition": "2026 Revision 23",
  "retrievedOn": "2026-12-03",
  "sources": [
   {
