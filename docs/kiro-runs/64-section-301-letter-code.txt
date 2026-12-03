@@ -1,0 +1,29 @@
+[tool] Reading requirements.md:1, tasks.md:1
+[tool] Searching for 'R4|describe\(|it\(' in section301.test.ts
+[tool] Searching for 'Section301' in assess.ts
+[tool] Searching for 'export function buildDraft|^}' in draft-builder.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'R4|buildDraft|describe\(' in section301.test.ts
+[tool] Reading assess.ts:41-55
+[tool] Searching for 'buildDraft' in draft-builder.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading section301.test.ts:260, draft-builder.ts:150-269
+[tool] status: Completed
+[tool] Editing draft-builder.ts
+[tool] Running: bunx vitest run section301.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I added R4 to `buildDraft` in `apps/web/lib/draft-builder.ts`, and both `bunx vitest run section301.test` (24 passed) and `bun run typecheck` pass.
+A disagreeing line with a `section301` state of `not_china`, `not_listed` or `rate` now gets the R4.3, R4.4 or R4.5 sentence instead of the "Applying ..." sentence, and nothing more.
+Those lines get no HTS printed-rate or CROSS ruling sentence; every other line, and every opening sentence, is unchanged.
+The figures are placed with `fig(...)`, and the Section 301 `hts` citation is added once, at the end of the sentence, using the R4.7 label and href.
+Task 5 in `.kiro/specs/section-301/tasks.md` is ticked; R4.3 fixes "an overcharge of" for `not_china` instead of `gap(...)`, so I followed it, and no test looked wrong.

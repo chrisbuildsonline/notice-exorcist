@@ -176,6 +176,23 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
     const key = `line${i + 1}`;
     const parts = [`${lineName(l)}: the notice states ${l.calc.formulaId.startsWith('fee.') ? 'a fee' : 'duty'} of ${fig(`${key}.stated`, l.stated)}${box(l.stated.source)}.`];
     const entered = l.calc.inputs.find((x) => x.key === 'enteredValue' && x.kind === 'money');
+    const s = l.section301;
+    if (s && (s.state === 'not_china' || s.state === 'not_listed' || s.state === 'rate')) {
+      // F35 R4: a Section 301 line is stated against its chapter 99 list, with no HTS rate or ruling sentence
+      const src = `HTS ${s.edition} chapter 99 ${s.note}`;
+      const c = cite({ kind: 'hts', label: `Section 301 ${s.list} · ${s.heading} · ${s.note} · HTS ${s.edition}`, href: `https://hts.usitc.gov/search?query=${encodeURIComponent(s.heading)}` });
+      const computed = fig(`${key}.computed`, l.computed);
+      const diff = `${gap(l.direction)} ${fig(`${key}.difference`, l.difference)}`;
+      parts.push(
+        s.state === 'not_china'
+          ? `Heading ${s.heading} (Section 301 ${s.list}, ${src}) applies only to products of China, and the notice prints the origin of the goods it covers as ${s.origin}, so no Section 301 duty is due: ${computed}, an overcharge of ${fig(`${key}.difference`, l.difference)}${c}.`
+          : s.state === 'not_listed'
+            ? `HTS ${s.covered} is not among the subheadings of Section 301 ${s.list} (heading ${s.heading}, ${src}), so no Section 301 duty is due: ${computed}, ${diff}${c}.`
+            : `Heading ${s.heading} (Section 301 ${s.list}, ${src}) is ${s.rate}; applying it${entered ? ` to the entered value of ${fig(`${key}.enteredValue`, entered)}` : ''} gives ${computed}, ${diff}${c}.`,
+      );
+      body.push(parts.join(' '));
+      return;
+    }
     const fee = feeBasis(l.calc);
     if (fee?.amount) {
       // F32: a fixed fee is stated from the fee table, cited as such, with no rate
