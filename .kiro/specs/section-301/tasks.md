@@ -12,7 +12,7 @@ All tasks are open. Tasks 1 to 3 are done by the agents; task 4 is done by a hum
   - Test first: `apps/web/lib/section301.test.ts`. `listOf('4202.32.10.00')` is List 3 at `25%` via `9903.88.03`. `listOf('6302.91.00')` is List 4A at `7.5%` via `9903.88.15`. `listOf('3924.10.40')` is `null`. `listByHeading('9903.88.03')` is List 3; an unknown heading gives `null`. `originOf('Card wallets (origin: Vietnam)')` is `Vietnam`; a description with no origin gives `null`. The edition is exported.
   - Then write `apps/web/lib/section301.ts` (design 1).
   - Covers R1.1 to R1.5.
-- [ ] 2. [integration] Section 301 lines are checked.
+- [x] 2. [integration] Section 301 lines are checked.
   - Test first: more cases in `apps/web/lib/section301.test.ts`. Build a Form 29 reading from the recorded hero reading as `apps/web/lib/rate-check.test.ts` does. Give the line descriptions `(origin: Vietnam)` or `(origin: China)`, and add a fifth line: hts `9903.88.03`, rate text `25%`, the value of line 2, description `Section 301 duty on line 2`, then `assess`.
   - Line 2 from Vietnam: the fifth line is `not_china`, computed duty 0.00 with provenance `computed` and a source naming List 3 and 9903.88.03, and it disagrees.
   - Line 2 from China: the fifth line is `ok`. With rate text `7.5%` it is `rate`, recomputed at 25%, and disagrees.
@@ -20,7 +20,7 @@ All tasks are open. Tasks 1 to 3 are done by the agents; task 4 is done by a hum
   - A China line on a list that no fifth line covers: `missing`, duty unchanged. Lines without any of this have no `section301`.
   - Then change `apps/web/lib/assess.ts` (design 2).
   - Covers R2.1 to R2.11.
-- [ ] 3. [integration] The line panel says what was checked for Section 301.
+- [x] 3. [integration] The line panel says what was checked for Section 301.
   - Test first: more cases in `apps/web/lib/section301.test.ts`. `checkedSentence(line)` from `apps/web/components/LinePanel.tsx` ends with the exact R3.2 to R3.7 sentence for each state, followed once by the R3.8 sentence, and no longer holds the old "not in the snapshot" sentence.
   - Then change `apps/web/components/LinePanel.tsx` (design 3).
   - Covers R3.1 to R3.8.

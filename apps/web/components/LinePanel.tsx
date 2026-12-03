@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import type { AssessedLine } from '../lib/assess';
+import type { AssessedLine, Section301 } from '../lib/assess';
 import { explainLine } from '../lib/explain';
+import { edition as s301Edition } from '../lib/section301';
 import type { HtsCandidate, RulingRef } from '../lib/tariff';
 import type { Via } from '../lib/tariff-mcp';
 import { CalcDrawer, type HtsRef } from './CalcDrawer';
@@ -201,13 +202,32 @@ export function LinePanel(props: {
   );
 }
 
-/** The line panel's R3 sentence for a line's rate check (rate-check spec), or null without one. Rate text is quoted as printed or as in the snapshot. */
+/** F35 R3.2 to R3.7: the Section 301 sentence for a line. Values are quoted from the snapshot and the notice. */
+function section301Sentence(s: Section301 | null): string {
+  if (!s) return `Section 301 is checked against Lists 1, 2, 3 and 4A of HTS ${s301Edition}; this line has no 301 duty.`;
+  const name = `Section 301 ${s.list} (${s.heading})`;
+  switch (s.state) {
+    case 'not_china':
+      return `${name} applies only to products of China; this line's origin is ${s.origin}, so no 301 duty is due.`;
+    case 'not_listed':
+      return `${s.covered} is not on Section 301 ${s.list} (${s.heading}, HTS ${s.edition} ${s.note}), so no 301 duty is due.`;
+    case 'rate':
+      return `${name} is ${s.rate}, not the printed rate.`;
+    case 'ok':
+      return `${name} is ${s.rate}, and the line is on it.`;
+    case 'missing':
+      return `${name} lists this code at ${s.rate} for products of China, but the notice charges none.`;
+  }
+}
+
+/** The line panel's sentence on what was checked: the rate check (rate-check R3) when there is one, then the Section 301 sentence (section-301 R3). Rate text is quoted as printed or as in the snapshot. */
 export function checkedSentence(line: {
   rateCheck?: { state: 'matches' | 'differs' | 'not_in_snapshot'; printed: string; tariff?: string | null; code: string; edition?: string | null } | null;
-}): string | null {
+  section301?: Section301 | null;
+}): string {
+  const tail = `${section301Sentence(line.section301 ?? null)} Exclusions and the 2024 increases (9903.91) are not checked.`;
   const rc = line.rateCheck;
-  if (!rc) return null;
-  const tail = 'Section 301 and other Chapter 99 duties are not in the snapshot and are not checked.';
+  if (!rc) return tail;
   if (rc.state === 'matches') {
     return `Checked: the duty is the printed rate applied to the printed value, and ${rc.printed} is the general rate of HTS ${rc.code} in the ${rc.edition}. ${tail}`;
   }
