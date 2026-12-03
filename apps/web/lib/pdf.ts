@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { figureText } from '../components/Figure';
+import { figureAmount, figureText } from '../components/Figure';
 import type { Assessment, FigureJson } from './assess';
 import type { Calc } from './calc';
 import { repoRoot } from './db';
@@ -84,7 +84,8 @@ function paragraphHtml(p: string, c: DraftContent, number: Map<string, number>):
       if (s.t === 'cite') return `<sup>[${number.get(s.id) ?? '?'}]</sup>`;
       const f = figs.get(s.id);
       if (!f) throw new Error(`pdf: figure token ${s.id} has no provenance record`);
-      return `<span class="fig">${esc(figureText(f))}</span>`;
+      // letter figures print the amount only; the trail keeps the tags (R4.1, R4.3)
+      return `<span class="fig">${esc(figureAmount(f))}</span>`;
     })
     .join('');
 }

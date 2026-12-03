@@ -22,7 +22,7 @@ All tests are in one file, `apps/web/lib/origin-dispute.test.tsx`. It files the 
   - Test first: more cases in `apps/web/lib/origin-dispute.test.tsx`. On `specimen-5-form29-301`, `buildDraft` gives the paragraph with the `not_china` sentence followed by the exact R3.1 sentences with Vietnam. After the closing paragraph come `Sincerely,`, `[Your name]`, `[Your title]`, the importer's name and the build date (like `3 December 2026`), then `Enclosures: the calculation trail` with the exact R3.4 text for line 2.
   - Then change `apps/web/lib/draft-builder.ts` (design 3).
   - Covers R3.1 to R3.4.
-- [ ] 4. [integration] Letter figures show the amount only.
+- [x] 4. [integration] Letter figures show the amount only.
   - Test first: more cases in `apps/web/lib/origin-dispute.test.tsx`. `renderToStaticMarkup` of `DraftEditor` for the `specimen-5-form29-301` draft shows `$24,100.00` with no `(stated)` or `(computed)` in the letter body, and the token's title and accessible description name its provenance. `pdfHtml` shows the letter figures with no tag and keeps the tags in the calculation trail.
   - Then change `apps/web/components/DraftEditor.tsx` and `apps/web/lib/pdf.ts` (design 4).
   - Covers R4.1 to R4.3.

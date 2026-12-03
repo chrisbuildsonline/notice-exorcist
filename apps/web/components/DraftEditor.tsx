@@ -2,7 +2,7 @@
 
 import { Fragment, type KeyboardEvent, type ReactNode, useState } from 'react';
 import { checkParagraph, type DraftView, segments } from '../lib/draft';
-import { Figure, type FigureProv } from './Figure';
+import { figureAmount, type FigureProv } from './Figure';
 
 /** The paragraph as text: text nodes as typed, each token element back to its `{{…}}` token, line breaks as spaces. */
 function readBlock(el: HTMLElement): string {
@@ -130,9 +130,17 @@ export function DraftEditor({
                   if (s.t === 'fig') {
                     const f = figures.get(s.id);
                     return (
-                      <span key={k} data-token={`fig:${s.id}`} contentEditable={false} className="mx-0.5 inline-block">
-                        {/* An unknown id has no record: Figure renders it as unsourced (and throws in dev and test). */}
-                        <Figure value={f?.value ?? '0'} prov={f?.prov ?? ('' as FigureProv)} source={f?.source ?? ''} />
+                      <span
+                        key={k}
+                        data-token={`fig:${s.id}`}
+                        contentEditable={false}
+                        className="mx-0.5 inline-block font-mono tabular-nums"
+                        title={f ? `${f.prov}: ${f.source}` : undefined}
+                        aria-description={f ? `${f.prov}: ${f.source}` : undefined}
+                      >
+                        {/* The letter shows the amount only (R4.1); provenance stays in the title and description (R4.2).
+                            An unknown id has no record, and figureAmount throws on it. */}
+                        {figureAmount({ value: f?.value ?? '0', prov: f?.prov ?? ('' as FigureProv), source: f?.source ?? '' })}
                       </span>
                     );
                   }

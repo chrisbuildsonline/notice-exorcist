@@ -1,0 +1,40 @@
+[tool] Reading requirements.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Searching for 'R4|describe\(|it\(|test\(' in origin-dispute.test.tsx
+[tool] status: Completed
+[tool] Searching for '^ it\(|^import|^const|^function|^async' in origin-dispute.test.tsx
+[tool] status: Completed
+[tool] Reading origin-dispute.test.tsx:1-58, origin-dispute.test.tsx:141
+[tool] status: Completed
+[tool] Searching for 'figureAmount|figureText|figureLabel|stated\)|\(computed|e...' in web
+[tool] status: Completed
+[tool] Reading pdf.ts:2-6, pdf.ts:81-92
+[tool] Searching for 'Figure|import|data-token|prov' in DraftEditor.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing pdf.ts
+[tool] Editing pdf.ts
+[tool] Searching for '<Figure|data-token' in DraftEditor.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading DraftEditor.tsx:127-138, Figure.tsx:2-46
+[tool] status: Completed
+[tool] Editing DraftEditor.tsx
+[tool] Editing DraftEditor.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The two R4 cases pass; the three failures belong to tasks 2 and 5. Now typecheck.
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] Reading origin-dispute.test.tsx:122-137
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I did R4, but `bun run typecheck` still fails, and the errors are all in the test file, which I can't change.
+The letter now shows figures as the amount only: `pdf.ts` uses `figureAmount`, while its calculation trail still uses `figureText` and keeps the tags.
+In `DraftEditor.tsx`, each figure token shows `figureAmount`, and its provenance and source are in `title` and `aria-description`.
+Both R4 cases pass. The three failing cases in `origin-dispute.test` belong to tasks 2 and 5, which I didn't touch.
+Typecheck reports TS2532 at lines 127, 128 and 134 of `apps/web/lib/origin-dispute.test.tsx` (task 3's tests): `withBasis[0]` and `v.assessment!.parties` need `!`. I ticked task 4 because its test passes, so untick it if you want typecheck green first.
