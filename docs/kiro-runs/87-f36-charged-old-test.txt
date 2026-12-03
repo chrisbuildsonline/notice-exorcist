@@ -1,0 +1,27 @@
+[tool] Searching for 'R6|^## |^### ' in requirements.md
+[tool] Searching for 'a covered line from Vietnam has no section301' in section301.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading requirements.md:35, section301.test.ts:236-275
+[tool] status: Completed
+[tool] Searching for 'chargedOn|vietnamAt =|const vietnam' in web
+[tool] status: Completed
+[tool] Searching for 'function add301|lineNo|n: |vietnam =|return .*length' in section301.test.ts
+[tool] status: Completed
+[tool] Reading section301.test.ts:70-99, section301.test.ts:156-167
+[tool] status: Completed
+[tool] Editing section301.test.ts
+[tool] status: Completed
+[tool] Running: bunx vitest run section301.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing section301.test.ts
+[tool] Running: bunx vitest run section301.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+In `apps/web/lib/section301.test.ts`, the case 'a covered line from Vietnam has no section301' now expects line 2's `section301` to have state `'charged'` and `chargedOn` `'2'`, following R6.2. The 301 line is a copy of line 2, so its printed number is 2. I did not touch any app code.
+`bunx vitest run section301.test` passes 29 of 29, and `bun run typecheck` exits 0. My first version, which read `.n` off the 301 line, failed once before I changed it to the literal `'2'`.
+I left the case's title unchanged, although it now contradicts what the case checks. Renaming it is a one-line change in the same file if you want it.

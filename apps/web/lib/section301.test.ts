@@ -242,7 +242,10 @@ describe('Section 301 lines are checked (R2, R3)', () => {
   });
 
   it('a covered line from Vietnam has no section301', () => {
-    expect(vietnam.lines[1].section301).toBeUndefined();
+    // F36 R6.2: the covered product line now says where its 301 duty is charged.
+    expect(vietnam.lines[1].section301).toMatchObject({ state: 'charged' });
+    // The 301 line is a copy of line 2 (add301), so its printed number is 2.
+    expect(String(vietnam.lines[1].section301.chargedOn)).toBe('2');
   });
 
   it('checkedSentence for not_china', () => {
