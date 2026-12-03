@@ -180,27 +180,27 @@ describe('Section 301 lines are checked (R2, R3)', () => {
   it('a Section 301 line for a line from Vietnam is not_china, 0.00 computed, and disagrees', () => {
     const l = vietnam.lines[vietnamAt];
     expect(l.section301).toMatchObject({ state: 'not_china', list: 'List 3', heading: '9903.88.03', rate: '25%', origin: 'Vietnam' });
-    expect(l.computed?.value).toBe('0.00');
+    expect(Number(l.computed?.value)).toBe(0);
     const json = JSON.stringify(l.computed);
     expect(json).toContain('"prov":"computed"');
     expect(json).toContain('List 3');
     expect(json).toContain('9903.88.03');
-    expect(l.stated?.value).toBe('14467.5');
+    expect(Number(l.stated?.value)).toBe(14467.5);
     expect(l.state).toBe('disagrees');
   });
 
   it('a Section 301 line for a line from China at the list rate is ok', () => {
     const l = china.lines[chinaAt];
     expect(l.section301).toMatchObject({ state: 'ok', list: 'List 3', heading: '9903.88.03', rate: '25%', origin: 'China' });
-    expect(l.computed?.value).toBe('14467.50');
+    expect(Number(l.computed?.value)).toBe(14467.5);
     expect(l.state).not.toBe('disagrees');
   });
 
   it('a Section 301 line at 7.5% for a List 3 line is rate, recomputed at 25%, and disagrees', () => {
     const l = rate.lines[rateAt];
     expect(l.section301).toMatchObject({ state: 'rate', list: 'List 3', heading: '9903.88.03', rate: '25%', origin: 'China' });
-    expect(l.computed?.value).toBe('14467.50');
-    expect(l.stated?.value).toBe('4340.25');
+    expect(Number(l.computed?.value)).toBe(14467.5);
+    expect(Number(l.stated?.value)).toBe(4340.25);
     expect(l.state).toBe('disagrees');
   });
 
@@ -208,7 +208,7 @@ describe('Section 301 lines are checked (R2, R3)', () => {
     const l = unlisted.lines[unlistedAt];
     expect(l.section301).toMatchObject({ state: 'not_listed', list: 'List 3', heading: '9903.88.03' });
     expect(String(l.section301.covered)).toContain('3924.10.40');
-    expect(l.computed?.value).toBe('0.00');
+    expect(Number(l.computed?.value)).toBe(0);
     expect(JSON.stringify(l.computed)).toContain('"prov":"computed"');
     expect(l.state).toBe('disagrees');
   });
@@ -294,7 +294,7 @@ describe('the reply letter states the Section 301 finding (R4)', () => {
     expect(line2.section301).toMatchObject({ state: 'not_china', list: 'List 3', heading: '9903.88.03', note: 'U.S. note 20(f)', origin: 'Vietnam' });
     expect(line2.state).toBe('disagrees');
     expect(Number(line2.stated?.value)).toBe(24100);
-    expect(line2.computed?.value).toBe('0.00');
+    expect(Number(line2.computed?.value)).toBe(0);
   });
 
   it('the paragraphs hold the not_china sentence with Vietnam (R4.3)', () => {
@@ -305,7 +305,9 @@ describe('the reply letter states the Section 301 finding (R4)', () => {
     const rest = p.slice(p.indexOf(head) + head.length);
     expect(rest).toContain(', an overcharge of ');
     // the figures are placed with fig(...), from the line's own records
-    expect(d.figures.find((f: any) => f.id === 'line2.computed')).toMatchObject({ value: '0.00', prov: 'computed' });
+    const computed2 = d.figures.find((f: any) => f.id === 'line2.computed');
+    expect(computed2).toMatchObject({ prov: 'computed' });
+    expect(Number(computed2?.value)).toBe(0);
     expect(d.figures.find((f: any) => f.id === 'line2.difference')).toBeDefined();
     expect(Number(d.figures.find((f: any) => f.id === 'line2.stated')?.value)).toBe(24100);
   });

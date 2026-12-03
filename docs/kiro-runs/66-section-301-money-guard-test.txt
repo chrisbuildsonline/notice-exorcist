@@ -1,0 +1,20 @@
+[tool] Reading section301.test.ts:1, no-raw-money.test.ts:1
+[tool] status: Completed
+[tool] status: Failed
+[tool] Editing section301.test.ts
+[tool] Editing section301.test.ts
+[tool] Editing section301.test.ts
+[tool] Editing section301.test.ts
+[tool] Editing section301.test.ts
+[tool] Editing section301.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run section301.test
+[tool] status: Completed
+In apps/web/lib/section301.test.ts, the 0.00, 14467.50, 14467.5 and 4340.25 checks now compare amounts with Number(...) instead of text. The prov: 'computed' check on the line2.computed figure is still there, and nothing else in any case changed.
+`bunx vitest run section301.test` passed all 24 tests.
+I did not run apps/web/no-raw-money.test.ts, and it will keep failing until the toFixed(2) is removed from apps/web/lib/assess.ts, which is app code outside this change.
