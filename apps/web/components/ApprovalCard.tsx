@@ -158,7 +158,7 @@ export function ExportPill({ approved, exporting, exported = null, onExport, var
 }
 
 /** The side card: what is being approved, the checkbox-card, and how the draft was written. */
-export function ApprovalCard({ draft, check }: { draft: DraftView; check: Omit<CheckProps, 'draft' | 'variant'> }) {
+export function ApprovalCard({ draft, check, showCheck = true }: { draft: DraftView; check: Omit<CheckProps, 'draft' | 'variant'>; showCheck?: boolean }) {
   return (
     <section aria-label="Approve" className="rounded-lg bg-surface p-5 shadow-raised md:p-6">
       <p className="text-label uppercase text-text-muted">Approve</p>
@@ -186,7 +186,8 @@ export function ApprovalCard({ draft, check }: { draft: DraftView; check: Omit<C
           </div>
         ))}
       </dl>
-      <ApprovalCheck {...check} draft={draft} variant="card" className="mt-4 max-md:hidden" />
+      {/* one approval box in the page: on a phone it lives in the sticky bar instead (DraftWorkspace) */}
+      {showCheck ? <ApprovalCheck {...check} draft={draft} variant="card" className="mt-4 max-md:hidden" /> : null}
       <p className="mt-3 text-caption text-text-muted">Ticking approves this text only. Any edit clears the approval, and nothing is sent or filed.</p>
 
       <section className="mt-8">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { DraftView } from '../lib/draft';
 import { type Ritual, type RitualRun, runRitual } from '../lib/ritual';
 import { ritualCues, scheduleCues, sound } from '../lib/sound';
@@ -18,6 +18,15 @@ const CLEARED = { text: 'Approval cleared', detail: 'You edited the draft. Read 
 
 /** The filename the server names in Content-Disposition. */
 const filenameOf = (res: Response) => /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'notice-reply.pdf';
+
+const PHONE = '(max-width: 767px)';
+function onPhoneChange(onChange: () => void) {
+  const mq = window.matchMedia(PHONE);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+}
+/** Under 768 px; follows resizing. The server renders the desktop layout, whose approval box sits in the side card. */
+const usePhone = () => useSyncExternalStore(onPhoneChange, () => window.matchMedia(PHONE).matches, () => false);
 
 /**
  * The Exorcise screen below the back link: the title and draft state with the one primary pill (`Export PDF`),
@@ -66,6 +75,7 @@ export function DraftWorkspace({
 
   // F22 (DESIGN.md 3.3): the ritual on the notice after an accepted approval. `done` when it is not playing.
   const reduced = useReducedMotion();
+  const phone = usePhone();
   const [run, setRun] = useState<RitualRun>('done');
   const cancelRun = useRef<() => void>(() => {});
   // F28: the ritual's sounds, timed from the same constants. sound.cue does nothing while sound is off.
@@ -269,7 +279,7 @@ export function DraftWorkspace({
           <DraftEditor draft={draft} onSaved={onSaved} onSaving={onSaving} onEdit={onEdit} after={toastAt === null ? undefined : { index: toastAt, node: toastNode }} />
         </div>
         <aside aria-label="About this draft" className="lg:sticky lg:top-6 lg:col-span-4">
-          <ApprovalCard draft={draft} check={check} />
+          <ApprovalCard draft={draft} check={check} showCheck={!phone} />
         </aside>
       </div>
 
@@ -277,7 +287,7 @@ export function DraftWorkspace({
         data-testid="thumb-bar"
         className={`fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-canvas from-85% to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden ${approved && run !== 'done' ? 'invisible' : ''}`}
       >
-        {draftSeen || approved ? (
+        {!phone ? null : draftSeen || approved ? (
           <ApprovalCheck {...check} draft={draft} variant="bar" />
         ) : (
           <button
