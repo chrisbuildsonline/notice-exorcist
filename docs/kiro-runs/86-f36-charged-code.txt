@@ -1,0 +1,53 @@
+[tool] Searching for 'R6|^## |^### ' in origin-dispute
+[tool] Searching for 'R6' in origin-dispute.test.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading requirements.md:1, tasks.md:31, origin-dispute.test.tsx:196-285
+[tool] status: Completed
+[tool] Searching for '^## 6|charged' in design.md
+[tool] Searching for 'section301|Section301|origin_unknown|covered|listOf' in assess.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading assess.ts:39-54, design.md:43-52
+[tool] Searching for ''missing'|'origin_unknown'|covers|cover' in assess.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'missing|origin_unknown|coveredBy|s301Of|section301 =|sect...' in assess.ts
+[tool] status: Completed
+[tool] Reading assess.ts:371-430
+[tool] status: Completed
+[tool] Searching for '\bn\.value' in assess.ts
+[tool] status: Completed
+[tool] Editing assess.ts
+[tool] status: Completed
+[tool] Editing assess.ts
+[tool] status: Completed
+[tool] Editing assess.ts
+[tool] Editing assess.ts
+[tool] Editing assess.ts
+[tool] Searching for 'missing|origin_unknown' in explain.ts
+[tool] Searching for 'origin_unknown|no 301 duty|missing|EXCLUSIONS|function ch...' in LinePanel.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing explain.ts
+[tool] Reading LinePanel.tsx:206-245
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing LinePanel.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run section301.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+R6 is in, and `origin-dispute.test` (11/11) and `bun run typecheck` pass, but `section301.test` still has 1 failure.
+- `assess.ts`: a product line covered by a 9903.88 line now gets `section301` state `charged`, with `chargedOn` set to the covering line's printed number. The list details come from that covering line, and the product line's duty and state stay the same.
+- `explain.ts` gives `charged` lines the same text as `missing`. `LinePanel.tsx` adds the sentence `Its Section 301 duty is charged on line {n} ({heading}).`, so "this line has no 301 duty" now appears only on lines with no `section301`.
+- The failing test is `section301.test.ts` › "a covered line from Vietnam has no section301", which expects `undefined` but now gets `charged`. Task 6 already lists this test as one a human must change to expect `charged`, so I left it alone.
+- I ticked task 7 because the test it names passes; task 6 stays open for that `section301.test.ts` change.

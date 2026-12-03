@@ -229,6 +229,9 @@ function section301Sentence(s: Section301 | null, chapter99: boolean): string {
       return `${name} lists this code at ${s.rate} for products of China, but the notice charges none.`;
     case 'origin_unknown':
       return `Origin unknown: ${name} lists this code at ${s.rate} for products of China, and the notice prints no origin, so Section 301 may apply.`;
+    case 'charged':
+      // F36 R6.5
+      return `Its Section 301 duty is charged on line ${s.chargedOn} (${s.heading}).`;
   }
 }
 

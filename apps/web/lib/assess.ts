@@ -39,7 +39,7 @@ export type RateCheck = {
 
 /** F35 R2.3: the Section 301 check of a 9903.88 line, or the missing finding on a product line (R2.10). */
 export type Section301 = {
-  state: 'not_china' | 'not_listed' | 'rate' | 'ok' | 'missing' | 'origin_unknown';
+  state: 'not_china' | 'not_listed' | 'rate' | 'ok' | 'missing' | 'origin_unknown' | 'charged';
   list: string;
   heading: string;
   rate: string;
@@ -47,6 +47,8 @@ export type Section301 = {
   edition: string;
   origin: string | null;
   covered: string | null;
+  /** F36 R6.1: on a charged product line, the printed line number of the 9903.88 line that covers it. */
+  chargedOn?: string;
 };
 
 /** A field the reader was unsure of (low confidence or an honesty rule). The user confirms or corrects it. */
@@ -373,6 +375,8 @@ export function assess(r: ExtractOk): Assessment {
       return at >= 0 ? at : Number(m[1]) - 1 < n.lines.length ? Number(m[1]) - 1 : -1;
     };
     const coveredBy301 = new Set<number>();
+    // F36 R6.2: the covering 9903.88 line's finding and printed line number, by covered line index.
+    const chargedBy = new Map<number, { info: Section301; n: string }>();
     n.lines.forEach((l, i) => {
       const value = stated(l.value);
       const confirm = flagsAt(['value', 'quantity', 'unit', 'rateText', 'dutyStated'].map((k) => `lines[${i}].${k}`));
@@ -399,6 +403,7 @@ export function assess(r: ExtractOk): Assessment {
       if (l.rateText.value !== null) line.printedRate = { value: l.rateText.value, prov: 'stated', source: l.rateText.prov.source };
       if (checked) line.rateCheck = checked.check;
       if (s301) line.section301 = s301.info;
+      if (s301 && ci >= 0 && !chargedBy.has(ci)) chargedBy.set(ci, { info: s301.info, n: String(l.n.value ?? i + 1) });
       if (use && line.computed) line.computed = { ...line.computed, rate: { value: use.rate.raw, prov: 'tariff', source: use.source } };
       // F36 R5.3 to R5.5: a duty-free line's trail says why no duty is due.
       if (line.calc && line.calc.formulaId === 'line.free') {
@@ -419,7 +424,15 @@ export function assess(r: ExtractOk): Assessment {
     n.lines.forEach((l, i) => {
       const line = items[i]?.line;
       const hts = l.hts.value;
-      if (!line || !hts || is301(hts) || coveredBy301.has(i)) return;
+      if (!line || !hts || is301(hts)) return;
+      // F36 R6.2: a line whose 301 duty is on a 9903.88 line says where. A finding only: duty and state are unchanged.
+      const by = chargedBy.get(i);
+      if (by) {
+        const s = by.info;
+        line.section301 = { state: 'charged', list: s.list, heading: s.heading, rate: s.rate, note: s.note, edition: s.edition, origin: originOf(l.description.value ?? ''), covered: hts, chargedOn: by.n };
+        return;
+      }
+      if (coveredBy301.has(i)) return;
       const origin = originOf(l.description.value ?? '');
       // F36 R1.2: a listed line that prints no origin is origin unknown. Its duty and state are unchanged.
       const entry = isChina(origin) || origin === null ? listOf(hts) : null;

@@ -38,7 +38,7 @@ All tests are in one file, `apps/web/lib/origin-dispute.test.tsx`. It files the 
   - For R6: in `apps/web/lib/section301.test.ts`, the case `a covered line from Vietnam has no section301` expects the `charged` state instead.
   - Then run `bun run test`, `bun run typecheck` and `bun run e2e`, all green.
   - Test: none.
-- [ ] 7. [integration] A product line whose 301 duty is on a 9903.88 line says where it is charged.
+- [x] 7. [integration] A product line whose 301 duty is on a 9903.88 line says where it is charged.
   - Test first: more cases in `apps/web/lib/origin-dispute.test.tsx`. On `specimen-5-form29-301`, line 1 has `section301` state `charged`, List 3, heading `9903.88.03`, `covered` its own hts and `chargedOn` 2; line 3 has List 4A, heading `9903.88.15` and `chargedOn` 4. Their duty and state are as before, and `explainLine` gives each the text a `missing` line gets. Their checked sentences are the rate-check sentence, then the exact R6.5 sentence, then the exclusions sentence once, and neither holds `this line has no 301 duty`.
   - Then change `apps/web/lib/assess.ts`, `apps/web/lib/explain.ts` and `apps/web/components/LinePanel.tsx` (design 6).
   - Covers R6.1 to R6.6.

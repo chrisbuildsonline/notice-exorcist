@@ -19,8 +19,8 @@ export function explainLine(l: AssessedLine): string {
       : `Duty-engine cannot check this kind of charge, so it is shown exactly as printed and counted as stated.`,
   }[l.state];
   const s = l.section301;
-  // F36 R1.4: origin_unknown gets the same text as missing.
-  if (s && s.state !== 'missing' && s.state !== 'origin_unknown') {
+  // F36 R1.4, R6.4: origin_unknown and charged get the same text as missing.
+  if (s && s.state !== 'missing' && s.state !== 'origin_unknown' && s.state !== 'charged') {
     // R5: the Section 301 finding, with the list and heading as sourced strings.
     const on = `Section 301 ${s.list} (heading ${s.heading})`;
     const tail = 'The notice figure stays as printed, with the recomputed one beside it.';
