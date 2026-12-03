@@ -152,6 +152,30 @@ After run 29 timed out, the prompts got shorter and name the few files to read.
 | [52](52-rate-check-panel-append.txt) | same, prompt 52 | Cut smaller: Kiro appends the sentence helper; the test passes. |
 | [53](53-rate-check-panel-render.txt) | `kiro-cli chat --no-interactive --agent notice-builder --model claude-sonnet-5.5 "$(cat …/53-rate-check-panel-render.txt)"` | Kiro inserts the sentence into the panel. No Claude Code code fix in F34. |
 
+## Runs of 2026-12-03: F35 Section 301
+
+Before these runs, Claude Code copied Lists 1, 2, 3 and 4A (headings 9903.88.01, .02, .03 and .15, with their rates and 10,003 subheadings) from HTS chapter 99, U.S. note 20, into `packages/tariff-data/data/section301.json`; the sources are in that folder's `SOURCES.md`.
+
+| Run | Command | What it shows |
+|---|---|---|
+| [54](54-agents-for-f35.txt) | `kiro-cli chat --no-interactive --model claude-sonnet-5.5 --trust-tools=fs_read,fs_write "$(cat docs/kiro-runs/prompts/54-agents-for-f35.txt)"` | Kiro points both agents at F35. |
+| [55](55-section-301-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/55-section-301-spec.txt)"` | F35 spec: lookups, the check of each 9903.88 line by origin, list and rate, and the sentence that says what was checked. |
+| [56](56-section-301-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/56-section-301-tests.txt)"` | F35: one test file, failing first. |
+| [57](57-section-301-module.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/57-section-301-module.txt)"` | `section301.ts`, the list lookups; task 1 passes. |
+| [58](58-section-301-assess.txt) | same, prompt 58 | The assessment: its edits fail and nothing changes. |
+| [59](59-section-301-panel.txt) | same, prompt 59 | The line panel: its edits fail too. |
+| [60](60-section-301-assess-retry.txt) | same, prompt 60 | Cut smaller, one edit per call: the 301 check in `assess.ts`; the R2 tests pass. |
+| [61](61-section-301-panel-retry.txt) | same, prompt 61 | The line panel's Section 301 sentence; tasks 2 and 3 pass. |
+| [62](62-agents-for-f35-letter.txt) | as run 54, prompt 62 | Kiro lets the builder write the reply letter. |
+| [63](63-section-301-letter-spec.txt) | as run 55, prompt 63 | R4, the letter's Section 301 sentence and citation, and its failing test. |
+| [64](64-section-301-letter-code.txt) | as run 57, prompt 64 | The letter states the finding and cites the list and heading; task 5 passes. |
+| [65](65-agents-for-f35-money-guard.txt) | as run 54, prompt 65 | Kiro lets the builder back into `assess.ts` for one fix. |
+| [66](66-section-301-money-guard-test.txt) | as run 55, prompt 66 | Kiro's test compares amounts, not text, so the app needs no `toFixed(2)`. |
+| [67](67-section-301-money-guard-code.txt) | as run 57, prompt 67 | Kiro removes its `toFixed(2)`, which the money guard refused. |
+| [68](68-agents-for-f35-explain.txt) | as run 54, prompt 68 | Kiro lets the builder write the plain-English line note. |
+| [69](69-section-301-explain-spec.txt) | as run 55, prompt 69 | R5: the line note says why a 301 duty is or is not due, and its failing test. |
+| [70](70-section-301-explain-code.txt) | as run 57, prompt 70 | The line note for each Section 301 state; task 6 passes. No Claude Code code fix in F35. |
+
 ## What this folder does not show
 
 It shows that Kiro ran these commands in this repo and what they printed. It does not show that every file came from Kiro (`bun scripts/who-built-what.ts` counts who wrote each line), and it holds no record of the earlier sessions (F1 to F26), which Claude Code built from Kiro's specs.

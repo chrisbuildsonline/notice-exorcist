@@ -22,7 +22,7 @@ describe('README matches the build (F20 R4)', () => {
   const specs = globSync('.kiro/specs/*/tasks.md', { cwd: root }).map((f) => f.split(/[\\/]/).at(-2)!).sort();
   const tasks = specs.map((s) => read(`.kiro/specs/${s}/tasks.md`));
   const count = (re: RegExp) => tasks.reduce((n, t) => n + (t.match(re)?.length ?? 0), 0);
-  const NUMBER = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one'];
+  const NUMBER = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two'];
 
   it('states the real number of ticked and open tasks in .kiro/specs/*/tasks.md', () => {
     const ticked = count(/^\s*- \[x\]/gm);
@@ -62,11 +62,11 @@ describe('docs/DEVPOST.md', () => {
   });
 
   it('quotes the eval figures that RESULTS.md holds, as in-sample', () => {
-    expect(results).toContain('95% (286 of 301 fields)');
-    expect(results).toContain('60% (9 of 15)');
-    expect(devpost).toContain('95%');
-    expect(devpost).toContain('286 of 301');
-    expect(devpost).toContain('9 of the 15');
+    expect(results).toContain('94.6% (334 of 353 fields)');
+    expect(results).toContain('47.4% (9 of 19)');
+    expect(devpost).toContain('94.6%');
+    expect(devpost).toContain('334 of 353');
+    expect(devpost).toContain('9 of the 19');
     expect(devpost).toMatch(/in-sample/i);
   });
 
