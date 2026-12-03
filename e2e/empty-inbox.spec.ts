@@ -148,3 +148,15 @@ test('removing the last notice returns to the empty state without an error', asy
   expect(await inkPills(page)).toEqual(['Try a specimen']);
   expect(errors).toEqual([]);
 });
+
+test('at 390 the landing never scrolls sideways while the border beam travels round the call-to-action card', async ({ page }) => {
+  emptyStore();
+  await page.setViewportSize(phone);
+  await page.goto('/');
+  await expect(page.getByTestId('border-beam')).toBeAttached();
+  // the beam's square went 4 to 10 px past a 390 px page as it rounded the card's right edge (juror 8)
+  for (let i = 0; i < 16; i++) {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.waitForTimeout(250);
+  }
+});

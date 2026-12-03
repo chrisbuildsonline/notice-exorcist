@@ -184,8 +184,9 @@ test('approving the reply lights the room; unticking brings the séance back', a
   expect(await css(page, '[data-testid=draft-block]', 'color')).toBe(SEANCE_INK);
   const cite = page.locator('[data-token^="cite:"]').first();
   expect(await cite.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(SEANCE_CHIP);
-  const fig = page.locator('[data-token^="fig:"] button').first();
-  expect(await fig.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual([SEANCE_MUTED, SEANCE_SECONDARY]);
+  // a letter figure is its amount alone (F36 R4), in the paragraph's séance ink
+  const fig = page.locator('[data-token^="fig:"]').first();
+  expect(await fig.evaluate((el) => getComputedStyle(el).color)).toBe(SEANCE_INK);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await shot(page, 'exorcise-draft-1440');
   await scanScreen(page, 'seance-exorcise');

@@ -77,11 +77,12 @@ for (const [suffix, size] of [
 }
 
 test('README shots at 1440: the calculation drawer and the Exorcise draft', async ({ page }) => {
-  await open(page, noticePath, desktop);
+  // line 1, the towels: the panel opens on the disagreeing MPF row unless a line is chosen
+  await open(page, `${noticePath}?line=1`, desktop);
   await page.getByRole('complementary', { name: 'Line details' }).getByRole('button', { name: 'See the math' }).click();
   const dialog = page.getByRole('dialog', { name: 'How line 1 was computed' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByTestId('formula')).toContainText('$442.98');
+  await expect(dialog.getByTestId('formula')).toContainText('$10,336.20');
   await expectSeance(page, 'dialog[open] [data-testid=calc-panel]');
   // an overlay on the viewport: shot at 1440×900, as the user sees it
   await page.screenshot({ path: `${OUT}/drawer.png`, animations: 'disabled' });

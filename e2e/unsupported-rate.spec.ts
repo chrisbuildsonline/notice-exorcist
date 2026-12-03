@@ -114,8 +114,8 @@ for (const [vp, size] of [
     await expect(note).toContainText(line3.label);
     await expect(note).toContainText('duty-engine cannot check its rate');
     expect(await note.textContent()).not.toMatch(/\$/);
-    // the draft itself makes no claim about line 3
-    await expect(page.getByRole('textbox', { name: /^Paragraph / }).filter({ hasText: /Line 3/ })).toHaveCount(0);
+    // the draft itself makes no claim about line 3: only the total names it, as taken as printed (F33 R2.4)
+    await expect(page.getByRole('textbox', { name: /^Paragraph / }).filter({ hasText: /Line 3/ }).filter({ hasNotText: /taken as printed/ })).toHaveCount(0);
     await shot(page, `unsupported-exorcise-${vp}`);
     expect(errors).toEqual([]);
   });

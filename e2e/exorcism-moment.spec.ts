@@ -132,7 +132,7 @@ test('untick mid-ritual brings the séance back; the next tick replays it; a rel
   await expect(seals(page)).toHaveCount(await disagreeing(page, noticePath));
   expect(await inSeance(page)).toBe(false);
 
-  const p1 = page.getByRole('textbox', { name: 'Paragraph 1' });
+  const p1 = page.getByRole('textbox', { name: 'Paragraph 1', exact: true });
   await p1.click();
   await page.keyboard.press('End');
   await page.keyboard.type(' ');

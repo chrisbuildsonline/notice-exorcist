@@ -88,7 +88,7 @@ test('a tick while an edit is saving waits for the save and approves the saved t
     if (route.request().method() === 'PUT') await new Promise((r) => setTimeout(r, 600));
     await route.continue();
   });
-  const first = page.getByRole('textbox', { name: 'Paragraph 1' });
+  const first = page.getByRole('textbox', { name: 'Paragraph 1', exact: true });
   await first.click();
   await page.keyboard.press('End');
   await page.keyboard.type(' Thank you.');
@@ -108,7 +108,7 @@ test('an older error toast goes once the approval lands', async ({ page, browser
   await box(page).check();
   await expect(page.getByTestId('draft-state')).toHaveText('✓Approved');
   // an edit clears the approval and says so; the toast stays until something newer answers it
-  const first = page.getByRole('textbox', { name: 'Paragraph 1' });
+  const first = page.getByRole('textbox', { name: 'Paragraph 1', exact: true });
   await first.click();
   await page.keyboard.press('End');
   await page.keyboard.type(' Thanks.');
@@ -151,8 +151,10 @@ test('the Inbox says what it does, labels its figure as the recomputed total, an
   await expect(page.getByTestId('inbox-hero')).toHaveText(
     'Forward or upload a customs notice. Every duty and fee is recomputed in code, and every reply is a cited draft you approve.',
   );
-  await expect(page.getByRole('group', { name: 'Recomputed duty and fees' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Recomputed duty and fees' }).getByRole('button', { name: /^computed:/ })).toBeVisible();
+  // the label is 'Overcharge found' once an earlier spec's overcharging specimen sits in this shared inbox
+  const total = page.getByRole('group', { name: /^(Recomputed duty and fees|Overcharge found)$/ });
+  await expect(total).toBeVisible();
+  await expect(total.getByRole('button', { name: /^computed:/ })).toBeVisible();
   await expect.poll(async () => (await page.reload(), await page.getByText(/^recomputed across \d+ notices: /).innerText()), { timeout: 15_000 }).toMatch(/· \d+ couldn’t read$/);
   const caption = await page.getByText(/^recomputed across \d+ notices: /).innerText();
   const haunted = Number(/(\d+) haunted/.exec(caption)?.[1] ?? 0);

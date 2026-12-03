@@ -27,18 +27,14 @@ for (const [vp, size] of [
 
     const panel = page.getByRole('complementary', { name: 'Line details' });
     await expect(panel.getByRole('heading', { name: 'Line 1' })).toBeVisible();
-    // one chip beside each list: HTS candidates, then CROSS rulings
+    // one chip, beside the HTS candidates, said once to sighted readers and screen readers alike (F31 R5)
     const chips = panel.getByTestId('source-chip');
-    await expect(chips).toHaveCount(2);
-    for (const [i, what] of ['HTS candidates', 'CROSS rulings'].entries()) {
-      const c = chips.nth(i);
-      await c.scrollIntoViewIfNeeded();
-      await expect(c).toBeVisible();
-      await expect(c).toHaveAttribute('data-via', 'tariff-mcp');
-      await expect(c.locator('[aria-hidden="true"]')).toHaveText('via tariff-mcp');
-      await expect(c.locator('.sr-only')).toHaveText(`${what} looked up via tariff-mcp`);
-    }
+    await expect(chips).toHaveCount(1);
     const chip = chips.first();
+    await chip.scrollIntoViewIfNeeded();
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveAttribute('data-via', 'tariff-mcp');
+    await expect(chip).toHaveText('via tariff-mcp');
     await chip.scrollIntoViewIfNeeded();
     // what the server answered is on screen under it
     await expect(panel.getByTestId('hts-candidate').first()).toContainText('6302.91.00');
