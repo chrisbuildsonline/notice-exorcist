@@ -192,7 +192,11 @@ Before these runs, Claude Code copied Lists 1, 2, 3 and 4A (headings 9903.88.01,
 | [80](80-origin-dispute-r2-rate.txt) | as run 74, prompt 80 | An origin-unknown line keeps its rate-check sentence. |
 | [81](81-origin-dispute-letter-font.txt) | as run 74, prompt 81 | Letter figures read in the letter's font, not a code font. |
 | [82](82-agents-for-f36-old-tests.txt) | as run 71, prompt 82 | Kiro lets the specs agent update its own F34 and F35 tests. |
-| [83](83-f36-old-tests.txt) | as run 73, prompt 83 | Kiro's `section301` and `rate-check` tests follow F36 (origin unknown; the short sentence on a 9903.88 line). No Claude Code code fix in F36. |
+| [83](83-f36-old-tests.txt) | as run 73, prompt 83 | Kiro's `section301` and `rate-check` tests follow F36 (origin unknown; the short sentence on a 9903.88 line). |
+| [84](84-agents-for-f36-charged.txt) | as run 71, prompt 84 | Kiro points both agents at R6, the line whose 301 duty is charged on another line. |
+| [85](85-f36-charged-spec.txt) | as run 72, prompt 85 | R6 spec and its failing test; it declines to edit its older test unasked. |
+| [86](86-f36-charged-code.txt) | as run 74, prompt 86 | A product line says "Its Section 301 duty is charged on line 2 (9903.88.03)"; task 7 passes. |
+| [87](87-f36-charged-old-test.txt) | as run 73, prompt 87 | Kiro's `section301` test expects the charged state on a covered line. No Claude Code code fix in F36. |
 
 ## What this folder does not show
 
