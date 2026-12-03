@@ -1,0 +1,19 @@
+[tool] Reading requirements.md:1, tasks.md:1, rate-check.test.ts:1
+[tool] status: Completed
+[tool] Creating section301.test.ts
+[tool] Running: bunx vitest run section301.test
+[tool] status: Completed
+[tool] status: Completed
+I wrote `apps/web/lib/section301.test.ts` and ran `bunx vitest run section301.test`. It fails like this:
+
+1. The suite fails to load with `Cannot find module './section301'`, at the import on line 8 of the test.
+2. So 0 tests ran: Test Files 1 failed (1), Tests: no tests.
+3. Once the builder adds `apps/web/lib/section301.ts`, the R1 lookup cases (`listOf`, `listByHeading`, `originOf`, the edition export) can run.
+4. The R2 cases will still fail until `assess.ts` sets `section301` on the lines; there are five states: `not_china`, `ok`, `rate`, `not_listed` and `missing`.
+5. The R3 cases will still fail until `checkedSentence` in `LinePanel.tsx` ends with the Section 301 sentence and then the exclusions sentence once.
+
+I had to guess a few things the builder should check against design.md, which I did not read:
+- The edition is exported as `edition` or `EDITION`; the test accepts either.
+- `covered` holds the covered line's HTS code.
+- Line fields are found by the key patterns `/desc/i`, `/hts/i`, `/rate/i` and `/duty/i`.
+- Line 2's value is $57,870, inferred from $11,574.00 being 20% of it, so 25% gives a stated '14467.5' and a computed '14467.50'.
