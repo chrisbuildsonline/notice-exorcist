@@ -29,19 +29,18 @@ export function StakeHero({ stake }: { stake: SpecimenStake }) {
   const doc = invoice ? 'invoice' : 'notice';
   // F30: say exactly what was recomputed, and what was not
   const edition = l.rateCheck?.edition ?? l.section301?.edition ?? null;
-  // F35: Section 301 is checked by code and printed origin against Lists 1, 2, 3 and 4A; what is left is named
-  const left = '301 exclusions, the 2024 increases (9903.91), AD/CVD and other Chapter 99 duties are not checked.';
+  // One line (juror 8): what was checked and what was not; the line panel and the README give the detail
   const covers = invoice
-    ? `Recomputed from the line duties at the rates printed on the invoice and the MPF for an informal entry from the ${fee!.fiscalYear ?? ''} fee table; the courier’s own fees are taken as printed. Section 301 is checked where a line prints its origin or a 9903.88 heading. ${left}`
+    ? 'Checked: printed rates, the informal-entry MPF, Section 301. Not checked: courier fees, AD/CVD.'
     : edition
-      ? `Recomputed at each code's general rate in the USITC snapshot (${edition}), Section 301 by code and printed origin against Lists 1, 2, 3 and 4A (HTS chapter 99, U.S. note 20), and the MPF from the fee table. ${left}`
-      : `Recomputed from the line duties at the rates printed on the notice${fee?.fiscalYear ? ` and the ${fee.fee} from the ${fee.fiscalYear} fee table` : ''}. Section 301 is checked where a line prints its origin or a 9903.88 heading. ${left}`;
+      ? 'Checked: tariff rates, Section 301 Lists 1–4A, CBP fees. Not checked: exclusions, AD/CVD.'
+      : 'Checked: printed rates, CBP fees, Section 301. Not checked: exclusions, AD/CVD.';
   const what =
     invoice && l.direction === 'over'
       ? `It charges a Merchandise Processing Fee of ${figureAmount(l.stated!)}${isFormalMinimum(l.stated!.value, fee!.fiscalYear) ? ', the formal-entry minimum,' : ''} on an informal entry; the ${fee!.fiscalYear ?? ''} fee table sets the informal-entry MPF at ${figureAmount(fee!.amount!)}${fee!.decision ? ` (${fee!.decision})` : ''}. `
       : fee && fee.maximum && l.direction === 'over'
         ? `It charges a ${l.label} of ${figureAmount(l.stated!)}, ${fee.rateText} of the entered value with no cap; the ${fee.fiscalYear ?? ''} fee table caps it at ${figureAmount(fee.maximum)}${fee.decision ? ` (${fee.decision})` : ''}. `
-        : s301 && s301.state !== 'ok' && s301.state !== 'missing'
+        : s301 && (s301.state === 'not_china' || s301.state === 'not_listed' || s301.state === 'rate')
           ? `${l.label.split(' · ')[0]} charges ${l.rateText} under heading ${s301.heading}, Section 301 ${s301.list}${
               s301.state === 'not_china'
                 ? `, on goods whose printed origin is ${s301.origin}. That heading applies only to products of China`

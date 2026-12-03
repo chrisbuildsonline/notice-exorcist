@@ -71,10 +71,7 @@ describe('R4: the stake names the courier invoice', () => {
     expect(t).not.toContain('CBP Form 29');
     expect(t).toMatch(/The invoice bills \$202\.32 .*stated/);
     expect(t).toMatch(/Recomputed: \$170\.51 .*computed/);
-    expect(t).toMatch(/line duties at the rates printed/);
-    expect(t).toMatch(/MPF for an informal entry from the FY 2027 fee table/);
-    expect(t).toMatch(/courier’?'?s own fees are taken as printed/);
-    expect(t).toContain('Section 301 is checked where a line prints its origin or a 9903.88 heading. 301 exclusions, the 2024 increases (9903.91), AD/CVD and other Chapter 99 duties are not checked.');
+    expect(t).toContain('Checked: printed rates, the informal-entry MPF, Section 301. Not checked: courier fees, AD/CVD.');
     expect(t).toContain('$31.81');
     expect(t).toContain(
       'It charges a Merchandise Processing Fee of $34.58, the formal-entry minimum, on an informal entry; the FY 2027 fee table sets the informal-entry MPF at $2.77 (CBP Dec. 26-14).',
