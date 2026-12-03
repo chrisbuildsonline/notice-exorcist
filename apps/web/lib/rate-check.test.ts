@@ -12,7 +12,7 @@ import { generalRate, openTariff } from './tariff';
 
 const FORM29 = 'specimen-2-form29';
 const TAIL =
-  'Section 301 is checked against Lists 1, 2, 3 and 4A of HTS 2026 HTS Revision 23; this line has no 301 duty. Exclusions and the 2024 increases (9903.91) are not checked.';
+  'Section 301 is checked against Lists 1, 2, 3 and 4A of HTS 2026 Revision 23; this line has no 301 duty. Exclusions and the 2024 increases (9903.91) are not checked.';
 const OUTSIDE = '0101.21.00.10'; // chapter 01 is not in the snapshot
 
 /** The Form 29's recorded reading, as the store replays it (as in repeat-fee-total.test.ts). */
