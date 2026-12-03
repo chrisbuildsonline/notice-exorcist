@@ -134,12 +134,12 @@ The `.kiro/` folder holds the steering, specs, hooks and MCP config used to buil
 
 **Run transcripts** ([docs/kiro-runs/](docs/kiro-runs/)). The unedited output of every kiro-cli run we recorded, from 2026-11-30 on; the sessions before that (F1 to F26 and most specs) were not recorded. The first runs, from 2026-11-30: a chat in which Kiro calls `lookup_tariff` and `calculate_duty` on tariff-mcp (the JSON events hold the server's raw results), the run that wrote the `kiro-run-evidence` spec with only the file tools trusted, and the `engine-property-tests` hook command run by hand. The folder's README gives the date and exact command of each run, and `test/kiro-runs.test.ts` checks that the files are there and show the tool calls.
 
-**Who built what.** Lines in the repo by `git blame` at commit 79acdcb (2026-12-03), counted with `bun scripts/who-built-what.ts` (the script says how each line is placed; data snapshots, recordings and run transcripts are not counted):
+**Who built what.** Lines in the repo by `git blame` at commit febe3d1 (2026-12-03), counted with `bun scripts/who-built-what.ts` (the script says how each line is placed; data snapshots, recordings and run transcripts are not counted):
 
 | Who | Specs and steering | Code | Tests | Docs | Total | Share |
 |---|---:|---:|---:|---:|---:|---:|
-| Kiro (kiro-cli) | 6459 | 1947 | 5765 | 0 | 14171 | 32% |
-| Claude Code | 0 | 12285 | 16135 | 941 | 29361 | 67% |
+| Kiro (kiro-cli) | 6601 | 2021 | 6002 | 0 | 14624 | 33% |
+| Claude Code | 0 | 12274 | 16162 | 944 | 29380 | 66% |
 | Magic UI (installed, adapted) | 0 | 598 | 0 | 0 | 598 | 1% |
 | Human | 0 | 0 | 0 | 0 | 0 | 0% |
 
