@@ -43,13 +43,17 @@ export function TrySpecimen({ className, children, open = false }: { className: 
  * second pill, so the Inbox keeps one primary action and every specimen stays one click away, empty or not.
  */
 export function TryOther({ className = '', children }: { className?: string; children: string }) {
-  // one form, two submit buttons: the pressed button's name and value say which specimen to file
+  // one form, three submit buttons: the pressed button's name and value say which specimen to file
   const BUTTON = 'inline rounded-xs font-medium text-accent underline underline-offset-2';
   return (
     <form action="/api/specimens" method="post" className={`text-caption text-text-muted ${className}`}>
       <input type="hidden" name="reuse" value="1" />
       <input type="hidden" name="open" value="1" />
       {children}{' '}
+      <button type="submit" name="specimen" value="specimen-4-form29-rate" className={BUTTON}>
+        the wrong rate
+      </button>
+      ,{' '}
       <button type="submit" name="specimen" value="specimen-2-form29" className={BUTTON}>
         the MPF over its cap
       </button>{' '}

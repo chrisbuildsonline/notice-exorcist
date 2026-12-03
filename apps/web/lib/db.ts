@@ -17,7 +17,7 @@ export function repoRoot(from = process.cwd()): string {
 }
 
 /** Synthetic notices bundled with the repo, each with a recorded reading in packages/notice-extract/fixtures. */
-export const SPECIMENS = ['specimen-4-form29-rate', 'specimen-2-form29', 'specimen-3-courier', 'specimen-1-form28'].map((id) => ({
+export const SPECIMENS = ['specimen-5-form29-301', 'specimen-4-form29-rate', 'specimen-2-form29', 'specimen-3-courier', 'specimen-1-form28'].map((id) => ({
   id,
   filename: `${id}.pdf`,
   path: join(repoRoot(), 'fixtures', 'specimens', `${id}.pdf`),

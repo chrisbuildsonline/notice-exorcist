@@ -23,20 +23,32 @@ export function StakeHero({ stake }: { stake: SpecimenStake }) {
   const { totals: t, line: l } = stake;
   const less = t.direction === 'under';
   const fee = l.fee;
+  const s301 = l.section301;
   // F32: the stake carries no notice kind, so an informal-entry MPF line marks the courier invoice
   const invoice = !!fee?.amount;
   const doc = invoice ? 'invoice' : 'notice';
   // F30: say exactly what was recomputed, and what was not
+  const edition = l.rateCheck?.edition ?? l.section301?.edition ?? null;
+  // F35: Section 301 is checked by code and printed origin against Lists 1, 2, 3 and 4A; what is left is named
+  const left = '301 exclusions, the 2024 increases (9903.91), AD/CVD and other Chapter 99 duties are not checked.';
   const covers = invoice
-    ? `Recomputed from the line duties at the rates printed on the invoice and the MPF for an informal entry from the ${fee!.fiscalYear ?? ''} fee table; the courier’s own fees are taken as printed. Section 301, Chapter 99, AD/CVD and other additional duties are not checked.`
-    : l.rateCheck
-      ? `Recomputed at each code's general rate in the USITC snapshot (${l.rateCheck.edition ?? 'the bundled edition'}) and the MPF from the fee table. Section 301 and other Chapter 99 duties are not checked.`
-      : `Recomputed from the line duties at the rates printed on the notice${fee?.fiscalYear ? ` and the ${fee.fee} from the ${fee.fiscalYear} fee table` : ''}. Section 301, Chapter 99, AD/CVD and other additional duties are not checked.`;
+    ? `Recomputed from the line duties at the rates printed on the invoice and the MPF for an informal entry from the ${fee!.fiscalYear ?? ''} fee table; the courier’s own fees are taken as printed. Section 301 is checked where a line prints its origin or a 9903.88 heading. ${left}`
+    : edition
+      ? `Recomputed at each code's general rate in the USITC snapshot (${edition}), Section 301 by code and printed origin against Lists 1, 2, 3 and 4A (HTS chapter 99, U.S. note 20), and the MPF from the fee table. ${left}`
+      : `Recomputed from the line duties at the rates printed on the notice${fee?.fiscalYear ? ` and the ${fee.fee} from the ${fee.fiscalYear} fee table` : ''}. Section 301 is checked where a line prints its origin or a 9903.88 heading. ${left}`;
   const what =
     invoice && l.direction === 'over'
       ? `It charges a Merchandise Processing Fee of ${figureAmount(l.stated!)}${isFormalMinimum(l.stated!.value, fee!.fiscalYear) ? ', the formal-entry minimum,' : ''} on an informal entry; the ${fee!.fiscalYear ?? ''} fee table sets the informal-entry MPF at ${figureAmount(fee!.amount!)}${fee!.decision ? ` (${fee!.decision})` : ''}. `
       : fee && fee.maximum && l.direction === 'over'
         ? `It charges a ${l.label} of ${figureAmount(l.stated!)}, ${fee.rateText} of the entered value with no cap; the ${fee.fiscalYear ?? ''} fee table caps it at ${figureAmount(fee.maximum)}${fee.decision ? ` (${fee.decision})` : ''}. `
+        : s301 && s301.state !== 'ok' && s301.state !== 'missing'
+          ? `${l.label.split(' · ')[0]} charges ${l.rateText} under heading ${s301.heading}, Section 301 ${s301.list}${
+              s301.state === 'not_china'
+                ? `, on goods whose printed origin is ${s301.origin}. That heading applies only to products of China`
+                : s301.state === 'not_listed'
+                  ? `, on HTS ${s301.covered}, which is not on that list`
+                  : `; the list rate is ${s301.rate}`
+            }: ${figureAmount(l.stated!)} where ${s301.state === 'rate' ? 'the list rate gives' : 'what is due is'} ${figureAmount(l.computed!)}. `
         : l.rateCheck?.state === 'differs'
           ? `${l.label.split(' · ')[0]} is charged ${l.rateCheck.printed} under HTS ${l.rateCheck.code}, whose general rate is ${l.rateCheck.tariff}: ${figureAmount(l.stated!)} where the tariff gives ${figureAmount(l.computed!)}. `
           : `On line 1${l.description ? `, ${l.description.toLowerCase()}` : ''} at ${l.rateText}, it prints ${figureAmount(l.stated!)} where the rate gives ${figureAmount(l.computed!)}. `;
