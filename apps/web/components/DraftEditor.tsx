@@ -134,7 +134,7 @@ export function DraftEditor({
                         key={k}
                         data-token={`fig:${s.id}`}
                         contentEditable={false}
-                        className="mx-0.5 inline-block font-mono tabular-nums"
+                        className="mx-0.5 inline-block num"
                         title={f ? `${f.prov}: ${f.source}` : undefined}
                         aria-description={f ? `${f.prov}: ${f.source}` : undefined}
                       >

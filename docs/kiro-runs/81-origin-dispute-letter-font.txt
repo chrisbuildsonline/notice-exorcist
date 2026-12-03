@@ -1,0 +1,13 @@
+[tool] Reading DraftEditor.tsx:1, Figure.tsx:1
+[tool] status: Completed
+[tool] Editing DraftEditor.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bun run typecheck
+[tool] status: Completed
+In `DraftEditor.tsx`, letter figures now use `num` (the class `Figure` uses) instead of `font-mono tabular-nums`, so they read in the letter's own font.
+`bunx vitest run origin-dispute.test` passes, 9 of 9 tests.
+`bun run typecheck` passes; my first run started at the same time as the edit, so I ran it again after the edit and it passed again.
