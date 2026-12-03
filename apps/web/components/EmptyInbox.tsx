@@ -144,7 +144,8 @@ export function EmptyInbox({ preview, stake, previewTitle }: { preview: Assessme
     <div className="grid grid-cols-1 gap-10 pt-2 pb-6 lg:grid-cols-12 lg:gap-12 lg:pt-4">
       <div className="min-w-0 lg:col-span-7">
         {stake ? <StakeHero stake={stake} /> : null}
-        <div data-testid="cta-card" className="relative mt-8 rounded-lg bg-surface p-5 shadow-float md:p-6">
+        {/* overflow-hidden: the border beam's travelling square would otherwise widen a 390 px page by 4 to 10 px */}
+        <div data-testid="cta-card" className="relative mt-8 overflow-hidden rounded-lg bg-surface p-5 shadow-float md:p-6">
           <BorderBeam />
           <div className="flex items-start gap-4">
             <GhostGlyph size={44} />
