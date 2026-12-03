@@ -400,6 +400,19 @@ export function assess(r: ExtractOk): Assessment {
       if (checked) line.rateCheck = checked.check;
       if (s301) line.section301 = s301.info;
       if (use && line.computed) line.computed = { ...line.computed, rate: { value: use.rate.raw, prov: 'tariff', source: use.source } };
+      // F36 R5.3 to R5.5: a duty-free line's trail says why no duty is due.
+      if (line.calc && line.calc.formulaId === 'line.free') {
+        const s = line.section301;
+        const why =
+          s?.state === 'not_china'
+            ? `No Section 301 duty is due: heading ${s.heading} applies only to products of China, and these goods are printed as from ${s.origin}`
+            : s?.state === 'not_listed'
+              ? `No Section 301 duty is due: HTS ${s.covered} is not on Section 301 ${s.list}`
+              : !s && l.hts.value
+                ? `This line is duty-free under HTS ${l.hts.value}`
+                : null;
+        if (why) line.calc = { ...line.calc, formula: why };
+      }
     });
 
     // F35 R2.10: a China line on a list that no Section 301 line covers. A finding only: its duty is unchanged.

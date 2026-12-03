@@ -42,7 +42,8 @@ const LABELS: Record<string, string> = {
 const RATE_KEYS = ['percent', 'ratePercent', 'centsPerUnit', 'dollarsPerUnit'];
 
 const FORMULAS: Record<string, { formula: string; keys: Array<string | [string]> }> = {
-  'line.free': { formula: 'duty = entered value × rate (Free)', keys: [['enteredValue'], ' × 0'] },
+  // F36 R5.2: a duty-free line says so instead of showing × 0.
+  'line.free': { formula: 'This line is duty-free: its rate is Free', keys: ['no duty'] },
   'line.ad_valorem': { formula: 'duty = entered value × rate', keys: [['enteredValue'], ' × ', ['percent']] },
   'line.specific': { formula: 'duty = quantity × rate per unit', keys: [['quantity'], ' × ', ['perUnit']] },
   'line.compound': {

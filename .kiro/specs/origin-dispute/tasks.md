@@ -26,7 +26,7 @@ All tests are in one file, `apps/web/lib/origin-dispute.test.tsx`. It files the 
   - Test first: more cases in `apps/web/lib/origin-dispute.test.tsx`. `renderToStaticMarkup` of `DraftEditor` for the `specimen-5-form29-301` draft shows `$24,100.00` with no `(stated)` or `(computed)` in the letter body, and the token's title and accessible description name its provenance. `pdfHtml` shows the letter figures with no tag and keeps the tags in the calculation trail.
   - Then change `apps/web/components/DraftEditor.tsx` and `apps/web/lib/pdf.ts` (design 4).
   - Covers R4.1 to R4.3.
-- [ ] 5. [integration] Duty-free and no-301 lines say so in the trail.
+- [x] 5. [integration] Duty-free and no-301 lines say so in the trail.
   - Test first: more cases in `apps/web/lib/origin-dispute.test.tsx`. On `specimen-4-form29-rate`, line 3 (9403.60.80 at Free) has formula `This line is duty-free under HTS 9403.60.80`, and no trail text holds `× rate (Free)` or `× 0`. On `specimen-5-form29-301`, line 2's formula is the exact R5.4 text with `9903.88.03` and Vietnam.
   - Then change `apps/web/lib/calc.ts` and `apps/web/lib/assess.ts` (design 5).
   - Covers R5.1 to R5.5.
