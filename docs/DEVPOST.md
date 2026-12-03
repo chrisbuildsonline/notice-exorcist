@@ -20,12 +20,12 @@ All accuracy and duty results are in-sample: they come from the five bundled spe
 - **Property-based tests**: fast-check invariants on duty-engine: duties and fees are never negative, a total is the sum of its parts with no extra rounding, rounding is half-up to cents exactly once, the MPF stays within its minimum and maximum, ad valorem duty never falls as value rises, every output carries provenance, and supported rate text parses back to its values. No failure of theirs is on record; they guard those rules against regressions.
 - **Kiro powers**: not used.
 
-Who built what, counted by `git blame` at commit 76e2305 with `bun scripts/who-built-what.ts`:
+Who built what, counted by `git blame` at commit 79acdcb with `bun scripts/who-built-what.ts`:
 
 | Who | Specs and steering | Code | Tests | Docs | Total | Share |
 |---|---:|---:|---:|---:|---:|---:|
-| Kiro (kiro-cli) | 6297 | 1759 | 5412 | 0 | 13468 | 32% |
-| Claude Code | 0 | 11227 | 16026 | 883 | 28136 | 67% |
+| Kiro (kiro-cli) | 6459 | 1947 | 5765 | 0 | 14171 | 32% |
+| Claude Code | 0 | 12285 | 16135 | 941 | 29361 | 67% |
 | Magic UI (installed, adapted) | 0 | 598 | 0 | 0 | 598 | 1% |
 | Human | 0 | 0 | 0 | 0 | 0 | 0% |
 
