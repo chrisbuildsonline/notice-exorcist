@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T07:43:52.610Z",
+  "generatedAt": "2026-12-03T11:01:12.212Z",
   "model": "qwen2.5vl:7b",
   "threshold": 0.8,
   "inputs": [
@@ -244,22 +244,65 @@
       "needsConfirmation": 0,
       "guards": [],
       "wrong": []
+    },
+    {
+      "file": "specimen-5-form29-301.pdf",
+      "specimenId": "specimen-5-form29-301",
+      "sha256": "fec8e12dc84db777c51ed2115e676b3912c059250afa96e1427400c9d082f2e2",
+      "ok": true,
+      "schemaValid": true,
+      "kind": "cbp_form_29",
+      "matched": 48,
+      "total": 52,
+      "rate": 92.3,
+      "needsConfirmation": 0,
+      "guards": [],
+      "wrong": [
+        {
+          "path": "lines[2].quantity",
+          "expected": null,
+          "actual": "1",
+          "confidence": 1,
+          "flagged": false
+        },
+        {
+          "path": "lines[2].unit",
+          "expected": null,
+          "actual": "No.",
+          "confidence": 1,
+          "flagged": false
+        },
+        {
+          "path": "lines[4].quantity",
+          "expected": null,
+          "actual": "1",
+          "confidence": 1,
+          "flagged": false
+        },
+        {
+          "path": "lines[4].unit",
+          "expected": null,
+          "actual": "No.",
+          "confidence": 1,
+          "flagged": false
+        }
+      ]
     }
   ],
   "overall": {
-    "matched": 286,
-    "total": 301,
-    "rate": 95
+    "matched": 334,
+    "total": 353,
+    "rate": 94.6
   },
   "perField": {
     "actionType": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "courier": {
-      "matched": 5,
-      "total": 5,
+      "matched": 6,
+      "total": 6,
       "rate": 100
     },
     "courier.invoiceNumber": {
@@ -278,49 +321,49 @@
       "rate": 100
     },
     "dates.entry": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "dates.notice": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "dates.responseDeadline": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "entryNumber": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "fees[].kind": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "fees[].name": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "fees[].stated": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "importer.address": {
-      "matched": 5,
-      "total": 6,
-      "rate": 83.3
+      "matched": 6,
+      "total": 7,
+      "rate": 85.7
     },
     "importer.name": {
-      "matched": 5,
-      "total": 6,
-      "rate": 83.3
+      "matched": 6,
+      "total": 7,
+      "rate": 85.7
     },
     "informationRequested[]": {
       "matched": 5,
@@ -328,74 +371,74 @@
       "rate": 100
     },
     "kind": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "lines[].description": {
-      "matched": 22,
-      "total": 22,
+      "matched": 26,
+      "total": 26,
       "rate": 100
     },
     "lines[].dutyStated": {
-      "matched": 22,
-      "total": 22,
+      "matched": 26,
+      "total": 26,
       "rate": 100
     },
     "lines[].hts": {
-      "matched": 22,
-      "total": 22,
+      "matched": 26,
+      "total": 26,
       "rate": 100
     },
     "lines[].n": {
-      "matched": 22,
-      "total": 22,
+      "matched": 26,
+      "total": 26,
       "rate": 100
     },
     "lines[].quantity": {
-      "matched": 22,
-      "total": 22,
-      "rate": 100
+      "matched": 24,
+      "total": 26,
+      "rate": 92.3
     },
     "lines[].rateText": {
-      "matched": 22,
-      "total": 22,
+      "matched": 26,
+      "total": 26,
       "rate": 100
     },
     "lines[].unit": {
-      "matched": 22,
-      "total": 22,
-      "rate": 100
+      "matched": 24,
+      "total": 26,
+      "rate": 92.3
     },
     "lines[].value": {
-      "matched": 22,
-      "total": 22,
+      "matched": 26,
+      "total": 26,
       "rate": 100
     },
     "noticeType": {
-      "matched": 5,
-      "total": 6,
-      "rate": 83.3
+      "matched": 6,
+      "total": 7,
+      "rate": 85.7
     },
     "port": {
-      "matched": 6,
-      "total": 6,
+      "matched": 7,
+      "total": 7,
       "rate": 100
     },
     "statedTotals[].name": {
-      "matched": 11,
-      "total": 17,
-      "rate": 64.7
+      "matched": 14,
+      "total": 20,
+      "rate": 70
     },
     "statedTotals[].stated": {
-      "matched": 11,
-      "total": 17,
-      "rate": 64.7
+      "matched": 14,
+      "total": 20,
+      "rate": 70
     }
   },
   "flaggedWrong": {
     "flagged": 9,
-    "wrong": 15,
-    "rate": 60
+    "wrong": 19,
+    "rate": 47.4
   }
 }
