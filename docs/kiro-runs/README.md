@@ -176,6 +176,24 @@ Before these runs, Claude Code copied Lists 1, 2, 3 and 4A (headings 9903.88.01,
 | [69](69-section-301-explain-spec.txt) | as run 55, prompt 69 | R5: the line note says why a 301 duty is or is not due, and its failing test. |
 | [70](70-section-301-explain-code.txt) | as run 57, prompt 70 | The line note for each Section 301 state; task 6 passes. No Claude Code code fix in F35. |
 
+## Runs of 2026-12-03: F36 origin dispute and the letter
+
+| Run | Command | What it shows |
+|---|---|---|
+| [71](71-agents-for-f36.txt) | `kiro-cli chat --no-interactive --model claude-sonnet-5.5 --trust-tools=fs_read,fs_write "$(cat docs/kiro-runs/prompts/71-agents-for-f36.txt)"` | Kiro points both agents at F36. |
+| [72](72-origin-dispute-spec.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/72-origin-dispute-spec.txt)"` | F36 spec: origin unknown, the panel sentence, the origin dispute in the letter, a real sign-off, letter figures without tags, the duty-free trail. |
+| [73](73-origin-dispute-tests.txt) | `kiro-cli chat --no-interactive --agent notice-specs "$(cat …/73-origin-dispute-tests.txt)"` | F36: one test file, failing first. |
+| [74](74-origin-dispute-r1.txt) | `kiro-cli chat --no-interactive --agent notice-builder "$(cat …/74-origin-dispute-r1.txt)"` | R1: origin unknown in the assessment; it names the type errors in the test, which it cannot edit. |
+| [75](75-origin-dispute-r2.txt) | same, prompt 75 | R2: the line panel; it names a missing prop in the test. |
+| [76](76-origin-dispute-r3.txt) | same, prompt 76 | R3: the letter asks for the basis of an origin finding, signs off and lists the enclosures. |
+| [77](77-origin-dispute-r4.txt) | same, prompt 77 | R4: letter figures show the amount only, in the editor and the PDF. |
+| [78](78-origin-dispute-r5.txt) | same, prompt 78 | R5: a duty-free line's trail gives its reason. |
+| [79](79-origin-dispute-test-fix.txt) | as run 73, prompt 79 | Kiro fixes the three mistakes in its test, including one that dropped the rate sentence on an origin-unknown line. |
+| [80](80-origin-dispute-r2-rate.txt) | as run 74, prompt 80 | An origin-unknown line keeps its rate-check sentence. |
+| [81](81-origin-dispute-letter-font.txt) | as run 74, prompt 81 | Letter figures read in the letter's font, not a code font. |
+| [82](82-agents-for-f36-old-tests.txt) | as run 71, prompt 82 | Kiro lets the specs agent update its own F34 and F35 tests. |
+| [83](83-f36-old-tests.txt) | as run 73, prompt 83 | Kiro's `section301` and `rate-check` tests follow F36 (origin unknown; the short sentence on a 9903.88 line). No Claude Code code fix in F36. |
+
 ## What this folder does not show
 
 It shows that Kiro ran these commands in this repo and what they printed. It does not show that every file came from Kiro (`bun scripts/who-built-what.ts` counts who wrote each line), and it holds no record of the earlier sessions (F1 to F26), which Claude Code built from Kiro's specs.
