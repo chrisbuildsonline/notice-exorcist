@@ -1,0 +1,25 @@
+[tool] Reading tasks.md:1
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I wrote the F36 spec in `.kiro/specs/origin-dispute/`. I ran no command, and the only file I read was `section-301/tasks.md`.
+
+- **`requirements.md`** (40 lines): R1 to R5, split into numbered rules (R1.1 to R5.5). Each rule uses the exact wording from your brief.
+- **`design.md`** (55 lines): one section per requirement, the open cases, and the testing plan for `apps/web/lib/origin-dispute.test.tsx`.
+- **`tasks.md`** (39 lines): five `[integration]` tasks, one per requirement, all naming that test file. Task 6 is the `[manual]` task for the older tests whose text changes, the README and DEVPOST. All tasks are unticked.
+
+Your brief left one point open, and design.md lists it. R3.4 says "for line {n}" when a line is `not_china`. I took `{n}` to be the `not_china` 301 line, which is line 2 on `specimen-5-form29-301`. Line 1, the covered goods, may be what you meant, since that is where the origin evidence belongs. Design.md also notes two smaller open cases:
+- A notice with more than one `not_china` line gets one enclosures clause per line.
+- An `origin_unknown` line does not appear in the letter.
+
+You said to read no other file, so I could not check whether the earlier specs' `requirements.md` and `design.md` use the same layout. I numbered the rules the way `section-301/tasks.md` refers to them (R1.1 and so on).
+
+Files outside this agent's allowlist that will need changes:
+- **`README.md`**: "Twenty-two features" becomes twenty-three, and the task counts change. Task 6 lists this.
+- **Older tests**: tests that check the old Section 301 sentences, the letter's figure tags, the end of the draft or the `× rate (Free)` trail will need updating. Task 6 lists these too.
