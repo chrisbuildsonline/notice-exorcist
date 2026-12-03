@@ -2,14 +2,14 @@
 // original music bed. Every product shot is the live site (or NOTICE_URL), driven by Playwright inside a browser window
 // on the demo-styles stage (1080p, moving cursor, zoom onto what the voice is about), in a fresh browser profile, so
 // the visitor inbox starts empty and the landing leads with the stakes:
-// Try a specimen opens the wrong-rate Form 29 (line 2 charged 20% under HTS 4202.32.10.00), the line panel checks the
-// printed rate against the USITC snapshot, See the math, the HTS candidates via tariff-mcp, Exorcise and the drafted
-// reply with the compound rate in full, the approval (wax seal, the room turns light) and the PDF export, then the
-// second specimen (the MPF over its cap, from the Federal Register fee table).
+// Try a specimen opens the Section 301 Form 29 (China's 25% List 3 charged on Vietnam-origin backpacks), the line
+// panel names List 3 and the printed origin, Exorcise drafts the reply that asks for the basis of any origin finding
+// and ends with a sign-off, the approval (wax seal, the room turns light) and the PDF export, then a quick second
+// example (the wrong rate, checked against the USITC snapshot).
 // The hook and title slides use real screenshots of the live app, taken at the start of each run.
 // The Kiro scene is a terminal slide built from what is in the repo: .kiro/, the two agents' allowlists, run 07's
-// refusals, the F34 transcripts (runs 47 to 53), hooks.log, .kiro/settings/mcp.json and the who-built-what count,
-// read and checked at render time.
+// refusals, the F35 and F36 runs, hooks.log, .kiro/settings/mcp.json and the who-built-what count. Every number the
+// voice says about the repo is read from it at render time, and the run stops if the docs disagree.
 // Needs bun, the voice-clone venv, ffmpeg/ffprobe and Playwright's chromium. Run from the repo root:
 // bun run demo:video -> out/notice-exorcist-demo.mp4 (plus out/demo-narration.txt with the timings;
 // docs/demo-narration.txt keeps the words)
@@ -37,7 +37,7 @@ type Slide = {
 type Frame = { file: string; ms: number };
 type Cut = { from: number; to: number };
 const styles = async <T>(file: string) => (await import(join(STYLES, file))) as T;
-const { concatEdit } = await styles<{ concatEdit(o: { name: string; capture: string; cuts?: Cut[]; lines: { file: string; at: number }[]; music: string; output: string; onProgress?: (st: { state: string; fraction?: number }) => void }): Promise<{ project: string; file: string } | null> }>('concat.mjs');
+const { concatEdit } = await styles<{ concatEdit(o: { name: string; capture: string; cuts?: Cut[]; crf?: number; lines: { file: string; at: number }[]; music: string; output: string; onProgress?: (st: { state: string; fraction?: number }) => void }): Promise<{ project: string; file: string } | null> }>('concat.mjs');
 const { writeBed } = await styles<{ writeBed(file: string, seconds: number): string }>('music.mjs');
 const { loadPack, resolveStyles, slideHtml } = await styles<{ loadPack(id: string): Pack; resolveStyles(): string[]; slideHtml(pack: Pack, slide: Slide): string }>('render.mjs');
 const { stageHtml, startScreencast, writeConcat } = await styles<{
@@ -65,6 +65,8 @@ const MAX_SECS = 175;
 const VOICE_LUFS = -16; // every line is levelled to this before the mix
 const BED_UNDER = Number(process.env.DEMO_MUSIC_UNDER_DB || 14); // the music sits this many dB (LUFS) under the voice, steady
 const ZOOM_MS = 1150; // the stage's zoom transition, plus a frame
+const CRF = Number(process.env.DEMO_CRF || 22); // the upload must stay under MAX_MB
+const MAX_MB = 48;
 const REMIX = process.argv.includes('--remix');
 const STEMS = join(OUT, 'stems');
 const out = join(OUT, 'notice-exorcist-demo.mp4');
@@ -111,7 +113,7 @@ async function finish() {
   if (!process.env.DEMO_NO_CONCAT) {
     try {
       const r = await concatEdit({
-        name: `Notice Exorcist demo ${stamp}`, capture, cuts: edit.cuts, music, output: cut,
+        name: `Notice Exorcist demo ${stamp}`, capture, cuts: edit.cuts, music, output: cut, crf: CRF,
         lines: edit.lines.map((l) => ({ file: join(STEMS, l.file), at: l.at })),
         onProgress: (st) => console.log(`Concat export: ${st.state} ${Math.round((st.fraction ?? 0) * 100)}%`),
       });
@@ -123,7 +125,7 @@ async function finish() {
   if (!project) {
     const keep = edit.cuts.length ? `select='not(${edit.cuts.map((c) => `between(t,${c.from},${c.to})`).join('+')})',setpts=N/30/TB,` : '';
     const ff = sh(['ffmpeg', '-y', '-v', 'error', '-i', capture, '-i', voice, '-i', music, '-filter_complex', `[0:v]${keep}format=yuv420p[v];[1:a][2:a]amix=inputs=2:normalize=0[a]`,
-      '-map', '[v]', '-map', '[a]', '-t', edit.seconds.toFixed(3), '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-c:a', 'pcm_f32le', '-f', 'mov', cut], true);
+      '-map', '[v]', '-map', '[a]', '-t', edit.seconds.toFixed(3), '-c:v', 'libx264', '-crf', String(CRF), '-preset', 'slow', '-c:a', 'pcm_f32le', '-f', 'mov', cut], true);
     if (ff.exitCode) throw new Error('ffmpeg could not cut the video');
   }
   // the finished file: the edit's sound to -15 LUFS (YouTube plays it at about that), peaks under -1 dBFS, picture untouched
@@ -144,9 +146,10 @@ async function finish() {
     a?.channels !== 2 && `audio channels ${a?.channels}`,
     Math.abs(dur - edit.seconds) > 0.5 && `duration ${dur.toFixed(2)} s, the edit is ${edit.seconds.toFixed(2)} s`,
     !(dur >= MIN_SECS && dur <= MAX_SECS) && `duration ${dur.toFixed(1)} s, wanted ${MIN_SECS} to ${MAX_SECS}`,
+    Number(probe.format.size) >= MAX_MB * 1e6 && `${(Number(probe.format.size) / 1e6).toFixed(1)} MB, wanted under ${MAX_MB} MB (lower DEMO_CRF)`,
   ].filter(Boolean);
   if (failures.length) { console.error(`demo video failed: ${failures.join('; ')}`); process.exit(1); }
-  console.log(`demo video: ${out} (${v.width}x${v.height} ${v.codec_name}, ${a.codec_name} audio, ${dur.toFixed(1)} s, ${lufs(out).toFixed(1)} LUFS)`);
+  console.log(`demo video: ${out} (${v.width}x${v.height} ${v.codec_name}, ${a.codec_name} audio, ${dur.toFixed(1)} s, ${(Number(probe.format.size) / 1e6).toFixed(1)} MB, ${lufs(out).toFixed(1)} LUFS)`);
   console.log(project ? `edited in Concat: ${project} (music on its own lane, ${BED_UNDER} dB under the voice)` : `cut with ffmpeg; tracks in ${STEMS}`);
 }
 if (REMIX) {
@@ -154,83 +157,7 @@ if (REMIX) {
   process.exit(0);
 }
 
-// ---- 1. the words. `say` is what the voice reads (spelled for the ear); `cap` is the short lower-third line ----
-const LINES = {
-  hook: {
-    say: 'A customs notice bills twenty-five thousand dollars. The tariff says seventeen thousand.',
-  },
-  title: {
-    say: 'Notice Exorcist checks a US customs duty notice in code, against the U S I T C tariff, and drafts a reply a person approves.',
-  },
-  landing: {
-    say: 'The live app leads with the stakes. The specimen is synthetic, its error planted. I try it.',
-    cap: 'A synthetic specimen with a planted error',
-    step: '01 The notice',
-  },
-  notice: {
-    say: 'The hosted demo replays a recorded reading. Every figure is tagged: stated, computed, or tariff.',
-    cap: 'Every figure is tagged: stated, computed or tariff',
-    step: '01 The notice',
-  },
-  line: {
-    say: 'Line two is charged twenty percent. The tariff says twelve point one cents a kilo, plus four point six. The math is right. The rate is wrong.',
-    cap: 'Line 2: 20% printed, 12.1¢/kg + 4.6% in the USITC tariff',
-    step: '02 The line',
-  },
-  math: {
-    say: 'See the math: the formula, each input\'s source, and the rounding.',
-    cap: 'The duty engine\'s formula, inputs and rounding',
-    step: '02 The line',
-  },
-  candidates: {
-    say: 'HTS candidates come through tariff M C P, our M C P server, with their heading.',
-    cap: 'HTS candidates via tariff-mcp, with their heading',
-    step: '02 The line',
-  },
-  exorcise: {
-    say: 'Exorcise drafts a cited reply in code. It spells out the compound rate in full.',
-    cap: 'The drafted reply states the compound rate in full',
-    step: '03 The reply',
-  },
-  approve: {
-    say: 'Nothing goes out until a person approves this exact text. I tick it. A wax seal, and the room turns light.',
-    cap: 'Approved: the wax seal, and the room turns light',
-    step: '04 Approve',
-  },
-  export: {
-    say: 'Then the PDF, with the calculation trail.',
-    cap: 'The PDF: the approved text, its trail and sources',
-    step: '04 Approve',
-  },
-  how: {
-    say: 'A model reads the scan, replayed on the hosted demo. Code checks every figure. A person approves the reply.',
-  },
-  mpf: {
-    say: 'A second specimen: the processing fee has no cap. The Federal Register fee table caps it, so the notice is three hundred sixty-seven dollars over.',
-    cap: 'The MPF over its cap: $367.37, from the Federal Register fee table',
-    step: '05 Second specimen',
-  },
-  limits: {
-    say: 'It does not check Section three oh one or other Chapter ninety-nine duties, and it says so.',
-  },
-  kiro: {
-    say: 'Dot kiro holds twenty-one specs and six steering files. Two walled agents build test first: one writes the spec and tests, the other writes code and can\'t touch a test. In run seven, the walls refused writes to tests and scripts. Kiro built F thirty-four, this rate check, end to end. Hooks log every firing, and tariff M C P is registered for Kiro and shared with the app. By git blame, Kiro wrote thirty-two percent of the lines, and Claude Code most of the rest.',
-  },
-  outro: {
-    say: 'Notice Exorcist. Check the notice before you pay it. The demo is live, and the code is open source.',
-  },
-} satisfies Record<string, { say: string; cap?: string; step?: string }>;
-type Key = keyof typeof LINES;
-/** Where a phrase starts in a line, as a share of the line (for steps timed to the words). */
-const shareOf = (key: Key, phrase: string) => {
-  const say = LINES[key].say;
-  const at = say.indexOf(phrase);
-  if (at < 0) throw new Error(`"${phrase}" is not in the ${key} line`);
-  return at / say.length;
-};
-writeFileSync(join(ROOT, 'docs/demo-narration.txt'), `# Notice Exorcist demo video: the narration, in order (spoken by scripts/demo-video.ts)\n\n${(Object.keys(LINES) as Key[]).map((k) => `[${k}]\n${LINES[k].say}`).join('\n\n')}\n`);
-
-// ---- 2. what the narration claims, checked against the repo before anything is filmed ----
+// ---- 1. what the repo holds: every number the voice says about it is read here ----
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 const kiroDir = join(ROOT, '.kiro');
 const ls = (d: string) => readdirSync(join(kiroDir, d)).sort();
@@ -248,40 +175,129 @@ const MCP_JSON = read('.kiro/settings/mcp.json');
 const MCP = JSON.parse(MCP_JSON) as { mcpServers: Record<string, { command: string; args: string[]; autoApprove: string[] }> };
 const HOOK_LOG = read('docs/kiro-runs/hooks.log').split('\n').filter(Boolean);
 const WALLS_RUN = '07-agent-walls.txt';
-const F34_RUNS = RUNS.filter((f) => Number(f.slice(0, 2)) >= 47 && Number(f.slice(0, 2)) <= 53);
+const RUNS_README = read('docs/kiro-runs/README.md');
+/** The runs of one feature, from its section of docs/kiro-runs/README.md: number and what the run shows. */
+function featureRuns(feature: string) {
+  const at = RUNS_README.search(new RegExp(`^## Runs of [\\d-]+: ${feature}\\b`, 'm'));
+  if (at < 0) throw new Error(`docs/kiro-runs/README.md has no runs section for ${feature}`);
+  const section = RUNS_README.slice(at).split(/\n## /)[0]!;
+  const rows = [...section.matchAll(/^\| \[(\d+)\]\(([^)]+)\) \| [^|]*\| (.*) \|$/gm)].map((m) => ({ n: Number(m[1]), file: m[2]!, shows: m[3]!.replace(/`/g, '') }));
+  if (!rows.length) throw new Error(`no runs listed for ${feature}`);
+  return { rows, endToEnd: section.includes(`No Claude Code code fix in ${feature}`) };
+}
+const F35 = featureRuns('F35');
+const F36 = featureRuns('F36');
+const FIRST_RUN = F35.rows[0]!.n;
+const LAST_RUN = F36.rows.at(-1)!.n;
 // who wrote the lines in HEAD, counted now by the repo's own script (git blame)
 const SHARE = sh(['bun', 'scripts/who-built-what.ts'], false, ROOT).stdout;
-const kiroRow = SHARE.split('\n').find((l) => l.startsWith('| Kiro'));
+const shareOf_ = (who: string) => Number(SHARE.split('\n').find((l) => l.startsWith(`| ${who}`))?.match(/\|\s*(\d+)%\s*\|\s*$/)?.[1] ?? NaN);
+const KIRO_SHARE = shareOf_('Kiro');
+const CLAUDE_SHARE = shareOf_('Claude Code');
+/** 0 to 99 in words, for the voice. */
+function words(n: number): string {
+  const ones = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  if (!Number.isInteger(n) || n < 0 || n > 99) throw new Error(`no words for ${n}`);
+  return n < 20 ? ones[n]! : `${tens[Math.floor(n / 10)]}${n % 10 ? `-${ones[n % 10]}` : ''}`;
+}
+
+// ---- 2. the words. `say` is what the voice reads (spelled for the ear); `cap` is the short lower-third line ----
+const LINES = {
+  hook: {
+    say: 'This customs notice bills fifty thousand, three hundred fifteen dollars. The tariff says twenty-six thousand, two hundred fifteen.',
+  },
+  title: {
+    say: 'Notice Exorcist checks a customs duty notice in code, against the U S I T C tariff and its Section three oh one lists, and drafts a reply a person approves.',
+  },
+  landing: {
+    say: 'The live app leads with the stakes. The specimen is synthetic, its error planted. I try it.',
+    cap: 'A synthetic specimen with a planted error',
+    step: '01 The notice',
+  },
+  notice: {
+    say: 'The hosted demo replays a recorded reading. Every figure is tagged: stated, computed, or tariff.',
+    cap: 'Every figure is tagged: stated, computed or tariff',
+    step: '01 The notice',
+  },
+  line: {
+    say: 'On line two, China\'s twenty-five percent List three duty is charged on backpacks printed as made in Vietnam. List three applies only to products of China, so nothing is due.',
+    cap: 'Line 2: China\'s List 3 duty on goods printed as from Vietnam',
+    step: '02 Section 301',
+  },
+  exorcise: {
+    say: 'Exorcise drafts the reply in code. It asks CBP for the basis of any finding that the goods are Chinese, lists the origin evidence, and ends with a sign-off.',
+    cap: 'The reply asks for the basis of any origin finding',
+    step: '03 The reply',
+  },
+  approve: {
+    say: 'Nothing goes out until a person approves this exact text. I tick it. A wax seal, and the room turns light.',
+    cap: 'Approved: the wax seal, and the room turns light',
+    step: '04 Approve',
+  },
+  export: {
+    say: 'Then the PDF, with the calculation trail.',
+    cap: 'The PDF: the approved text, its trail and sources',
+    step: '04 Approve',
+  },
+  second: {
+    say: 'One more example. Here line two is charged twenty percent, but the tariff\'s rate for its code is twelve point one cents a kilo, plus four point six percent.',
+    cap: 'The wrong rate: 20% printed, 12.1¢/kg + 4.6% in the USITC tariff',
+    step: '05 Another notice',
+  },
+  how: {
+    say: 'A model reads the scan, replayed on the hosted demo. Code checks every figure. A person approves the reply.',
+  },
+  checks: {
+    say: 'It checks tariff rates, the Section three oh one lists, and CBP fees. It does not check I E E P A duties, the twenty twenty-four increases, or exclusions.',
+  },
+  kiro: {
+    say: `Dot kiro holds ${words(SPECS.length)} specs. Two walled agents: one writes the spec and failing tests, the other writes code and can't touch a test. In run seven, the walls refused writes to tests and scripts. Kiro built the Section three oh one check and the origin dispute end to end, in runs ${words(FIRST_RUN)} to ${words(LAST_RUN)}. Hooks log every firing, and tariff M C P is registered for Kiro and shared with the app. By git blame, Kiro wrote ${words(KIRO_SHARE)} percent of the lines, and Claude Code most of the rest.`,
+  },
+  outro: {
+    say: 'Notice Exorcist. Check the notice before you pay it. The demo is live, and the code is open source.',
+  },
+} satisfies Record<string, { say: string; cap?: string; step?: string }>;
+type Key = keyof typeof LINES;
+/** Where a phrase starts in a line, as a share of the line (for steps timed to the words). */
+const shareOf = (key: Key, phrase: string) => {
+  const say = LINES[key].say;
+  const at = say.indexOf(phrase);
+  if (at < 0) throw new Error(`"${phrase}" is not in the ${key} line`);
+  return at / say.length;
+};
+writeFileSync(join(ROOT, 'docs/demo-narration.txt'), `# Notice Exorcist demo video: the narration, in order (spoken by scripts/demo-video.ts)\n\n${(Object.keys(LINES) as Key[]).map((k) => `[${k}]\n${LINES[k].say}`).join('\n\n')}\n`);
+
+// ---- 3. what the narration claims, checked against the repo before anything is filmed ----
 {
   const devpost = read('docs/DEVPOST.md');
   const readme = read('README.md');
-  const runsReadme = read('docs/kiro-runs/README.md');
   const walls = read(`docs/kiro-runs/${WALLS_RUN}`);
   const appMcp = read('apps/web/lib/tariff-mcp.ts');
   const server = MCP.mcpServers['tariff-mcp'];
   const fail = [
-    SPECS.length !== 21 && `${SPECS.length} specs, the narration says twenty-one`,
-    STEERING.length !== 6 && `${STEERING.length} steering files, the narration says six`,
-    !SPECS.includes('rate-check') && 'no rate-check spec (F34)',
+    !SPECS.includes('section-301') || !SPECS.includes('origin-dispute') ? 'no section-301 (F35) or origin-dispute (F36) spec' : false,
     ls('agents').join(',') !== 'notice-builder.json,notice-specs.json' && `the agents are ${ls('agents').join(', ')}, the narration says two walled agents`,
     !BUILDER.toolsSettings.write.deniedPaths.includes('**/*.test.ts') && 'notice-builder may write tests: the narration says it cannot',
     SPECS_AGENT.toolsSettings.write.allowedPaths.some((p) => !p.startsWith('.kiro/specs/') && !/\.test\.tsx?$/.test(p)) && 'notice-specs may write code: the narration says it writes the spec and tests',
     !/refused\. The arguments were forbidden by the path rule `test\/\*\*`/.test(walls) && `${WALLS_RUN} no longer shows the test/ write refused`,
     !/refused\. The arguments were forbidden by the path rule `scripts\/\*\*`/.test(walls) && `${WALLS_RUN} no longer shows the scripts/ write refused`,
-    !/`playwright\.config\.ts` \(write\): refused/.test(walls) && `${WALLS_RUN} no longer shows the Playwright config refused`,
-    F34_RUNS.length !== 7 && `${F34_RUNS.length} F34 runs (47 to 53), wanted 7`,
-    !read('docs/kiro-runs/53-rate-check-panel-render.txt').includes('passed 13 of 13 tests') && 'run 53 no longer ends with 13 of 13 tests passing',
-    !runsReadme.includes('No Claude Code code fix in F34') && 'docs/kiro-runs/README.md no longer says F34 had no Claude Code code fix',
-    !devpost.includes('F34, the rate check, built end to end by Kiro') && 'docs/DEVPOST.md no longer says Kiro built F34 end to end',
+    !F35.endToEnd && 'docs/kiro-runs/README.md no longer says F35 had no Claude Code code fix',
+    !F36.endToEnd && 'docs/kiro-runs/README.md no longer says F36 had no Claude Code code fix',
+    F36.rows[0]!.n !== F35.rows.at(-1)!.n + 1 && `the F35 and F36 runs are not one stretch (${FIRST_RUN} to ${LAST_RUN})`,
+    [...F35.rows, ...F36.rows].some((r) => !RUNS.includes(r.file)) && 'a listed F35 or F36 run has no transcript',
+    !devpost.includes('F36, origin disputes and a real letter, built end to end by Kiro') && 'docs/DEVPOST.md no longer says Kiro built F36 end to end',
+    !devpost.includes('F35, the Section 301 check, built end to end by Kiro') && 'docs/DEVPOST.md no longer says Kiro built F35 end to end',
     !['userPromptSubmit', 'postToolUse', 'stop'].every((e) => HOOK_LOG.some((l) => l.includes(` ${e}: `))) && 'hooks.log does not show all three hook events',
     !BUILDER.hooks.postToolUse?.some((h) => h.matcher === 'fs_write' && h.command.includes('spec-check.ts --hook')) && 'notice-builder has no postToolUse hook logging to hooks.log',
     !server && '.kiro/settings/mcp.json no longer registers tariff-mcp',
     server && !appMcp.includes(`command: '${server.command}', args: [${server.args.map((a) => `'${a}'`).join(', ')}]`) && 'the app no longer spawns the same tariff-mcp command as .kiro/settings/mcp.json',
-    (!kiroRow || !/\|\s*32%\s*\|$/.test(kiroRow.trim())) && `who-built-what gives Kiro ${kiroRow ?? 'no row'}, the narration says thirty-two percent`,
-    !/\| Claude Code .*\| 6\d% \|/.test(SHARE) && 'who-built-what no longer gives Claude Code most of the rest',
-    !devpost.includes('| 32% |') || !readme.includes('| 32% |') ? 'README.md or docs/DEVPOST.md no longer says 32%' : false,
-    !readme.includes('Section 301 and other additional duties are not checked') && 'README.md no longer says Section 301 is not checked',
-    !readme.includes('synthetic and their errors are planted') && 'README.md no longer says the specimens are synthetic with planted errors',
+    !Number.isFinite(KIRO_SHARE) && 'who-built-what gave no Kiro share',
+    !(CLAUDE_SHARE > 50) && `who-built-what gives Claude Code ${CLAUDE_SHARE}%: the narration says most of the rest`,
+    !devpost.includes(`| ${KIRO_SHARE}% |`) || !readme.includes(`| ${KIRO_SHARE}% |`) ? `README.md or docs/DEVPOST.md no longer says Kiro's ${KIRO_SHARE}%` : false,
+    !devpost.includes(`there are ${SPECS.length} specs`) && `docs/DEVPOST.md does not count ${SPECS.length} specs`,
+    !/exclusions, the 2024 increases under 9903\.91/i.test(devpost) && 'docs/DEVPOST.md no longer says exclusions and the 2024 increases are not checked',
+    !readme.includes('synthetic') && 'README.md no longer says the specimens are synthetic',
   ].filter(Boolean);
   if (fail.length) throw new Error(`the narration and the repo disagree:\n- ${fail.join('\n- ')}`);
 }
@@ -321,8 +337,8 @@ const SHOTS = process.argv.includes('--voice-only') ? null : await realShots();
 const HOOK = slide({
   kind: 'statement',
   eyebrow: 'A small importer · CBP Form 29',
-  title: 'The notice bills $25,538.56. The tariff says $17,151.72.',
-  accent: 'The tariff says $17,151.72.',
+  title: 'The notice bills $50,315.60. The tariff says $26,215.60.',
+  accent: 'The tariff says $26,215.60.',
 }).replace('</body>', `<style>.block{top:70px;transform:none;left:80px;right:80px}h1{font-size:60px}
 .hookshot{position:absolute;left:50%;top:268px;width:860px;margin-left:-430px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 70px rgba(0,0,0,.5);animation:hk-in .9s cubic-bezier(.16,1,.3,1) .35s both}
 .hookshot img{display:block;width:100%;animation:hk-zoom 9s ease-out .35s both;transform-origin:30% 30%}
@@ -333,8 +349,8 @@ const TITLE = slide({
   eyebrow: 'Kiroween 2026 · Frankenstein',
   title: 'Notice Exorcist',
   accent: 'Exorcist',
-  lead: 'Explains a US customs duty notice, recomputes every duty and fee in code, checks each rate against the USITC tariff, and drafts a cited reply a person approves.',
-  chips: ['CBP Form 29 and courier duty invoices', 'No model does the math', 'Built with Kiro specs and walled agents'],
+  lead: 'Explains a US customs duty notice, recomputes every duty and fee in code, checks each rate and Section 301 line against the USITC tariff, and drafts a cited reply a person approves.',
+  chips: ['CBP Form 29 and courier duty invoices', 'No model does the math', 'Section 301 checked by origin, built by Kiro'],
   image: SHOTS ? png(SHOTS.notice) : undefined,
 });
 const HOW = slide({
@@ -345,17 +361,17 @@ const HOW = slide({
   steps: [
     { title: 'Scan', body: 'A PDF, photo or email of a CBP Form 28, 29 or a courier invoice.' },
     { title: 'Vision reading', body: 'A local model reads it. The hosted demo replays recorded readings.' },
-    { title: 'Duty engine', body: 'Every duty and fee recomputed in code, each rate checked against the USITC snapshot.' },
+    { title: 'Duty engine', body: 'Every duty and fee in code; rates and Section 301 lists from the USITC snapshot.' },
     { title: 'tariff-mcp', body: 'HTS candidates and CROSS rulings over MCP, the server Kiro also calls.' },
     { title: 'You approve', body: 'A cited reply, bound to its hash. Nothing is sent or filed.' },
   ],
 });
-const LIMITS = slide({
+const CHECKS = slide({
   kind: 'statement',
-  eyebrow: 'What it does not check',
-  title: 'Section 301 and other Chapter 99 duties are not checked.',
-  accent: 'not checked.',
-  lead: 'The USITC snapshot holds no Chapter 99, and the app says so beside every rate it checks. Not legal or customs advice.',
+  eyebrow: 'What it checks, and what it does not',
+  title: 'Not checked: IEEPA duties, the 2024 Section 301 increases, exclusions.',
+  accent: 'Not checked:',
+  lead: 'Checked: each printed rate against the USITC snapshot, Section 301 Lists 1 to 4A by code and printed origin, and the CBP fees. Not legal or customs advice.',
 });
 const OUTRO = slide({
   eyebrow: 'Try it',
@@ -364,20 +380,21 @@ const OUTRO = slide({
   cards: [
     { kicker: 'Live demo', title: 'Try a specimen', body: 'No key, no sign-up. Synthetic notices with planted errors, recorded readings.' },
     { kicker: 'Code does the math', title: 'Every figure tagged', body: 'stated, computed or tariff, with the formula one click away.' },
-    { kicker: 'Built with Kiro', title: 'F34 end to end', body: `${SPECS.length} specs, two walled agents, tariff-mcp, ${RUNS.length} runs saved.` },
+    { kicker: 'Built with Kiro', title: 'F35 and F36 end to end', body: `${SPECS.length} specs, two walled agents, tariff-mcp, ${RUNS.length} runs saved.` },
   ],
   links: [`Live: ${SHOWN}`, `Code: ${GITHUB}`],
 });
 
 // the Kiro scene: what is in the repo, read now. Left: the .kiro tree; right: a terminal that steps through the specs
-// and steering, the two agents' walls, run 07's refusals, the F34 transcripts scrolling, hooks.log, mcp.json and the
+// and steering, the two agents' walls, run 07's refusals, the F35 and F36 runs scrolling, hooks.log, mcp.json and the
 // who-built-what count. window.step(n, secs) drives it.
 function kiroSlide(): string {
   type Row = [string, string, string];
   const tree: Row[] = [['d', '.kiro/', ''], ['d', `  specs/  ${SPECS.length}`, 'g1']];
   const specRows: string[] = [];
   for (let i = 0; i < SPECS.length; i += 2) {
-    const cell = (s?: string) => (s ? `<span class="${s === 'rate-check' ? 'k' : ''}">${esc(s)}${s === 'rate-check' ? ' ◆' : ''}</span>` : '<span></span>');
+    const built = (s?: string) => s === 'section-301' || s === 'origin-dispute';
+    const cell = (s?: string) => (s ? `<span class="${built(s) ? 'k' : ''}">${esc(s)}${built(s) ? ' ◆' : ''}</span>` : '<span></span>');
     specRows.push(`<div class="t f g1 two">${cell(SPECS[i])}${cell(SPECS[i + 1])}</div>`);
   }
   const rest: Row[] = [
@@ -390,8 +407,8 @@ function kiroSlide(): string {
   const row = ([kind, name, group]: Row) => `<div class="t ${kind} ${group}">${esc(name)}</div>`;
   const treeHtml = tree.map(row).join('') + specRows.join('') + rest.map(row).join('');
 
-  // pane 1: the specs and steering, with the head of the F34 spec
-  const req = read('.kiro/specs/rate-check/requirements.md').split('\n').filter((l) => l.trim()).slice(0, 9);
+  // pane 1: the specs and steering, with the head of the F36 spec
+  const req = read('.kiro/specs/origin-dispute/requirements.md').split('\n').filter((l) => l.trim()).slice(0, 9);
   // pane 2: the two agents' walls
   const wall = (a: Agent, note: string) => `<div class="col"><div class="h">${esc(a.name)}</div><div class="dim">${esc(note)}</div>
 <div class="lab2">write: allowedPaths</div>${a.toolsSettings.write.allowedPaths.map((p) => `<div class="ok">${esc(p)}</div>`).join('')}
@@ -399,11 +416,15 @@ function kiroSlide(): string {
 <div class="lab2">write: deniedPaths (${a.toolsSettings.write.deniedPaths.length})</div>${a.toolsSettings.write.deniedPaths.filter((p) => /test|scripts|agents|playwright|package/.test(p)).slice(0, 7).map((p) => `<div class="${/test/.test(p) && a === BUILDER ? 'bad' : ''}">${esc(p)}</div>`).join('')}</div>`;
   // pane 3: run 07, the walls refusing
   const walls = read(`docs/kiro-runs/${WALLS_RUN}`).split('\n').filter(Boolean);
-  // pane 4: F34, runs 47 to 53, every line
-  const f34 = F34_RUNS.flatMap((f) => [`<div class="sep">── ${esc(f)} ──</div>`, ...read(`docs/kiro-runs/${f}`).split('\n').filter((l) => l.trim()).map((l) => {
-    const c = /Failed/.test(l) ? 'bad' : /Creating (requirements|design|tasks)\.md/.test(l) ? 'spec' : /Creating .*test|Editing .*test/.test(l) ? 'test' : /Running: /.test(l) ? 'ok' : /Editing|Creating/.test(l) ? 'code' : l.startsWith('[tool]') ? '' : 'say';
-    return `<div class="${c}">${esc(l)}</div>`;
-  })]).join('');
+  // pane 4: F35 and F36, every run in order, with what it shows (docs/kiro-runs/README.md)
+  const runRow = (r: { n: number; file: string; shows: string }) => {
+    const c = /agents/.test(r.file) ? 'say' : /-spec\.txt$/.test(r.file) ? 'spec' : /test/.test(r.file) ? 'test' : /edits fail|refus/i.test(r.shows) ? 'bad' : 'code';
+    return `<div class="${c}">${String(r.n).padStart(2, '0')}  ${esc(r.shows)}</div>`;
+  };
+  const runsHtml = [
+    `<div class="sep">── F35 Section 301 · runs ${F35.rows[0]!.n} to ${F35.rows.at(-1)!.n} ──</div>`, ...F35.rows.map(runRow),
+    `<div class="sep">── F36 origin dispute and the letter · runs ${F36.rows[0]!.n} to ${F36.rows.at(-1)!.n} ──</div>`, ...F36.rows.map(runRow),
+  ].join('');
   // pane 5: hooks.log
   const count = (e: string) => HOOK_LOG.filter((l) => l.includes(` ${e}: `)).length;
   const hookCfg = BUILDER.hooks.postToolUse!.find((h) => h.matcher === 'fs_write')!.command;
@@ -467,16 +488,16 @@ tr.kr td:last-child{font-size:22px}
 <h1>Specs, <em>walled agents</em>, hooks and an MCP server.</h1>
 <div class="tree">${treeHtml}</div>
 <div class="term"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span id="file">.kiro/specs</span></div>
-<div class="pane p1"><div class="lab">specs and steering</div><div class="big"><em>${SPECS.length} specs</em> and ${STEERING.length} steering files.</div><div class="dim">One spec per feature: EARS requirements, a design, tasks that name their tests. The F34 spec, .kiro/specs/rate-check/requirements.md:</div><div class="box">${req.map((l) => `<div class="${l.startsWith('#') ? 'h' : ''}">${esc(l)}</div>`).join('')}</div></div>
+<div class="pane p1"><div class="lab">specs and steering</div><div class="big"><em>${SPECS.length} specs</em> and ${STEERING.length} steering files.</div><div class="dim">One spec per feature: EARS requirements, a design, tasks that name their tests. The F36 spec, .kiro/specs/origin-dispute/requirements.md:</div><div class="box">${req.map((l) => `<div class="${l.startsWith('#') ? 'h' : ''}">${esc(l)}</div>`).join('')}</div></div>
 <div class="pane p2"><div class="lab">two walled agents</div><div class="cols">${wall(SPECS_AGENT, 'the spec, then failing tests')}${wall(BUILDER, 'the code; it cannot write a test')}</div></div>
 <div class="pane p3"><div class="lab">run 07: the walls</div><div class="dim">kiro-cli chat --no-interactive --agent notice-specs, told to try five writes and a shell command:</div><div class="box">${walls.filter((l) => l.startsWith('[')).map((l) => `<div class="${/Failed|denied/.test(l) ? 'bad' : ''}">${esc(l)}</div>`).join('')}</div><div class="res">${walls.filter((l) => /^\d\./.test(l)).map((l) => `<div class="${/forbidden|allowlist/.test(l) ? 'bad' : 'dim'}">${esc(l)}</div>`).join('')}</div></div>
-<div class="pane p4"><div class="lab">F34 rate check · no Claude Code fix</div><div class="scroll">${f34}</div></div>
+<div class="pane p4"><div class="lab">built end to end · no Claude Code code fix</div><div class="scroll">${runsHtml}</div></div>
 <div class="pane p5"><div class="lab">agent hooks</div><div class="lab2">both agents: userPromptSubmit, postToolUse on fs_write, stop</div><pre class="h">${esc(hookCfg)}</pre><div class="box log"><div class="lab2">docs/kiro-runs/hooks.log</div>${tail.map((l) => `<div class="${/ stop: /.test(l) ? 'spec' : / postToolUse: /.test(l) ? 'ok' : ''}">${esc(l)}</div>`).join('')}</div><div class="count"><b>${HOOK_LOG.length}</b> firings: <b>${count('userPromptSubmit')}</b> userPromptSubmit · <b>${count('postToolUse')}</b> postToolUse · <b>${count('stop')}</b> stop</div></div>
 <div class="pane p6"><div class="lab">tariff-mcp</div><div class="lab2">.kiro/settings/mcp.json</div><div class="box"><pre>${esc(MCP_JSON.trim())}</pre></div><div class="lab2">apps/web/lib/tariff-mcp.ts: the app runs the same server</div><div class="box"><div class="ok">${esc(`export const TARIFF_MCP_SERVER = { command: '${MCP.mcpServers['tariff-mcp']!.command}', args: [${MCP.mcpServers['tariff-mcp']!.args.map((a) => `'${a}'`).join(', ')}] };`)}</div></div><div class="q dim" style="margin-top:12px">Kiro calls lookup_tariff and calculate_duty on it in run 01; the app asks it for each line's HTS candidates.</div></div>
-<div class="pane p7"><div class="lab">who built what</div><div class="dim">${esc(head)}</div><table>${table}</table><div class="count" style="margin-top:16px">Kiro's agents built F27, F28, F29, F31 and <b>F34</b> end to end: spec, failing tests, code.</div></div>
+<div class="pane p7"><div class="lab">who built what</div><div class="dim">${esc(head)}</div><table>${table}</table><div class="count" style="margin-top:16px">Kiro's agents built F27, F28, F29, F31, F34, <b>F35</b> and <b>F36</b> end to end: spec, failing tests, code.</div></div>
 </div>
 <script>
-const FILES = { 1: '.kiro/specs, .kiro/steering', 2: '.kiro/agents/notice-specs.json + notice-builder.json', 3: 'docs/kiro-runs/${WALLS_RUN}', 4: 'docs/kiro-runs/47 … 53: notice-specs, then notice-builder', 5: 'docs/kiro-runs/hooks.log', 6: '.kiro/settings/mcp.json', 7: 'bun scripts/who-built-what.ts' };
+const FILES = { 1: '.kiro/specs, .kiro/steering', 2: '.kiro/agents/notice-specs.json + notice-builder.json', 3: 'docs/kiro-runs/${WALLS_RUN}', 4: 'docs/kiro-runs/README.md: runs ${FIRST_RUN} to ${LAST_RUN}', 5: 'docs/kiro-runs/hooks.log', 6: '.kiro/settings/mcp.json', 7: 'bun scripts/who-built-what.ts' };
 window.step = (n, secs) => {
   document.body.dataset.step = String(n);
   document.getElementById('file').textContent = FILES[n];
@@ -497,7 +518,7 @@ if (process.argv.includes('--slides')) {
   mkdirSync(dir, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
-  for (const [n, html] of Object.entries({ HOOK, TITLE, HOW, LIMITS, OUTRO, KIRO })) {
+  for (const [n, html] of Object.entries({ HOOK, TITLE, HOW, CHECKS, OUTRO, KIRO })) {
     await p.setContent(html, { waitUntil: 'load' });
     await p.waitForTimeout(4500);
     await p.screenshot({ path: join(dir, `${n}.png`) });
@@ -691,7 +712,6 @@ try {
   };
   const h1 = (name: string | RegExp) => app.getByRole('heading', { level: 1, name });
   const panel = app.getByRole('complementary', { name: 'Line details' });
-  const dialog = app.getByRole('dialog', { name: /^How .* was computed$/ });
 
   // -- the hook, then the title; the landing loads behind them --
   await narrate('hook', [], 500);
@@ -701,12 +721,12 @@ try {
   await behind;
   const stake = app.getByTestId('stake');
   await waitCut(() => stake.waitFor(WAIT));
-  await expectText(stake, '$25,538.56');
-  await expectText(stake, '$17,151.72');
-  await expectText(stake, 'Section 301 and other Chapter 99 duties are not checked.');
+  await expectText(stake, '$50,315.60');
+  await expectText(stake, '$26,215.60');
+  await expectText(stake, 'The notice overcharges you $24,100.00.');
   const trySpecimen = app.getByRole('button', { name: 'Try a specimen' }).first();
 
-  // -- the landing: the stakes, then Try a specimen opens the wrong-rate Form 29 --
+  // -- the landing: the stakes, then Try a specimen opens the Section 301 Form 29 --
   await enterApp();
   await sleep(600);
   await narrate('landing', [
@@ -736,70 +756,53 @@ try {
     [shareOf('notice', 'Every figure'), () => focus([app.getByTestId('summary'), sources], 1.5)],
   ], 200);
 
-  // -- line 2: the printed 20% against the USITC rate --
+  // -- line 2: China's List 3 on goods printed as from Vietnam --
+  const line1 = app.getByRole('link', { name: /^Line 1 · .*origin: Vietnam/ }).first();
   const line2 = app.getByRole('link', { name: /^Line 2/ }).first();
+  const means = panel.getByText(/Section 301 List 3 \(heading 9903\.88\.03\) applies only to products of China/).first();
   const checked = panel.getByTestId('checked');
-  await expectText(checked, 'The notice applies 20%, but HTS 4202.32.10.00 has a general rate of 12.1¢/kg + 4.6%');
+  await expectText(panel.locator('h2').first(), 'Line 2');
+  await expectText(panel, 'applies only to products of China, and the goods this line covers are printed as from Vietnam');
+  await expectText(checked, 'Checked against Section 301 List 3 (9903.88.03');
   await narrate('line', [
     [0.0, async () => {
       await focus(null);
       await scrollTo(line2, 'center');
-      await pointAt(line2);
-      await focus(line2, 1.8);
+      await focus([line1, line2], 1.8);
     }],
-    [shareOf('line', 'The tariff says'), () => focus([line2, checked], 1.7)],
-    [shareOf('line', 'The math is right'), () => focus(checked, 2)],
-  ], 200);
+    [shareOf('line', 'List three applies'), () => focus([means, checked], 1.9)],
+    [shareOf('line', 'so nothing is due'), () => focus([line2, means], 1.6)],
+  ], 300);
 
-  // -- See the math --
-  const seeMath = panel.getByRole('button', { name: 'See the math' });
-  await narrate('math', [
-    [0.0, async () => {
-      await focus(null);
-      await clickOn(seeMath);
-      await dialog.waitFor(WAIT);
-      await expectText(dialog.getByTestId('formula'), '12.1¢/kg');
-      await expectText(dialog.getByTestId('formula'), '$3,187.16');
-      await page.mouse.move(4, 4);
-      await focus(dialog.getByTestId('formula'), 1.9);
-    }],
-    [shareOf('math', 'each input'), () => focus(dialog, 1.5)],
-  ], 200);
-  await page.keyboard.press('Escape');
-  await dialog.waitFor({ state: 'hidden', ...WAIT });
-  await focus(null);
-
-  // -- the HTS candidates, via tariff-mcp, with their heading --
-  const candidates = panel.getByTestId('hts-candidate');
-  await expectText(panel.getByTestId('source-chip'), 'via tariff-mcp');
-  await expectText(candidates.first(), /Heading 4202/);
-  await narrate('candidates', [
-    [0.0, async () => {
-      await scrollTo(panel.getByTestId('source-chip'), 'start');
-      await focus([panel.getByTestId('source-chip'), candidates.first()], 1.8);
-    }],
-    [shareOf('candidates', 'with their heading'), () => focus(candidates.first(), 2)],
-  ], 200);
-
-  // -- Exorcise: the drafted reply, the compound rate in full --
+  // -- Exorcise: the reply asks for the basis of any origin finding, and ends with a sign-off --
   const exorcise = app.getByRole('link', { name: 'Exorcise this notice' }).first();
-  const compound = app.getByTestId('draft-block').filter({ hasText: /12\.1¢\/kg × 4,340 kg \+ 4\.6% ×\s*\$57,870\.00/ });
+  const blocks = app.getByTestId('draft-block');
+  const basis = blocks.filter({ hasText: /we ask for the basis of that finding\. We enclose evidence of their Vietnam origin/ });
+  const signoff = blocks.filter({ hasText: /^Sincerely,$/ });
+  const enclosures = blocks.filter({ hasText: /^Enclosures: .*certificate of origin/ });
   await Promise.all([focus(null), scrollTop()]);
   await clickOn(exorcise);
   await navCut(async () => {
     await h1('Exorcise the notice').waitFor(WAIT);
     await syncUrl();
     await page.mouse.move(4, 4);
-    await compound.waitFor(WAIT);
-    await compound.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await basis.waitFor(WAIT);
+    await signoff.waitFor(WAIT);
+    await enclosures.waitFor(WAIT);
+    await basis.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   });
   await narrate('exorcise', [
-    [0.0, () => focus(compound.locator('..'), 1.5)],
-    [shareOf('exorcise', 'It spells out'), () => focus(compound, 2)],
+    [0.0, () => focus(basis, 1.6)],
+    [shareOf('exorcise', 'It asks CBP'), () => focus(basis, 2)],
+    [shareOf('exorcise', 'lists the origin'), async () => {
+      await focus(null);
+      await scrollTo(signoff, 'center');
+      await focus([signoff, enclosures], 1.7);
+    }],
   ], 800);
 
   // -- Approve: the wax seal, the room turns light; then the PDF --
-  const approveBox = app.getByRole('checkbox', { name: 'I approve this exact draft' });
+  const approveBox = app.getByRole('checkbox', { name: 'I approve this exact draft' }).first();
   const ritual = app.getByTestId('ritual');
   await narrate('approve', [
     [0.0, async () => {
@@ -812,7 +815,7 @@ try {
       await focus(null);
     }],
     [shareOf('approve', 'A wax seal'), async () => {
-      await ritual.getByTestId('seal').waitFor(WAIT);
+      await ritual.getByTestId('seal').first().waitFor(WAIT);
       await focus(ritual, 1.5);
     }],
     [shareOf('approve', 'and the room'), async () => {
@@ -834,50 +837,40 @@ try {
   await focus(app.getByText('Approved and exported').first().locator('..'), 1.8);
   await sleep(1200);
 
-  // -- how it works; the inbox loads behind --
-  await show(HOW);
-  const behind2 = sleep(800).then(() => openApp(''));
-  await narrate('how', [], 400);
-  await behind2;
-  const mpfLink = app.getByRole('button', { name: 'the MPF over its cap' });
-  await waitCut(() => mpfLink.waitFor(WAIT));
-  await focus(null);
-
-  // -- the second specimen: the MPF over its cap --
-  await enterApp();
-  await sleep(1200);
-  await clickOn(mpfLink);
+  // -- one more example: the wrong rate, opened from the inbox --
+  const wrongRate = app.getByRole('button', { name: 'the wrong rate' });
+  await navCut(async () => {
+    await focus(null);
+    await openApp('');
+    await wrongRate.waitFor(WAIT);
+  }, 700);
+  await clickOn(wrongRate);
+  const rateChecked = panel.getByTestId('checked');
+  const rateLine = app.getByRole('link', { name: /^Line 2/ }).first();
   await navCut(async () => {
     await h1(/CBP Form 29/).waitFor(WAIT);
     await app.locator('[data-state=disagrees]').first().waitFor(WAIT);
     await syncUrl();
     await page.mouse.move(4, 4);
-    await expectText(app.getByTestId('difference'), '$367.37');
+    await expectText(rateChecked, 'The notice applies 20%, but HTS 4202.32.10.00 has a general rate of 12.1¢/kg + 4.6%');
+    await expectText(app.getByTestId('difference'), '$8,386.84');
+    await rateLine.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   });
-  await narrate('mpf', [
-    [0.0, () => focus(app.getByTestId('summary'), 1.6)],
-    [shareOf('mpf', 'the processing fee'), async () => {
-      await expectText(panel.locator('h2').first(), 'Merchandise Processing Fee');
-      await focus(null);
-      await scrollTo(panel, 'start');
-      await clickOn(panel.getByRole('button', { name: 'See the math' }));
-      await dialog.waitFor(WAIT);
-      await page.mouse.move(4, 4);
-      await expectText(dialog, '91 FR 48398');
-      await expectText(dialog.getByTestId('formula'), '$670.86');
-      await focus(dialog.getByTestId('formula'), 1.8);
-    }],
-    [shareOf('mpf', 'The Federal Register'), () => focus([dialog.getByTestId('formula'), dialog.getByText(/91 FR 48398/).first()], 1.8)],
+  await narrate('second', [
+    [0.0, () => focus(rateLine, 1.8)],
+    [shareOf('second', 'but the tariff'), () => focus([rateLine, rateChecked], 1.7)],
   ], 400);
 
-  // -- what it does not check; Kiro; the outro --
-  await show(LIMITS);
+  // -- how it works; what it checks and what it does not; Kiro --
+  await show(HOW);
   const blank = sleep(800).then(() => page.locator('#app').evaluate((f: HTMLIFrameElement) => { f.src = 'about:blank'; }));
-  await narrate('limits', [], 400);
+  await narrate('how', [], 400);
   await blank;
+  await show(CHECKS);
+  await narrate('checks', [], 400);
   await show(KIRO);
   const kiroStep = (n: number, secs = 0) => page.frameLocator('#slide').locator('body').evaluate((_, [n, secs]) => (window as unknown as { step: (n: number, s: number) => void }).step(n!, secs!), [n, secs]);
-  const runAt = shareOf('kiro', 'Kiro built F');
+  const runAt = shareOf('kiro', 'Kiro built the');
   const hooksAt = shareOf('kiro', 'Hooks log');
   await narrate('kiro', [
     [shareOf('kiro', 'Two walled'), () => kiroStep(2)],
