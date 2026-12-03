@@ -49,3 +49,15 @@ On a notice, a Section 301 charge is its own line. Its `hts` is the 9903.88 head
 - R4.6 `{computed}`, `{difference}` and `{entered}` are placed with `fig(...)` as in the other sentences. `{gap}` is the existing `gap(l.direction)` wording.
 - R4.7 Each R4 sentence cites, once, a citation of kind `hts` labelled `Section 301 {list} · {heading} · {note} · HTS {edition}` with href `https://hts.usitc.gov/search?query={heading}`.
 - R4.8 Every other line keeps its sentences as before. The line's opening sentence ("{line}: the notice states duty of {stated}.") is unchanged.
+
+## R5 What this means (`apps/web/lib/explain.ts`)
+
+Today `explainLine(line)` says of a `not_china` line that its figure does not match the printed rate. The figure does match the rate. The duty is not due.
+
+- R5.1 `explainLine(line)` for a line with `section301` gives the text for its state. `{list}`, `{heading}` and `{origin}` come from `line.section301`. `{rateText}` is the line's printed rate text.
+- R5.2 For `not_china`: "Section 301 {list} (heading {heading}) applies only to products of China, and the goods this line covers are printed as from {origin}. Duty-engine recomputed it as nothing due. The notice figure stays as printed, with the recomputed one beside it."
+- R5.3 For `not_listed`: "The goods this line covers are under a code that is not on Section 301 {list} (heading {heading}). Duty-engine recomputed it as nothing due. The notice figure stays as printed, with the recomputed one beside it."
+- R5.4 For `rate`: "The {rateText} rate printed on the notice is not the rate of Section 301 {list} (heading {heading}). Duty-engine recomputed it at the list rate. The notice figure stays as printed, with the recomputed one beside it."
+- R5.5 For `ok`: "The notice's figure for this line matches the {rateText} rate of Section 301 {list} (heading {heading}). Nothing to dispute here."
+- R5.6 For `missing`, and for any line without `section301`, the text is as before.
+- R5.7 The text still passes `guardExplanation`. The sourced strings are the line's rate text and HTS code as before, plus `Section 301`, the list and the heading. No sentence is dropped.

@@ -41,6 +41,14 @@ The snapshot is data, not code. No figure comes from the model. Rates come from 
 - `{covered}` is `l.section301.covered` as assess gives it. `{origin}` is `l.section301.origin`.
 - `ok` and `missing` lines do not disagree on their own account, so they are not touched here.
 
+## 5. `apps/web/lib/explain.ts`
+
+- In `explainLine`, before the state table, read `l.section301?.state`.
+- For `not_china`, `not_listed`, `rate` and `ok`, pick the R5 text for that state. Fill `{list}`, `{heading}` and `{origin}` from `l.section301`, and `{rateText}` from `l.rateText`.
+- For `missing`, or no `section301`, use the existing table keyed by `l.state`.
+- Pass the text to `guardExplanation` with the sourced strings `[l.rateText, l.hts, 'Section 301', l.section301?.list, l.section301?.heading]`, empty ones removed. `Section 301`, `List 4A` and the heading hold digits, so without them the guard would drop the sentence.
+- The text quotes no money. Figures stay in `<Figure>` beside it.
+
 ## Open cases
 
 - A Section 301 line with no `line N`, or N out of range: treat as `not_listed` with `covered` null, or leave it unchecked. Decide in task 4.

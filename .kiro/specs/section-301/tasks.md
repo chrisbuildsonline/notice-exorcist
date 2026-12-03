@@ -38,3 +38,7 @@ All tasks are open. Tasks 1 to 3 are done by the agents; task 4 is done by a hum
   - The paragraphs hold the R4.3 sentence with Vietnam. The citation of R4.7 is there once. Line 2's paragraph has no `Applying` sentence, no printed-rate sentence and no CROSS ruling sentence.
   - Then change `apps/web/lib/draft-builder.ts` (design 4).
   - Covers R4.1 to R4.8.
+- [ ] 6. [integration] What this means states the Section 301 finding.
+  - Test first: more cases in `apps/web/lib/section301.test.ts`. `explainLine(line)` from `apps/web/lib/explain.ts` gives the exact R5.2 to R5.5 text for the `not_china`, `not_listed`, `rate` and `ok` lines that task 2's cases build. A line with no `section301` (line 2 of the plain reading) keeps today's text for its state. Exact text means the guard dropped no sentence.
+  - Then change `apps/web/lib/explain.ts` (design 5).
+  - Covers R5.1 to R5.7.

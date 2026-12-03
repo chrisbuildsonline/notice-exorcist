@@ -6,6 +6,7 @@ import { assess } from './assess';
 import { confirmationsFor, confirmFields } from './confirm';
 import { SPECIMENS } from './db';
 import { buildDraft } from './draft-builder';
+import { explainLine } from './explain';
 import { extractConfig, fileSpecimen, fixturesDir, getNotice } from './intake';
 import { noticeView } from './notice-view';
 import { freshDataDir } from './test-env';
@@ -253,6 +254,42 @@ describe('Section 301 lines are checked (R2, R3)', () => {
   it('checkedSentence for a line with no 301 duty', () => {
     expect(code2).toBeTruthy();
     expectEnding(base.lines[0], `Section 301 is checked against Lists 1, 2, 3 and 4A of HTS ${EDITION}; this line has no 301 duty.`);
+  });
+
+  it('explainLine for not_china (R5.2)', () => {
+    expect(explainLine(vietnam.lines[vietnamAt])).toBe(
+      'Section 301 List 3 (heading 9903.88.03) applies only to products of China, and the goods this line covers are printed as from Vietnam. Duty-engine recomputed it as nothing due. The notice figure stays as printed, with the recomputed one beside it.',
+    );
+  });
+
+  it('explainLine for not_listed (R5.3)', () => {
+    expect(explainLine(unlisted.lines[unlistedAt])).toBe(
+      'The goods this line covers are under a code that is not on Section 301 List 3 (heading 9903.88.03). Duty-engine recomputed it as nothing due. The notice figure stays as printed, with the recomputed one beside it.',
+    );
+  });
+
+  it('explainLine for rate (R5.4)', () => {
+    expect(explainLine(rate.lines[rateAt])).toBe(
+      'The 7.5% rate printed on the notice is not the rate of Section 301 List 3 (heading 9903.88.03). Duty-engine recomputed it at the list rate. The notice figure stays as printed, with the recomputed one beside it.',
+    );
+  });
+
+  it('explainLine for ok (R5.5)', () => {
+    expect(explainLine(china.lines[chinaAt])).toBe(
+      "The notice's figure for this line matches the 25% rate of Section 301 List 3 (heading 9903.88.03). Nothing to dispute here.",
+    );
+  });
+
+  it('explainLine for a line with no section301 keeps today\'s text (R5.6)', () => {
+    const l = base.lines[1];
+    expect(l.section301).toBeUndefined();
+    expect(l.rateText).toBeTruthy();
+    const today: Record<string, string> = {
+      disagrees: `The notice's figure for this line does not match the ${l.rateText} rate printed on the notice. Duty-engine recomputed it from the values on the notice. The notice figure stays as printed, with the recomputed one beside it.`,
+      verified: `The notice's figure for this line matches the ${l.rateText} rate printed on the notice. Nothing to dispute here.`,
+    };
+    expect(Object.keys(today)).toContain(l.state);
+    expect(explainLine(l)).toBe(today[l.state]);
   });
 });
 

@@ -1,0 +1,9 @@
+Add R5, the plain-English "What this means" note for a Section 301 line, to the F35 spec and write its failing test. Write .kiro/specs/section-301/requirements.md, design.md and tasks.md (a new task 6 naming apps/web/lib/section301.test.ts) and add R5 cases to apps/web/lib/section301.test.ts. Read only those files and apps/web/lib/explain.ts. No app code; no skip, only or todo.
+
+Today explainLine(line) says of the Vietnam 301 line "The notice's figure for this line does not match the 25% rate printed on the notice", which is wrong: the figure matches 25%; the duty is not due. R5 apps/web/lib/explain.ts: a line with section301 gets, by its state:
+- not_china: 'Section 301 {list} (heading {heading}) applies only to products of China, and the goods this line covers are printed as from {origin}. Duty-engine recomputed it as nothing due. The notice figure stays as printed, with the recomputed one beside it.'
+- not_listed: 'The goods this line covers are under a code that is not on Section 301 {list} (heading {heading}). Duty-engine recomputed it as nothing due. The notice figure stays as printed, with the recomputed one beside it.'
+- rate: 'The {rateText} rate printed on the notice is not the rate of Section 301 {list} (heading {heading}). Duty-engine recomputed it at the list rate. The notice figure stays as printed, with the recomputed one beside it.'
+- ok: 'The notice's figure for this line matches the {rateText} rate of Section 301 {list} (heading {heading}). Nothing to dispute here.'
+- missing, and any line without section301: as today.
+The text still passes guardExplanation, with 'Section 301', the list and the heading added to the sourced strings, so no sentence is dropped. Test with the not_china, not_listed, rate and ok lines the test already builds, plus one line with no section301 that keeps today's text. Then run exactly 'bunx vitest run section301.test' (no pipes) and say in five lines how it fails.
