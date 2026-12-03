@@ -39,6 +39,15 @@ No new dependency. No duty math moves out of `duty-engine`. All new text is fixe
 - `assess.ts`: for a 9903.88 line, `not_china` and `not_listed` get the R5.4 and R5.5 formulas.
 - The computed duty stays 0.00 with `computed` provenance. Only the formula text changes.
 
+## 6. Charged on another line (`apps/web/lib/assess.ts`, `apps/web/lib/explain.ts`, `apps/web/components/LinePanel.tsx`)
+
+- Add `'charged'` to `Section301['state']` and an optional `chargedOn` to `Section301`.
+- When the 301 lines are matched to the lines they cover, give each covered product line `section301` `{ state: 'charged', list, heading, rate, note, edition, origin, covered: its own hts, chargedOn }`. `list`, `heading`, `rate`, `note` and `edition` come from the covering line's list entry. `origin` is `originOf(description)` of the product line. `chargedOn` is the covering line's printed line number.
+- This is a finding only. The product line's duty, provenance and state stay as they are. The covering 9903.88 line keeps its own `section301`.
+- `explainLine` maps `charged` to the `missing` branch.
+- `checkedSentence` gives `Its Section 301 duty is charged on line {chargedOn} ({heading}).` for `charged`, between the rate-check sentence and the exclusions sentence.
+- The `this line has no 301 duty` text is kept only for a line with no `section301`.
+
 ## Open cases
 
 - R3.4 `{n}`: the facts say "for line {n}" when a line is `not_china`. This spec takes `{n}` as the number of the `not_china` 301 line (line 2 on `specimen-5-form29-301`). A human should confirm whether it should be the covered goods line (line 1) instead.
@@ -53,3 +62,4 @@ One file, `apps/web/lib/origin-dispute.test.tsx` `[integration]`, written in a l
 - `specimen-5-form29-301`: line 2 is `not_china` with origin Vietnam. The letter, its signature and enclosures. Line 2's calc formula.
 - `specimen-4-form29-rate`: line 3, 9403.60.80 at Free, has formula `This line is duty-free under HTS 9403.60.80`.
 - `renderToStaticMarkup` of `DraftEditor` and `pdfHtml` for R4.
+- `specimen-5-form29-301` for R6: line 1 is `charged` on line 2 (9903.88.03), line 3 on line 4 (9903.88.15), with their checked sentences.

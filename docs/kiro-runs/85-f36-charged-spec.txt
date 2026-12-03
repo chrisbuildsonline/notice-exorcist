@@ -1,0 +1,44 @@
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1, origin-dispute.test.tsx:1
+[tool] Searching for 'Section301' in assess.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading assess.ts:39-58
+[tool] status: Completed
+[tool] Editing requirements.md
+[tool] Editing design.md
+[tool] Editing design.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the R6 test cases, added as new cases. Existing cases stay as they are.
+[tool] Editing origin-dispute.test.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+I added R6 to the origin-dispute spec and two failing test cases. I did not change `apps/web/lib/section301.test.ts`: this agent's rules say never edit an existing test, so that change still has to be made by hand.
+
+How `bunx vitest run origin-dispute.test` fails (2 of 11 fail, the 9 existing cases pass):
+1. In "a product line whose 301 duty is on a 9903.88 line is charged…", the first assertion fails at line 226.
+2. Line 1 (hts `4202.92.31`, the line 2 heading covers) has `section301` `undefined`, where `{ state: 'charged', heading: '9903.88.03', covered: '4202.92.31' }` is expected.
+3. In "the line panel on a charged line names the line and heading…", the first assertion fails at line 250.
+4. `checkedSentence` of line 1 does not hold `Its Section 301 duty is charged on line 2 (9903.88.03).`, so its index is -1.
+5. Both cases stop on line 1, so line 3 (`9903.88.15`, `chargedOn` 4) is not reached yet.
+
+What I changed:
+- `requirements.md` has R6.1 to R6.6 as you set them out.
+- `design.md` has a section 6 and an R6 line under Testing.
+- `tasks.md` has a task 7 (open) naming `apps/web/lib/origin-dispute.test.tsx`.
+- `origin-dispute.test.tsx` has the two new cases, with no skip, only or todo. They find lines 1 and 3 through the `covered` hts of the 9903.88.03 and 9903.88.15 lines, so I did not need to read anything outside the files you listed.
+
+The test assumes three things you should check:
+- Lines 1 and 3 are `verified`, with the duty they print.
+- The covered line has the same `rate`, `note` and `edition` as its covering line.
+- `chargedOn` is compared as a string, so `2` and `'2'` both pass.
+
+Still to do by hand:
+- `apps/web/lib/section301.test.ts`: change the case `a covered line from Vietnam has no section301` to expect `section301` with state `charged` on the covered line. I listed this under task 6 (human steps) in `tasks.md`.
+- The R6 code for the builder: `apps/web/lib/assess.ts`, `apps/web/lib/explain.ts` and `apps/web/components/LinePanel.tsx`.

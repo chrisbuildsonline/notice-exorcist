@@ -38,3 +38,14 @@ F36. A juror said three things. When CBP charges Section 301 on goods printed as
 - R5.3 In `apps/web/lib/assess.ts`, a `line.free` line with a printed hts shall have formula `This line is duty-free under HTS {hts}`.
 - R5.4 A 9903.88 line in state `not_china` shall have formula `No Section 301 duty is due: heading {heading} applies only to products of China, and these goods are printed as from {origin}`.
 - R5.5 A 9903.88 line in state `not_listed` shall have formula `No Section 301 duty is due: HTS {covered} is not on Section 301 {list}`.
+
+## R6. Charged on another line
+
+A product line whose Section 301 duty is charged on a separate 9903.88 line still says it has no 301 duty. On `specimen-5-form29-301`, line 1 (backpacks) has its 301 duty on line 2 (9903.88.03), and line 3 (towels) on line 4 (9903.88.15).
+
+- R6.1 `Section301['state']` in `apps/web/lib/assess.ts` shall include `'charged'`, and `Section301` shall have an optional `chargedOn`: the printed line number of the covering 9903.88 line.
+- R6.2 When a 9903.88 line covers a product line, `assess` shall give the product line `section301` `{ state: 'charged', list, heading, rate, note, edition, origin, covered: hts, chargedOn }`, taken from the covering line's list, where `covered` is the product line's own hts.
+- R6.3 A `charged` finding shall not change the product line's duty or its state.
+- R6.4 `explainLine` in `apps/web/lib/explain.ts` shall treat `charged` like `missing` and give today's text.
+- R6.5 For `charged`, the 301 sentence of `checkedSentence(line)` in `apps/web/components/LinePanel.tsx` shall be: `Its Section 301 duty is charged on line {chargedOn} ({heading}).` It comes after the rate-check sentence and before the exclusions sentence, once.
+- R6.6 The text `this line has no 301 duty` shall appear only for a line with no `section301`.

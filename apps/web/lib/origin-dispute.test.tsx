@@ -209,4 +209,50 @@ describe('origin-dispute', () => {
       'No Section 301 duty is due: heading 9903.88.03 applies only to products of China, and these goods are printed as from Vietnam',
     );
   });
+
+  // Task 7, R6.1 to R6.6: line 1 is covered by line 2 (9903.88.03), line 3 by line 4 (9903.88.15)
+  const CHARGED = [
+    { heading: '9903.88.03', list: 'List 3', chargedOn: 2 },
+    { heading: '9903.88.15', list: 'List 4A', chargedOn: 4 },
+  ];
+
+  it('a product line whose 301 duty is on a 9903.88 line is charged, and its duty and state do not change', async () => {
+    const a = await assessment('specimen-5-form29-301');
+    for (const c of CHARGED) {
+      const covering = lineByHts(a.lines, c.heading);
+      const covered = covering.section301?.covered;
+      expect(covered, `the hts that ${c.heading} covers`).toBeTruthy();
+      const l = lineByHts(a.lines, covered!);
+      expect(l.section301).toMatchObject({ state: 'charged', heading: c.heading, covered });
+      expect(String(l.section301!.list)).toContain(c.list.replace('List ', ''));
+      expect(String((l.section301 as { chargedOn?: unknown }).chargedOn)).toBe(String(c.chargedOn));
+      expect(l.section301!.rate).toBe(covering.section301!.rate);
+      expect(l.section301!.note).toBe(covering.section301!.note);
+      expect(l.section301!.edition).toBe(covering.section301!.edition);
+      // only line 2 of this notice disagrees; lines 1 and 3 are right as printed
+      expect(l.state).toBe('verified');
+      expect(l.calc?.result.value).toBe(l.stated?.value);
+      // the covering 9903.88 line keeps its own finding
+      expect(covering.section301!.state).not.toBe('charged');
+      const missing = { ...l, section301: { ...l.section301!, state: 'missing' } } as unknown as Line;
+      expect(explainLine(l)).toEqual(explainLine(missing));
+    }
+  });
+
+  it('the line panel on a charged line names the line and heading the 301 duty is charged on', async () => {
+    const a = await assessment('specimen-5-form29-301');
+    for (const c of CHARGED) {
+      const covered = lineByHts(a.lines, c.heading).section301!.covered!;
+      const s = checkedSentence(lineByHts(a.lines, covered));
+      const sentence = `Its Section 301 duty is charged on line ${c.chargedOn} (${c.heading}).`;
+      // R6.5: the rate-check sentence, then this sentence once, then the exclusions sentence once
+      const at = s.indexOf(` ${sentence} `);
+      expect(at, `a rate-check sentence before "${sentence}"`).toBeGreaterThan(0);
+      expect(s.split(sentence)).toHaveLength(2);
+      expect(s.slice(0, at).match(EXCLUSIONS)).toBeNull();
+      expect(s.slice(at + sentence.length + 2).match(EXCLUSIONS)?.length).toBe(1);
+      // R6.6
+      expect(s).not.toContain('this line has no 301 duty');
+    }
+  });
 });
