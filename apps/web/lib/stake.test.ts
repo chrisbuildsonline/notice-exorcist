@@ -15,13 +15,15 @@ describe('specimenStake', () => {
     expect(s.respondBy).toBe('2026-12-19');
   });
 
-  it('is the rate Form 29 by default: line 2 printed at 20%, recomputed at the snapshot rate', async () => {
+  it('is the Section 301 Form 29 by default: line 2 printed at 25% on a Vietnam line, recomputed at $0', async () => {
     const s = (await specimenStake(Date.parse('2026-12-02T10:00:00Z')))!;
-    expect(s.totals.statedTotal).toMatchObject({ value: '25538.56', prov: 'stated' });
-    expect(s.totals.computedTotal).toMatchObject({ value: '17151.72', prov: 'computed' });
-    expect(s.totals.difference).toMatchObject({ value: '8386.84', prov: 'computed' });
+    expect(s.totals.statedTotal).toMatchObject({ value: '50315.6', prov: 'stated' });
+    expect(s.totals.computedTotal).toMatchObject({ value: '26215.6', prov: 'computed' });
+    expect(s.totals.difference).toMatchObject({ value: '24100', prov: 'computed' });
     expect(s.totals.direction).toBe('over');
-    expect(s.line).toMatchObject({ stated: { value: '11574' }, computed: { value: '3187.16' }, direction: 'over' });
+    expect(s.line).toMatchObject({ stated: { value: '24100' }, direction: 'over' });
+    expect(Number(s.line.computed!.value)).toBe(0);
+    expect(s.line?.section301).toMatchObject({ state: 'not_china', list: 'List 3', heading: '9903.88.03', rate: '25%', origin: 'Vietnam' });
   });
 
   it('keeps the reply date ahead of today on any day', async () => {

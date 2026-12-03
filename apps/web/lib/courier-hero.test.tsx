@@ -37,8 +37,8 @@ async function courierStake(): Promise<SpecimenStake> {
 }
 
 describe('R3: specimen order', () => {
-  it('lists the rate Form 29 first, then the MPF Form 29, the courier invoice, then the Form 28', () => {
-    expect(SPECIMENS.map((s) => s.id)).toEqual(['specimen-4-form29-rate', 'specimen-2-form29', 'specimen-3-courier', 'specimen-1-form28']);
+  it('lists the Section 301 Form 29 first, then the rate Form 29, the MPF Form 29, the courier invoice, then the Form 28', () => {
+    expect(SPECIMENS.map((s) => s.id)).toEqual(['specimen-5-form29-301', 'specimen-4-form29-rate', 'specimen-2-form29', 'specimen-3-courier', 'specimen-1-form28']);
   });
 });
 
@@ -74,7 +74,7 @@ describe('R4: the stake names the courier invoice', () => {
     expect(t).toMatch(/line duties at the rates printed/);
     expect(t).toMatch(/MPF for an informal entry from the FY 2027 fee table/);
     expect(t).toMatch(/courier’?'?s own fees are taken as printed/);
-    expect(t).toContain('Section 301, Chapter 99, AD/CVD and other additional duties are not checked.');
+    expect(t).toContain('Section 301 is checked where a line prints its origin or a 9903.88 heading. 301 exclusions, the 2024 increases (9903.91), AD/CVD and other Chapter 99 duties are not checked.');
     expect(t).toContain('$31.81');
     expect(t).toContain(
       'It charges a Merchandise Processing Fee of $34.58, the formal-entry minimum, on an informal entry; the FY 2027 fee table sets the informal-entry MPF at $2.77 (CBP Dec. 26-14).',

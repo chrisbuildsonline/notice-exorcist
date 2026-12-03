@@ -22,7 +22,7 @@ describe('the landing stake on the fee-cap hero', () => {
     expect(t).toMatch(/The notice bills \$17,519\.09 .*stated/);
     expect(t).toMatch(/Recomputed: \$17,151\.72 .*computed/);
     expect(t).toContain('Recomputed from the line duties at the rates printed on the notice and the MPF from the FY 2027 fee table.');
-    expect(t).toContain('Section 301, Chapter 99, AD/CVD and other additional duties are not checked.');
+    expect(t).toContain('Section 301 is checked where a line prints its origin or a 9903.88 heading. 301 exclusions, the 2024 increases (9903.91), AD/CVD and other Chapter 99 duties are not checked.');
     expect(t).toContain('The notice overcharges you $367.37.');
     expect(t).toContain('It charges a Merchandise Processing Fee of $1,038.23, 0.3464% of the entered value with no cap; the FY 2027 fee table caps it at $670.86 (CBP Dec. 26-14).');
     expect(t).not.toContain('The tariff says');

@@ -54,8 +54,10 @@ async function emailNotice() {
   return id;
 }
 
-async function specimenFor(visitor: string | null) {
-  const filed = fileSpecimen(undefined, visitor)!;
+const RATE = 'specimen-4-form29-rate';
+
+async function specimenFor(visitor: string | null, name?: string) {
+  const filed = fileSpecimen(name, visitor)!;
   await filed.settled;
   return filed.id;
 }
@@ -190,7 +192,7 @@ describe('fileNotice stores the visitor (task 4: R4.1, R4.2, R8.1)', () => {
   it('fileSpecimen passes the visitor on', async () => {
     const a = await specimenFor(A);
     expect(visitorOfRow(a)).toBe(A);
-    expect(getNotice(a)).toMatchObject({ source: 'specimen', filename: 'specimen-4-form29-rate.pdf' });
+    expect(getNotice(a)).toMatchObject({ source: 'specimen', filename: 'specimen-5-form29-301.pdf' });
   });
 });
 
@@ -223,7 +225,7 @@ describe('listNotices, filedSpecimen and restartSpecimen are scoped (task 4: R5.
   });
 
   it("restartSpecimen for B leaves A's confirmations, draft and approval as they were", async () => {
-    const a = await specimenFor(A);
+    const a = await specimenFor(A, RATE);
     confirmAll(a);
     const draft = await ensureDraft(a);
     expect(draft).not.toBeNull();
@@ -248,18 +250,18 @@ describe('listNotices, filedSpecimen and restartSpecimen are scoped (task 4: R5.
     }).toEqual(before);
   });
 
-  it('seedSpecimens files four owner notices', async () => {
+  it('seedSpecimens files five owner notices', async () => {
     const seeded = seedSpecimens();
     await Promise.all(seeded.map((s) => s.settled));
-    expect(seeded).toHaveLength(4);
+    expect(seeded).toHaveLength(5);
     for (const s of seeded) expect(visitorOfRow(s.id)).toBeNull();
   });
 
   it("with no visitor argument, filedSpecimen and restartSpecimen still find A's copy, as today", async () => {
-    const a = await specimenFor(A);
-    expect(filedSpecimen()).toBe(a);
+    const a = await specimenFor(A, RATE);
+    expect(filedSpecimen(RATE)).toBe(a);
     confirmAll(a);
-    expect(restartSpecimen()).toBe(a);
+    expect(restartSpecimen(RATE)).toBe(a);
     expect(confirmationRows(a)).toEqual([]);
   });
 });
@@ -285,9 +287,10 @@ const noticeIn = (res: Response) => {
 };
 
 /** A and B each press Try a specimen on the empty inbox (reuse=1, open=1). */
-async function bothOpened() {
-  const a = noticeIn(await postSpecimen({ reuse: '1', open: '1' }, cookieFor(A)));
-  const b = noticeIn(await postSpecimen({ reuse: '1', open: '1' }, cookieFor(B)));
+async function bothOpened(specimen?: string) {
+  const extra: Record<string, string> = specimen ? { specimen } : {};
+  const a = noticeIn(await postSpecimen({ reuse: '1', open: '1', ...extra }, cookieFor(A)));
+  const b = noticeIn(await postSpecimen({ reuse: '1', open: '1', ...extra }, cookieFor(B)));
   return { a, b };
 }
 
@@ -302,12 +305,12 @@ describe('POST /api/specimens stores and reuses by visitor (task 5: R4.4, R6.2 t
   });
 
   it("B's restart resets B's copy and leaves A's confirmations", async () => {
-    const { a, b } = await bothOpened();
+    const { a, b } = await bothOpened(RATE);
     confirmAll(a);
     confirmAll(b);
     const aBefore = confirmationRows(a);
     expect(aBefore.length).toBeGreaterThan(0);
-    expect(where(await postSpecimen({ reuse: '1' }, cookieFor(B)))).toEqual([303, `/notices/${b}`]);
+    expect(where(await postSpecimen({ reuse: '1', specimen: RATE }, cookieFor(B)))).toEqual([303, `/notices/${b}`]);
     expect(confirmationRows(b)).toEqual([]);
     expect(confirmationRows(a)).toEqual(aBefore);
     expect(noticeCount()).toBe(2);

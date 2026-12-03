@@ -125,10 +125,10 @@ describe('GET /api/notices/[id] (fixture mode)', () => {
     }
   });
 
-  it('the specimen seed files all four specimens and each is read with no model', async () => {
+  it('the specimen seed files all five specimens and each is read with no model', async () => {
     const filed = seedSpecimens();
     await Promise.all(filed.map((f) => f.settled));
-    expect(listNotices().map((n) => [n.source, n.status])).toEqual(Array(4).fill(['specimen', 'ready']));
+    expect(listNotices().map((n) => [n.source, n.status])).toEqual(Array(5).fill(['specimen', 'ready']));
   });
 
   it('returns 404 for an unknown id', async () => {

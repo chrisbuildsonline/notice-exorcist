@@ -24,6 +24,7 @@ const confirmAll = (id: string) => {
   expect(flagsOf(id)).toEqual([]);
 };
 
+const RATE = 'specimen-4-form29-rate';
 const newest = () => listNotices()[0]!.id;
 
 describe('POST /api/specimens', () => {
@@ -41,7 +42,7 @@ describe('POST /api/specimens', () => {
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe('/');
     expect(noticeCount()).toBe(1);
-    expect(listNotices()[0]).toMatchObject({ source: 'specimen', filename: 'specimen-4-form29-rate.pdf', status: 'ready' });
+    expect(listNotices()[0]).toMatchObject({ source: 'specimen', filename: 'specimen-5-form29-301.pdf', status: 'ready' });
   });
 
   it('the Try a specimen button (reuse=1) opens the notice already filed for that specimen instead of adding a copy', async () => {
@@ -52,7 +53,7 @@ describe('POST /api/specimens', () => {
     const again = await post({ reuse: '1' });
     expect(again.status).toBe(303);
     expect(again.headers.get('location')).toBe(`/notices/${id}`);
-    const named = await post({ reuse: '1', specimen: 'specimen-4-form29-rate' });
+    const named = await post({ reuse: '1', specimen: 'specimen-5-form29-301' });
     expect(named.headers.get('location')).toBe(`/notices/${id}`);
     expect(noticeCount()).toBe(1);
   });
@@ -76,19 +77,19 @@ describe('POST /api/specimens', () => {
   });
 
   it('without reuse (the API and the test suites) every post files a fresh notice', async () => {
-    await post({ specimen: 'specimen-4-form29-rate' });
-    await post({ specimen: 'specimen-4-form29-rate' });
+    await post({ specimen: 'specimen-5-form29-301' });
+    await post({ specimen: 'specimen-5-form29-301' });
     expect(noticeCount()).toBe(2);
   });
 
   it('a fresh copy carries nothing over from another copy: it has its own flags, whatever was confirmed on the first', async () => {
-    await post({});
+    await post({ specimen: RATE });
     const first = newest();
     const flags = flagsOf(first);
     expect(flags.length).toBeGreaterThan(0);
     confirmAll(first);
 
-    await post({});
+    await post({ specimen: RATE });
     const second = newest();
     expect(second).not.toBe(first);
     expect(confirmationsFor(second)).toEqual([]);
@@ -96,7 +97,7 @@ describe('POST /api/specimens', () => {
   });
 
   it('an approved copy is finished work: pressed again, the button files a fresh copy and leaves the approved one as it is', async () => {
-    await post({ reuse: '1' });
+    await post({ reuse: '1', specimen: RATE });
     const first = newest();
     confirmAll(first);
     const { ensureDraft, getDraftRow } = await import('../../../lib/drafts');
@@ -109,7 +110,7 @@ describe('POST /api/specimens', () => {
     recordExport(draft.id, hash, 'notice-reply-x.pdf');
 
     // pressed again: a second copy is filed; the approved one keeps its values, draft, approval and export
-    const again = await post({ reuse: '1' });
+    const again = await post({ reuse: '1', specimen: RATE });
     expect([again.status, again.headers.get('location')]).toEqual([303, '/']);
     expect(noticeCount()).toBe(2);
     const second = newest();
@@ -118,7 +119,7 @@ describe('POST /api/specimens', () => {
     expect(await exportOf(getDraftRow(draft.id)!)).toMatchObject({ file: 'notice-reply-x.pdf' });
 
     // and again: the fresh copy, still untouched, opens; no third row
-    expect((await post({ reuse: '1' })).headers.get('location')).toBe(`/notices/${second}`);
+    expect((await post({ reuse: '1', specimen: RATE })).headers.get('location')).toBe(`/notices/${second}`);
     expect(noticeCount()).toBe(2);
   });
 
@@ -132,12 +133,12 @@ describe('POST /api/specimens', () => {
   });
 
   it('F19: an older untouched copy is reopened even when a newer copy was confirmed', async () => {
-    await post({});
+    await post({ specimen: RATE });
     const untouched = newest();
-    await post({});
+    await post({ specimen: RATE });
     confirmAll(newest());
 
-    const res = await post({ reuse: '1' });
+    const res = await post({ reuse: '1', specimen: RATE });
     expect(res.headers.get('location')).toBe(`/notices/${untouched}`);
     expect(noticeCount()).toBe(2);
   });
