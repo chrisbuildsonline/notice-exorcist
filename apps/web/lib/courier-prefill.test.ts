@@ -1,4 +1,7 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
 import { beforeEach, expect, it } from 'vitest';
+import { ConfirmFields } from '../components/ConfirmForm';
 import { confirmationsFor, confirmFields } from './confirm';
 import { canDraft } from './draft-builder';
 import { fileSpecimen, getNotice } from './intake';
@@ -7,19 +10,25 @@ import { freshDataDir } from './test-env';
 
 beforeEach(() => freshDataDir());
 
-// The courier example in one click: every flag is pre-filled with what the specimen prints, so confirming the
-// pre-filled values as they stand lets the notice be exorcised.
-it('pre-fills the courier specimen confirm step with the printed importer and title, and one confirm enables Exorcise', async () => {
+// Juror 8: the confirm step pre-fills only what the reader read. The importer the reader took from the courier and
+// the title it read as nothing start empty, labelled not read; the user types them from the scan, then one press.
+it('the courier confirm step pre-fills nothing the reader did not read, and labels it', async () => {
   const { id, settled } = fileSpecimen('specimen-3-courier')!;
   await settled;
-  const a = noticeView(getNotice(id)!).assessment!;
-  const flags = [...a.flags, ...a.lines.flatMap((l) => l.confirm)];
-  expect(flags.find((f) => f.path === 'importer.name')).toMatchObject({ read: 'Tumbleweed Air Parcel', suggestion: 'Marigold Thimble Studio' });
-  expect(flags.find((f) => f.path === 'importer.address')).toMatchObject({ read: 'Customs brokerage desk', suggestion: '9 Wrenfield Court, Portland, OR 97214' });
-  expect(flags.find((f) => f.path === 'noticeType')?.suggestion).toBe('Duty and Tax Invoice');
-  // what the form shows: the suggestion, else the value as read
-  const values = flags.map((f) => ({ path: f.path, value: f.suggestion || f.read || '' }));
-  expect(values.every((v) => v.value)).toBe(true);
-  expect(confirmFields(id, values)).toEqual({ ok: true });
+  const flags = noticeView(getNotice(id)!).assessment!.flags;
+  const html = renderToStaticMarkup(createElement(ConfirmFields, { id: 'cf', flags, typed: {}, error: null, fieldErrors: {}, title: 'Confirm fields', busy: false }));
+  for (const name of ['importer.name', 'importer.address', 'noticeType']) {
+    const input = html.match(new RegExp(`<input[^>]*name="${name.replace('.', '\\.')}"[^>]*>`))?.[0];
+    expect(input, name).toBeDefined();
+    expect(input).not.toMatch(/value="[^"]+"/);
+  }
+  expect(html).not.toContain('Marigold Thimble Studio');
+  expect(html).not.toContain('Tumbleweed Air Parcel');
+  expect(html.match(/· not read/g)?.length).toBe(3);
+  expect(html).toContain('Usually “Duty and Tax Invoice”.');
+
+  // typed in from the scan, one confirm enables Exorcise
+  const typed: Record<string, string> = { 'importer.name': 'Marigold Thimble Studio', 'importer.address': '9 Wrenfield Court, Portland, OR 97214', noticeType: 'Duty and Tax Invoice' };
+  expect(confirmFields(id, flags.map((f) => ({ path: f.path, value: typed[f.path] ?? f.read ?? '' })))).toEqual({ ok: true });
   expect(canDraft(noticeView(getNotice(id)!, confirmationsFor(id)))).toBe(true);
 });

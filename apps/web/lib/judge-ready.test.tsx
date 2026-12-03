@@ -2,7 +2,6 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ConfirmFields } from '../components/ConfirmForm';
-import { assess } from './assess';
 import { confirmationsFor, confirmFields } from './confirm';
 import { citeToken, figToken } from './draft';
 import { buildDraft } from './draft-builder';
@@ -59,19 +58,15 @@ describe('R1: the confirm step needs no guessing', () => {
   it('the importer flags carry the courier note; the notice type flag carries the title note and a suggestion', async () => {
     const id = await filed('specimen-3-courier');
     const flags = noticeView(getNotice(id)!, confirmationsFor(id)).assessment!.flags;
-    // a specimen's printed importer is known, so its courier note says the field is filled in (courier-prefill.test.ts)
-    const SPECIMEN_NOTE = 'The reader read the courier here. Filled in with the importer this specimen prints; check it on the scan.';
-    expect(flags.find((f) => f.path === 'importer.name')).toMatchObject({ note: SPECIMEN_NOTE });
-    expect(flags.find((f) => f.path === 'importer.address')).toMatchObject({ note: SPECIMEN_NOTE });
-    // the assessment itself, as for an uploaded invoice, keeps the note that asks for the importer
-    expect(assess(JSON.parse(getNotice(id)!.extracted_json!)).flags.find((f) => f.path === 'importer.name')).toMatchObject({ note: COURIER_NOTE });
+    expect(flags.find((f) => f.path === 'importer.name')).toMatchObject({ note: COURIER_NOTE });
+    expect(flags.find((f) => f.path === 'importer.address')).toMatchObject({ note: COURIER_NOTE });
     const type = flags.find((f) => f.path === 'noticeType')!;
     expect(type).toBeDefined();
     expect(type.read ?? '').toBe('');
     expect(type).toMatchObject({ note: TITLE_NOTE, suggestion: 'Duty and Tax Invoice' });
   });
 
-  it('ConfirmForm pre-fills the suggested title in an editable input and shows the notes under the fields', async () => {
+  it('ConfirmForm leaves the unread title empty with the suggestion as a hint, and shows the notes under the fields', async () => {
     const id = await filed('specimen-3-courier');
     const flags = noticeView(getNotice(id)!, confirmationsFor(id)).assessment!.flags;
     const html = renderToStaticMarkup(
@@ -79,13 +74,13 @@ describe('R1: the confirm step needs no guessing', () => {
     );
     const input = html.match(/<input[^>]*name="noticeType"[^>]*>/)?.[0];
     expect(input).toBeDefined();
-    expect(input).toContain('value="Duty and Tax Invoice"');
+    // juror 8: only what the reader read is pre-filled; the suggestion is a hint, never a value
+    expect(input).not.toMatch(/value="[^"]+"/);
     expect(input).not.toMatch(/\b(readonly|disabled)\b/i);
-    // the specimen's printed importer is in the importer inputs, so one press confirms the courier example
-    expect(html.match(/<input[^>]*name="importer.name"[^>]*>/)?.[0]).toContain('value="Marigold Thimble Studio"');
     const t = text(html);
-    expect(t).toContain('Filled in with the importer this specimen prints; check it on the scan.');
+    expect(t).toContain(COURIER_NOTE);
     expect(t).toContain(TITLE_NOTE);
+    expect(t).toContain('Usually “Duty and Tax Invoice”.');
   });
 });
 

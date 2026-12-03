@@ -121,10 +121,14 @@ export function ConfirmForm({ noticeId, flags, title = 'Confirm values' }: { not
 }
 
 /**
- * The form's markup. Each input shows what the user typed last (`typed`), else the flag's suggestion (F33 R1.4: a
- * title read as nothing; a specimen's printed importer where the courier was read), else the value as read. `id` prefixes the
+ * The form's markup. Each input shows what the user typed last (`typed`), else the value as read. A field the reader
+ * did not read (nothing read, or the courier read where the importer belongs) starts empty and is labelled not read;
+ * a suggestion is a hint under it, never a value (juror 8: a pre-filled guess looks staged). `id` prefixes the
  * input ids. The alert stays until the next submit or a change to a field.
  */
+/** What a field starts with: the value as read, unless nothing was read or the reader took the courier's name. */
+const prefill = (f: Flag) => (f.read && !f.note?.startsWith('The reader read the courier') ? f.read : '');
+
 export function ConfirmFields(props: {
   id: string;
   flags: Flag[];
@@ -164,11 +168,12 @@ export function ConfirmFields(props: {
             <div key={f.path}>
               <label htmlFor={inputId(f)} className="block text-body font-medium text-ink">
                 {f.label}
+                {prefill(f) ? null : <span className="ml-1.5 text-caption font-normal text-text-muted">· not read</span>}
               </label>
               <input
                 id={inputId(f)}
                 name={f.path}
-                defaultValue={typed[f.path] ?? (f.suggestion || f.read || '')}
+                defaultValue={typed[f.path] ?? prefill(f)}
                 autoComplete="off"
                 inputMode={numeric ? 'decimal' : undefined}
                 aria-invalid={bad ? true : undefined}
@@ -185,7 +190,7 @@ export function ConfirmFields(props: {
                 </p>
               ) : null}
               <p id={`${inputId(f)}-hint`} className="mt-1 text-caption text-text-muted">
-                {f.note ? `${f.note} · read from ${f.source}` : `Read from ${f.source}`}
+                {[f.note, f.suggestion ? `Usually “${f.suggestion}”.` : null, prefill(f) ? `${f.note ? 'read' : 'Read'} from ${f.source}` : null].filter(Boolean).join(' · ')}
               </p>
             </div>
           );

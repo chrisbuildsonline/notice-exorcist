@@ -1,8 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
 import type { ExtractResult, FailureReason } from '@notice-exorcist/notice-extract';
 import { type Assessment, assess } from './assess';
 import { applyConfirmations, type Confirmation } from './confirm';
-import { SPECIMENS } from './db';
 import type { NoticeRow } from './intake';
 import { type Reading, readingOf, type StoredMeta } from './reading';
 
@@ -83,23 +81,6 @@ export function specimenDate(iso: string | null, noticeIso: string | null, filed
 }
 
 /**
- * A specimen's paper is ours, so its printed importer is known (fixtures/specimens/<id>.fields.json). Where the reader
- * took the courier for the importer, the confirm field is filled with the printed importer, so the courier example
- * confirms in one click. An uploaded notice gets no such fill.
- */
-function withSpecimenImporter(a: Assessment, filename: string | null): Assessment {
-  const s = filename ? SPECIMENS.find((x) => x.filename === filename) : undefined;
-  const fields = s?.path.replace(/\.pdf$/, '.fields.json');
-  if (!fields || !existsSync(fields)) return a;
-  const printed = (JSON.parse(readFileSync(fields, 'utf8')) as { importer?: Record<string, string> }).importer ?? {};
-  const fill = (f: Assessment['flags'][number]) => {
-    const v = f.note?.startsWith('The reader read the courier here.') && f.path.startsWith('importer.') ? printed[f.path.slice('importer.'.length)] : undefined;
-    return v && f.read !== v ? { ...f, suggestion: v, note: 'The reader read the courier here. Filled in with the importer this specimen prints; check it on the scan.' } : f;
-  };
-  return { ...a, flags: a.flags.map(fill), lines: a.lines.map((l) => ({ ...l, confirm: l.confirm.map(fill) })) };
-}
-
-/**
  * What the API and the inbox show for a stored notice. A failed reading carries a reason and no figures.
  * Values the user confirmed are applied before the engine checks anything.
  */
@@ -115,6 +96,6 @@ export function noticeView(row: NoticeRow, confirmations: Confirmation[] = []): 
   const header = { entryNumber: n.entryNumber.value, noticeDate: moved(n.dates.notice.value), respondBy: moved(n.dates.responseDeadline.value), datesMoved: specimen };
   // From the stored meta only. The meta is read as StoredMeta, since a manual notice stores provider `manual`.
   const reading = readingOf(read.meta as StoredMeta);
-  const assessment = withSpecimenImporter(assess(r), specimen ? row.filename : null);
+  const assessment = assess(r);
   return { ...base, title: TITLES[n.kind] ?? n.kind, summary: summary(r, assessment), header, assessment, ...(reading ? { reading } : {}) };
 }
