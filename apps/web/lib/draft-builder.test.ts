@@ -119,7 +119,9 @@ describe('buildDraft', () => {
     expect(d.paragraphs.some((p) => /^Line [2-5] /.test(p))).toBe(false);
     // a claim is any paragraph stating a fact: a figure or a number from the notice. Each one cites a source.
     // (the To:, From: and Re: header paragraphs before the greeting are not claims)
-    const claims = d.paragraphs.filter((p) => !/^(To|From|Re): /.test(textOf(p)) && (figIds(p).length > 0 || /\d/.test(textOf(p))));
+    // (nor is the sign-off after 'Sincerely,': placeholders, the importer, the date and the enclosures, F36 R3)
+    const body = d.paragraphs.slice(0, d.paragraphs.indexOf('Sincerely,'));
+    const claims = body.filter((p) => !/^(To|From|Re): /.test(textOf(p)) && (figIds(p).length > 0 || /\d/.test(textOf(p))));
     expect(claims.length).toBeGreaterThanOrEqual(3);
     for (const p of claims) expect(citeIds(p).length, p).toBeGreaterThan(0);
     // every cited id is in the sources list, and every source is cited, numbered in order of first use
@@ -171,7 +173,8 @@ describe('buildDraft', () => {
   it('accepts model phrasing for the connective slots', () => {
     const d = buildDraft(form29, [towels], { opening: 'We have checked the notice line by line.', closing: 'Please review the lines above and reply in writing.' });
     expect(d.paragraphs.some((p) => p.includes('We have checked the notice line by line.'))).toBe(true);
-    expect(d.paragraphs.at(-1)).toBe('Please review the lines above and reply in writing.');
+    // the closing comes last before the sign-off (F36 R3)
+    expect(d.paragraphs[d.paragraphs.indexOf('Sincerely,') - 1]).toBe('Please review the lines above and reply in writing.');
   });
 
   it.each([
@@ -188,7 +191,7 @@ describe('buildDraft', () => {
 
   it('lets a slot quote a known figure as a token, not as digits', () => {
     const d = buildDraft(form29, [towels], { closing: 'We ask you to correct the duty of {{fig:line1.stated}}.' });
-    expect(d.paragraphs.at(-1)).toBe('We ask you to correct the duty of {{fig:line1.stated}}.');
+    expect(d.paragraphs[d.paragraphs.indexOf('Sincerely,') - 1]).toBe('We ask you to correct the duty of {{fig:line1.stated}}.');
   });
 
   it('only drafts a notice with a disagreeing line and nothing left to confirm', async () => {

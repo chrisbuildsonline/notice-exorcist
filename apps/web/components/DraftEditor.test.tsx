@@ -43,13 +43,15 @@ describe('DraftEditor', () => {
     }
   });
 
-  it('draws figures through Figure as non-editable tokens bound to their record', () => {
+  it('draws figures as non-editable tokens bound to their record: the amount shown, its provenance in title and description', () => {
     const tokens = [...html.matchAll(/<span[^>]*data-token="fig:([\w.]+)"[^>]*>/g)];
     expect(tokens.map((m) => m[1])).toEqual(['line1.stated', 'line1.computed']);
     for (const t of tokens) expect(t[0]).toContain('contenteditable="false"');
-    expect(text(html)).toContain('$385.02 stated');
-    expect(text(html)).toContain('$442.98 computed');
-    expect(html).toContain('aria-label="computed: duty-engine line.ad_valorem at 9.2%"');
+    // F36 R4: a letter shows amounts, not provenance tags; the calculation trail keeps the tags
+    expect(text(html)).toContain('$385.02');
+    expect(text(html)).toContain('$442.98');
+    expect(text(html)).not.toMatch(/\$385\.02 stated|\$442\.98 computed/);
+    expect(html).toContain('aria-description="computed: duty-engine line.ad_valorem at 9.2%"');
   });
 
   it('draws citation chips numbered in order that link to the sources list', () => {

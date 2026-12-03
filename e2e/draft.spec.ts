@@ -44,7 +44,8 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
   await expect(blocks.nth(3)).toHaveText('Dear Officer,');
   for (const b of await blocks.all()) await expect(b).toHaveAttribute('contenteditable', 'plaintext-only');
 
-  // the disputed line, the MPF: its figures are Figure tokens with a provenance tag, its claims cite sources
+  // the disputed line, the MPF: its figures are tokens that show the amount only, with their provenance in the
+  // token's title and description (F36 R4: a letter reads like a letter); its claims cite sources
   const line1 = blocks.filter({ hasText: /^Merchandise Processing Fee/ });
   await expect(line1).toHaveCount(1);
   await expect(line1).toContainText('$1,038.23');
@@ -53,7 +54,8 @@ test('desktop: the haunted notice drafts a cited reply with figure tokens and ch
   expect(await figs.count()).toBeGreaterThanOrEqual(3);
   for (const f of await figs.all()) {
     await expect(f).toHaveAttribute('contenteditable', 'false');
-    await expect(f.getByRole('button', { name: /^(stated|computed|tariff): / })).toBeVisible();
+    await expect(f).toHaveAttribute('title', /^(stated|computed|tariff): /);
+    await expect(f).not.toContainText(/stated|computed|tariff/);
   }
   const chips = line1.locator('[data-token^="cite:"]');
   expect(await chips.count()).toBeGreaterThanOrEqual(2);
