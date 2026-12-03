@@ -25,8 +25,8 @@
     },
     "write": {
       "allowedPaths": [
-        ".kiro/specs/rate-check/tasks.md",
-        "apps/web/lib/tariff.ts",
+        ".kiro/specs/section-301/tasks.md",
+        "apps/web/lib/section301.ts",
         "apps/web/lib/assess.ts",
         "apps/web/components/LinePanel.tsx"
       ],
@@ -58,7 +58,7 @@
     },
     "shell": {
       "allowedCommands": [
-        "^bunx vitest run rate-check\\.test$",
+        "^bunx vitest run section301\\.test$",
         "^bunx vitest run apps/web$",
         "^bun run typecheck$"
       ],
@@ -82,8 +82,8 @@
       {
         "capability": "fs_write",
         "match": [
-          ".kiro/specs/rate-check/tasks.md",
-          "apps/web/lib/tariff.ts",
+          ".kiro/specs/section-301/tasks.md",
+          "apps/web/lib/section301.ts",
           "apps/web/lib/assess.ts",
           "apps/web/components/LinePanel.tsx"
         ],
@@ -121,7 +121,7 @@
       {
         "capability": "shell",
         "match": [
-          "bunx vitest run rate-check.test",
+          "bunx vitest run section301.test",
           "bunx vitest run apps/web",
           "bun run typecheck"
         ],
