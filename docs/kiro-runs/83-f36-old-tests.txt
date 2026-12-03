@@ -1,0 +1,43 @@
+[tool] Reading requirements.md:1, section301.test.ts:1, rate-check.test.ts:1
+[tool] Searching for 'checkedSentence|Origin unknown|origin_unknown|has no 301 ...' in web
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading LinePanel.tsx:181-250
+[tool] status: Completed
+[tool] Running: bunx vitest run section301.test
+[tool] Running: bunx vitest run rate-check.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading assess.ts:406-435
+[tool] status: Completed
+[tool] Searching for '"0101\.2' in section301.json
+[tool] status: Completed
+[tool] Editing section301.test.ts
+[tool] Editing section301.test.ts
+[tool] Editing section301.test.ts
+[tool] Editing section301.test.ts
+[tool] Editing section301.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing rate-check.test.ts
+[tool] Editing rate-check.test.ts
+[tool] Editing rate-check.test.ts
+[tool] Editing rate-check.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bunx vitest run section301.test
+[tool] Running: bunx vitest run rate-check.test
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I changed only the expectations in `apps/web/lib/section301.test.ts` and `apps/web/lib/rate-check.test.ts`, and left app code alone.
+In section301.test, the no-origin case now expects `origin_unknown` on listed lines and no `section301` on unlisted ones, the line-1 sentence is now the "Origin unknown ... may apply" sentence, and the explainLine case checks it keeps today's text for `origin_unknown`.
+The `not_china`, `not_listed`, `rate` and `ok` cases now expect exactly "Checked against Section 301 {list} ({heading}, HTS {edition} {note})." followed by the exclusions sentence once.
+In rate-check, the three checkedSentence cases keep their rate-check sentence first and now end with the origin-unknown sentence. The `OUTSIDE` code 0101.21.00.10 turns out to be on List 4A, so its line is `origin_unknown` too.
+`bunx vitest run section301.test` passes 29 of 29, `bunx vitest run rate-check.test` passes 13 of 13, and `bun run typecheck` passes.

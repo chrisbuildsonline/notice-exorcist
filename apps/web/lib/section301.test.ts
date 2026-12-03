@@ -85,6 +85,12 @@ function expectEnding(line: any, sentence: string) {
   expect(s).not.toContain(OLD_TAIL);
 }
 
+/** F36 R2.4, R2.5: a 9903.88 line says only what it was checked against, then the exclusions sentence. */
+function expectOnlyChecked(line: any) {
+  const { list, heading, edition, note } = line.section301;
+  expect(checkedSentence(line)).toBe(`Checked against Section 301 ${list} (${heading}, HTS ${edition} ${note}). ${EXCLUSIONS}`);
+}
+
 beforeAll(() => {
   expect(openTariff(), 'the tariff index is built').not.toBeNull();
 });
@@ -221,8 +227,18 @@ describe('Section 301 lines are checked (R2, R3)', () => {
     expect(l.state).toBe(base.lines[1].state);
   });
 
-  it('lines with no origin and no Section 301 line have no section301', () => {
-    for (const l of base.lines) expect(l.section301).toBeUndefined();
+  it('lines with no origin and no Section 301 line are origin_unknown when listed, else have no section301 (F36 R1.2)', () => {
+    let listed = 0;
+    for (const l of base.lines) {
+      const entry = l.hts ? listOf(l.hts) : null;
+      if (!entry) {
+        expect(l.section301).toBeUndefined();
+        continue;
+      }
+      listed++;
+      expect(l.section301).toMatchObject({ state: 'origin_unknown', list: entry.list, heading: entry.heading, rate: entry.rate, origin: null, covered: l.hts });
+    }
+    expect(listed).toBeGreaterThan(0);
   });
 
   it('a covered line from Vietnam has no section301', () => {
@@ -230,30 +246,37 @@ describe('Section 301 lines are checked (R2, R3)', () => {
   });
 
   it('checkedSentence for not_china', () => {
-    expectEnding(vietnam.lines[vietnamAt], 'Section 301 List 3 (9903.88.03) applies only to products of China; this line\'s origin is Vietnam, so no 301 duty is due.');
+    expect(vietnam.lines[vietnamAt].section301.state).toBe('not_china');
+    expectOnlyChecked(vietnam.lines[vietnamAt]);
   });
 
   it('checkedSentence for not_listed', () => {
-    const l = unlisted.lines[unlistedAt];
-    const { covered, edition, note } = l.section301;
-    expectEnding(l, `${covered} is not on Section 301 List 3 (9903.88.03, HTS ${edition} ${note}), so no 301 duty is due.`);
+    expect(unlisted.lines[unlistedAt].section301.state).toBe('not_listed');
+    expectOnlyChecked(unlisted.lines[unlistedAt]);
   });
 
   it('checkedSentence for rate', () => {
-    expectEnding(rate.lines[rateAt], 'Section 301 List 3 (9903.88.03) is 25%, not the printed rate.');
+    expect(rate.lines[rateAt].section301.state).toBe('rate');
+    expectOnlyChecked(rate.lines[rateAt]);
   });
 
   it('checkedSentence for ok', () => {
-    expectEnding(china.lines[chinaAt], 'Section 301 List 3 (9903.88.03) is 25%, and the line is on it.');
+    expect(china.lines[chinaAt].section301.state).toBe('ok');
+    expectOnlyChecked(china.lines[chinaAt]);
   });
 
   it('checkedSentence for missing', () => {
     expectEnding(missing.lines[1], 'Section 301 List 3 (9903.88.03) lists this code at 25% for products of China, but the notice charges none.');
   });
 
-  it('checkedSentence for a line with no 301 duty', () => {
+  it('checkedSentence for a listed line with no printed origin (F36 R2.3)', () => {
     expect(code2).toBeTruthy();
-    expectEnding(base.lines[0], `Section 301 is checked against Lists 1, 2, 3 and 4A of HTS ${EDITION}; this line has no 301 duty.`);
+    const { state, list, heading, rate } = base.lines[0].section301;
+    expect(state).toBe('origin_unknown');
+    expectEnding(
+      base.lines[0],
+      `Origin unknown: Section 301 ${list} (${heading}) lists this code at ${rate} for products of China, and the notice prints no origin, so Section 301 may apply.`,
+    );
   });
 
   it('explainLine for not_china (R5.2)', () => {
@@ -280,9 +303,9 @@ describe('Section 301 lines are checked (R2, R3)', () => {
     );
   });
 
-  it('explainLine for a line with no section301 keeps today\'s text (R5.6)', () => {
+  it('explainLine for an origin_unknown line keeps today\'s text (R5.6, F36 R1.4)', () => {
     const l = base.lines[1];
-    expect(l.section301).toBeUndefined();
+    expect(l.section301?.state).toBe('origin_unknown');
     expect(l.rateText).toBeTruthy();
     const today: Record<string, string> = {
       disagrees: `The notice's figure for this line does not match the ${l.rateText} rate printed on the notice. Duty-engine recomputed it from the values on the notice. The notice figure stays as printed, with the recomputed one beside it.`,

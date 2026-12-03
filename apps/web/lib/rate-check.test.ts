@@ -11,8 +11,13 @@ import { generalRate, openTariff } from './tariff';
 // Prerequisite: bun run --cwd packages/tariff-data data:build
 
 const FORM29 = 'specimen-2-form29';
-const TAIL =
-  'Section 301 is checked against Lists 1, 2, 3 and 4A of HTS 2026 Revision 23; this line has no 301 duty. Exclusions and the 2024 increases (9903.91) are not checked.';
+const EXCLUSIONS = 'Exclusions and the 2024 increases (9903.91) are not checked.';
+/** F36 R2.3: a listed line with no printed origin ends with the origin-unknown sentence, then the exclusions sentence. */
+function tail(line: any): string {
+  const s = line.section301;
+  expect(s?.state).toBe('origin_unknown');
+  return `Origin unknown: Section 301 ${s.list} (${s.heading}) lists this code at ${s.rate} for products of China, and the notice prints no origin, so Section 301 may apply. ${EXCLUSIONS}`;
+}
 const OUTSIDE = '0101.21.00.10'; // chapter 01 is not in the snapshot
 
 /** The Form 29's recorded reading, as the store replays it (as in repeat-fee-total.test.ts). */
@@ -178,7 +183,7 @@ describe('the rate check on each duty line (R2, R3)', () => {
     expect(l).toBeDefined();
     const { printed, code, edition } = l.rateCheck;
     expect(checkedSentence(l)).toBe(
-      `Checked: the duty is the printed rate applied to the printed value, and ${printed} is the general rate of HTS ${code} in the ${edition}. ${TAIL}`,
+      `Checked: the duty is the printed rate applied to the printed value, and ${printed} is the general rate of HTS ${code} in the ${edition}. ${tail(l)}`,
     );
   });
 
@@ -186,13 +191,13 @@ describe('the rate check on each duty line (R2, R3)', () => {
     const l = changed.lines[1];
     const t = generalRate(code2)!;
     expect(checkedSentence(l)).toBe(
-      `The notice applies 20%, but HTS ${code2} has a general rate of ${t.text} in the ${t.edition}; the duty is recomputed at ${t.text}. ${TAIL}`,
+      `The notice applies 20%, but HTS ${code2} has a general rate of ${t.text} in the ${t.edition}; the duty is recomputed at ${t.text}. ${tail(l)}`,
     );
   });
 
   it('checkedSentence for not_in_snapshot', () => {
     expect(checkedSentence(outside.lines[0])).toBe(
-      `Checked: the arithmetic at the printed rate. HTS ${OUTSIDE} is not in the bundled snapshot, so its rate is not checked. ${TAIL}`,
+      `Checked: the arithmetic at the printed rate. HTS ${OUTSIDE} is not in the bundled snapshot, so its rate is not checked. ${tail(outside.lines[0])}`,
     );
   });
 });
