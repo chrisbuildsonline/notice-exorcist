@@ -18,5 +18,19 @@ export function explainLine(l: AssessedLine): string {
       ? `Duty-engine cannot check this rate, so the figure is shown as printed on the notice and counted as stated.`
       : `Duty-engine cannot check this kind of charge, so it is shown exactly as printed and counted as stated.`,
   }[l.state];
+  const s = l.section301;
+  if (s && s.state !== 'missing') {
+    // R5: the Section 301 finding, with the list and heading as sourced strings.
+    const on = `Section 301 ${s.list} (heading ${s.heading})`;
+    const tail = 'The notice figure stays as printed, with the recomputed one beside it.';
+    const s301 = {
+      not_china: `${on} applies only to products of China, and the goods this line covers are printed as from ${s.origin}. Duty-engine recomputed it as nothing due. ${tail}`,
+      not_listed: `The goods this line covers are under a code that is not on ${on}. Duty-engine recomputed it as nothing due. ${tail}`,
+      rate: `The ${l.rateText} rate printed on the notice is not the rate of ${on}. Duty-engine recomputed it at the list rate. ${tail}`,
+      ok: `The notice's figure for this line matches the ${l.rateText} rate of ${on}. Nothing to dispute here.`,
+    }[s.state];
+    const sourced = [l.rateText, l.hts, 'Section 301', s.list, s.heading].filter((x): x is string => !!x);
+    return guardExplanation(s301, sourced).text;
+  }
   return guardExplanation(text, [l.rateText, l.hts].filter((s): s is string => !!s)).text;
 }
