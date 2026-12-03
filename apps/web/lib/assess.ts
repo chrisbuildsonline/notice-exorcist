@@ -19,6 +19,7 @@ import {
 import type { ExtractOk } from '@notice-exorcist/notice-extract';
 import { type Calc, calcOf } from './calc';
 import { fogOpacity, lineState, type LineState, noticeStatus, type NoticeStatus } from './states';
+import { edition as s301Edition, listByHeading, listOf, originOf } from './section301';
 import { generalRate } from './tariff';
 
 /**
@@ -34,6 +35,18 @@ export type RateCheck = {
   tariff: string | null;
   code: string;
   edition: string | null;
+};
+
+/** F35 R2.3: the Section 301 check of a 9903.88 line, or the missing finding on a product line (R2.10). */
+export type Section301 = {
+  state: 'not_china' | 'not_listed' | 'rate' | 'ok' | 'missing';
+  list: string;
+  heading: string;
+  rate: string;
+  note: string;
+  edition: string;
+  origin: string | null;
+  covered: string | null;
 };
 
 /** A field the reader was unsure of (low confidence or an honesty rule). The user confirms or corrects it. */
@@ -67,6 +80,8 @@ export type AssessedLine = {
   rateCheck?: RateCheck;
   /** F34 R2.6: the printed rate text, as stated. Set on duty lines with a printed rate. */
   printedRate?: FigureJson;
+  /** F35: set on Section 301 lines and on China lines on a list that no 301 line covers. */
+  section301?: Section301;
 };
 
 /** Two parsed rates are the same rate: same kind and equal decimal parts. Unsupported never equals anything. */
@@ -93,6 +108,47 @@ function checkRate(hts: string | null, printed: string | null): { check: RateChe
   if (check.state === 'matches') return { check, use: null };
   const prov: TariffProv = { kind: 'tariff', source: 'https://hts.usitc.gov/', hts: g.code, edition: g.edition };
   return { check, use: { rate: t, prov, source: `HTS ${hts} general rate, ${g.edition}` } };
+}
+
+/** F35 R2.1: a Section 301 charge line. */
+const is301 = (hts: string | null): boolean => !!hts && hts.startsWith('9903.88.');
+
+/** The first 8 digits of a code, written with dots (4202.32.10), as the Section 301 lists hold them. */
+function code8(hts: string): string {
+  const d = hts.replace(/\D/g, '').slice(0, 8);
+  return `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}`;
+}
+
+const isChina = (origin: string | null): boolean => origin !== null && /^china$/i.test(origin.trim());
+
+/**
+ * F35 R2.4 to R2.9: the state of one Section 301 line and the rate to compute it at: Free for not_china and
+ * not_listed, the list rate otherwise. Returns null when the heading is on no list; the line is then computed as today.
+ */
+function check301(
+  heading: string,
+  printed: string | null,
+  covered: { hts: string | null; description: string | null } | null,
+): { info: Section301; use: { rate: ParsedRate; prov: TariffProv; source: string } } | null {
+  const entry = listByHeading(heading);
+  if (!entry) return null;
+  const origin = covered ? originOf(covered.description ?? '') : null;
+  const code = covered?.hts ?? null;
+  const listRate = parseRateText(entry.rate);
+  const p = printed === null ? null : parseRateText(printed);
+  const state: Section301['state'] =
+    origin !== null && !isChina(origin)
+      ? 'not_china'
+      : !code || !entry.codes.includes(code8(code))
+        ? 'not_listed'
+        : !p || !sameRate(p, listRate)
+          ? 'rate'
+          : 'ok';
+  const info: Section301 = { state, list: entry.list, heading: entry.heading, rate: entry.rate, note: entry.note, edition: s301Edition, origin, covered: code };
+  const source = `Section 301 ${entry.list} (${entry.heading}), HTS ${s301Edition} ${entry.note}`;
+  const prov: TariffProv = { kind: 'tariff', source, hts: entry.heading, edition: s301Edition };
+  const rate = state === 'not_china' || state === 'not_listed' ? parseRateText('Free') : listRate;
+  return { info, use: { rate, prov, source } };
 }
 
 /**
@@ -309,15 +365,28 @@ export function assess(r: ExtractOk): Assessment {
   let totals: Totals = { name: null, statedTotal: null, computedTotal: null, difference: null, direction: null, flagged: false, calc: null };
 
   if (n.kind !== 'cbp_form_28') {
+    // F35 R2.2: the index of the line a Section 301 line names as `line N`, by printed line number, else by position.
+    const coveredIndex = (desc: string | null): number => {
+      const m = /\bline (\d+)\b/i.exec(desc ?? '');
+      if (!m) return -1;
+      const at = n.lines.findIndex((x) => !is301(x.hts.value) && String(x.n.value) === m[1]);
+      return at >= 0 ? at : Number(m[1]) - 1 < n.lines.length ? Number(m[1]) - 1 : -1;
+    };
+    const coveredBy301 = new Set<number>();
     n.lines.forEach((l, i) => {
       const value = stated(l.value);
       const confirm = flagsAt(['value', 'quantity', 'unit', 'rateText', 'dutyStated'].map((k) => `lines[${i}].${k}`));
-      const checked = checkRate(l.hts.value, l.rateText.value);
+      const ci = is301(l.hts.value) ? coveredIndex(l.description.value) : -1;
+      if (ci >= 0) coveredBy301.add(ci);
+      const cov = ci >= 0 ? n.lines[ci] : undefined;
+      const s301 = is301(l.hts.value) ? check301(l.hts.value!, l.rateText.value, cov ? { hts: cov.hts.value, description: cov.description.value } : null) : null;
+      const checked = is301(l.hts.value) ? null : checkRate(l.hts.value, l.rateText.value);
+      const use = s301?.use ?? checked?.use ?? null;
       add('duty', `Line ${l.n.value ?? '?'} · ${l.description.value ?? 'duty'}`, stated(l.dutyStated), confirm, () => {
         if (!value || l.rateText.value === null) return null;
         const result = computeLineDuty({
-          rate: checked?.use?.rate ?? parseRateText(l.rateText.value),
-          rateProv: checked?.use?.prov ?? l.rateText.prov,
+          rate: use?.rate ?? parseRateText(l.rateText.value),
+          rateProv: use?.prov ?? l.rateText.prov,
           enteredValue: value,
           quantity: l.quantity.value !== null && l.unit.value !== null ? { value: makeFig(l.quantity.value, l.quantity.prov), unit: l.unit.value } : undefined,
         });
@@ -329,7 +398,22 @@ export function assess(r: ExtractOk): Assessment {
       const line = items[items.length - 1]!.line;
       if (l.rateText.value !== null) line.printedRate = { value: l.rateText.value, prov: 'stated', source: l.rateText.prov.source };
       if (checked) line.rateCheck = checked.check;
-      if (checked?.use && line.computed) line.computed = { ...line.computed, rate: { value: checked.use.rate.raw, prov: 'tariff', source: checked.use.source } };
+      if (s301) line.section301 = s301.info;
+      // The engine's figure is rounded to cents; a 301 line shows it with both places (0.00, 14467.50).
+      const fig = items[items.length - 1]!.computed;
+      if (s301 && fig && line.computed) line.computed = { ...line.computed, value: fig.value.toFixed(2) };
+      if (use && line.computed) line.computed = { ...line.computed, rate: { value: use.rate.raw, prov: 'tariff', source: use.source } };
+    });
+
+    // F35 R2.10: a China line on a list that no Section 301 line covers. A finding only: its duty is unchanged.
+    n.lines.forEach((l, i) => {
+      const line = items[i]?.line;
+      const hts = l.hts.value;
+      if (!line || !hts || is301(hts) || coveredBy301.has(i)) return;
+      const origin = originOf(l.description.value ?? '');
+      const entry = isChina(origin) ? listOf(hts) : null;
+      if (!entry) return;
+      line.section301 = { state: 'missing', list: entry.list, heading: entry.heading, rate: entry.rate, note: entry.note, edition: s301Edition, origin, covered: hts };
     });
 
     // The engine takes the unit with the quantity but its trail keeps only numbers: name the printed unit on each
