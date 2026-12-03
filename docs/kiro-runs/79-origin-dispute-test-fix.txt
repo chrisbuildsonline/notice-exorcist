@@ -1,0 +1,39 @@
+[tool] Reading origin-dispute.test.tsx:1, requirements.md:1
+[tool] Searching for 'Props|export (default )?function LinePanel' in LinePanel.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading LinePanel.tsx:52-61
+[tool] status: Completed
+[tool] Editing origin-dispute.test.tsx
+[tool] Editing origin-dispute.test.tsx
+[tool] Editing origin-dispute.test.tsx
+[tool] Editing origin-dispute.test.tsx
+[tool] Editing origin-dispute.test.tsx
+[tool] Editing requirements.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing origin-dispute.test.tsx
+[tool] Running: bun run typecheck
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading origin-dispute.test.tsx:134-139
+[tool] status: Completed
+[tool] Editing origin-dispute.test.tsx
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: bun run typecheck
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+1. `bun run typecheck` now passes. I added non-null assertions on `withBasis[0]`, `parties` and `importer`, since `parties` was also possibly undefined.
+2. The R2.4 to R2.6 case now renders LinePanel with `noticeId`, `line`, `backHref: '/'`, `tariff: null` and `className: ''`, and the test passes.
+3. The R2.1 to R2.3 case now expects the rate-check sentence, then the origin-unknown sentence, then the exclusions sentence once; R2.3 in `requirements.md` says the same.
+4. `bunx vitest run origin-dispute.test`: 8 tests pass and 1 fails. The failing one is that case: the 6307.10.20 and 7117.19.90.00 lines have no rate-check sentence before the origin-unknown sentence.
+5. That failure is in `checkedSentence` in `apps/web/components/LinePanel.tsx`, outside my files; `notice-builder` should put the rate-check sentence first for `origin_unknown` lines.

@@ -84,9 +84,10 @@ describe('origin-dispute', () => {
     const rests: string[] = [];
     for (const hts of ['7117.19.90.00', '6307.10.20']) {
       const s = checkedSentence(lineByHts(a.lines, hts));
-      const first = ORIGIN_UNKNOWN_4A;
-      expect(s.startsWith(`${first} `)).toBe(true);
-      const rest = s.slice(first.length + 1);
+      // R2.3: the rate-check sentence (rate-check R3), then the origin-unknown sentence, then the exclusions sentence once
+      const at = s.indexOf(` ${ORIGIN_UNKNOWN_4A} `);
+      expect(at, 'a rate-check sentence before the origin-unknown sentence').toBeGreaterThan(0);
+      const rest = s.slice(at + ORIGIN_UNKNOWN_4A.length + 2);
       expect(rest.match(EXCLUSIONS)?.length).toBe(1);
       rests.push(rest);
     }
@@ -96,7 +97,8 @@ describe('origin-dispute', () => {
   // Task 2, R2.4 to R2.6
   it('the line panel on a 9903.88 line: only what it was checked against, and no candidates or rulings', async () => {
     const courier = await assessment('specimen-3-courier');
-    const exclusions = checkedSentence(lineByHts(courier.lines, '6307.10.20')).slice(`${ORIGIN_UNKNOWN_4A} `.length);
+    const courierSentence = checkedSentence(lineByHts(courier.lines, '6307.10.20'));
+    const exclusions = courierSentence.slice(courierSentence.indexOf(` ${ORIGIN_UNKNOWN_4A} `) + ORIGIN_UNKNOWN_4A.length + 2);
     freshDataDir();
     const a = await assessment('specimen-5-form29-301');
     const l = lineByHts(a.lines, '9903.88.03');
@@ -109,7 +111,7 @@ describe('origin-dispute', () => {
     expect(rest.match(EXCLUSIONS)?.length).toBe(1);
     expect(rest).toBe(exclusions);
 
-    const html = renderToStaticMarkup(createElement(LinePanel, { line: l } as never));
+    const html = renderToStaticMarkup(createElement(LinePanel, { line: l, noticeId: 'origin-dispute-notice', backHref: '/', tariff: null, className: '' }));
     const text = textOf(html);
     expect(text).toContain(
       'No HTS candidates or CROSS rulings: 9903.88.03 is a chapter 99 heading for an additional duty, not a classification of goods.',
@@ -124,18 +126,19 @@ describe('origin-dispute', () => {
     const withBasis = d.paragraphs.filter((p) => p.includes(BASIS));
     expect(withBasis).toHaveLength(1);
     // the not_china sentence comes first in the same paragraph
-    expect(withBasis[0].indexOf(BASIS)).toBeGreaterThan(0);
-    expect(withBasis[0].slice(0, withBasis[0].indexOf(BASIS))).toContain('Vietnam');
+    const p = withBasis[0]!;
+    expect(p.indexOf(BASIS)).toBeGreaterThan(0);
+    expect(p.slice(0, p.indexOf(BASIS))).toContain('Vietnam');
   });
 
   // Task 3, R3.2 to R3.4
   it('the letter ends like a letter: sign-off, importer, date, enclosures', async () => {
     const v = await view('specimen-5-form29-301');
-    const importer = v.assessment!.parties.importerName;
+    const importer = v.assessment!.parties!.importerName;
     expect(importer).toBeTruthy();
     const d = buildDraft(v, []);
     const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    expect(d.paragraphs.slice(-6)).toEqual(['Sincerely,', '[Your name]', '[Your title]', importer, date, ORIGIN_EVIDENCE]);
+    expect(d.paragraphs.slice(-6)).toEqual(['Sincerely,', '[Your name]', '[Your title]', importer!, date, ORIGIN_EVIDENCE]);
   });
 
   // Task 4, R4.1, R4.2

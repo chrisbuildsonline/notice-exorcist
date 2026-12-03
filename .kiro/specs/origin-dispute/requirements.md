@@ -13,7 +13,7 @@ F36. A juror said three things. When CBP charges Section 301 on goods printed as
 
 - R2.1 `checkedSentence(line)` in `apps/web/components/LinePanel.tsx` shall return `''` for a line with no hts, such as the MPF.
 - R2.2 The panel shall render the checked paragraph only when it is not empty.
-- R2.3 For `origin_unknown` the 301 sentence shall be: `Origin unknown: Section 301 {list} ({heading}) lists this code at {rate} for products of China, and the notice prints no origin, so Section 301 may apply.`
+- R2.3 For `origin_unknown` the 301 sentence shall be: `Origin unknown: Section 301 {list} ({heading}) lists this code at {rate} for products of China, and the notice prints no origin, so Section 301 may apply.` The rate-check sentence (rate-check R3) still comes first, so the checked paragraph is the rate-check sentence, then this sentence, then the exclusions sentence once.
 - R2.4 For a 9903.88 line in state `not_china`, `not_listed`, `rate` or `ok`, the 301 sentence shall be only: `Checked against Section 301 {list} ({heading}, HTS {edition} {note}).` The explanation already states the finding.
 - R2.5 The exclusions sentence shall still follow once.
 - R2.6 On a 9903.88 line, the Candidate HTS codes and CROSS rulings sections shall be replaced by one paragraph: `No HTS candidates or CROSS rulings: {hts} is a chapter 99 heading for an additional duty, not a classification of goods.`
