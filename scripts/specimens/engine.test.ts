@@ -34,11 +34,12 @@ function lineDuty(s: Specimen, l: SpecimenLine): string {
   return r.duty.value.toFixed(2);
 }
 
-/** The printed total entered value, checked against the line values, then handed to computeMpf. */
+/** The printed total entered value, checked against the line values, then handed to computeMpf. A Section 301 line
+ * (9903.88) repeats the value of the line it covers, so it is not counted twice. */
 function totalEnteredValue(s: Specimen): string {
   const printed = s.statedTotals.find((t) => t.name === 'Total entered value');
   if (!printed) throw new Error(`${s.specimenId}: no printed total entered value`);
-  const sum = s.lines.reduce((acc, l) => acc.plus(l.value), new D(0));
+  const sum = s.lines.filter((l) => !l.hts.startsWith('9903.')).reduce((acc, l) => acc.plus(l.value), new D(0));
   expect(sum.toFixed(2)).toBe(printed.stated);
   return printed.stated;
 }
@@ -173,5 +174,28 @@ describe('specimen 4 (form 29 at the wrong rate)', () => {
 
   it('the MPF is right: the FY 2027 maximum', () => {
     expect(s.fees.find((f) => f.kind === 'mpf')!.stated).toBe(mpf(s));
+  });
+});
+
+describe('specimen 5 (form 29 with Section 301 on a product of Vietnam)', () => {
+  const s = byId('specimen-5-form29-301');
+  const sum = (xs: string[]) => xs.reduce((a, x) => a.plus(x), new D(0)).toFixed(2);
+
+  it('every line is right at its printed rate: the error is the 301 line itself', () => {
+    for (const l of s.lines) expect(l.dutyStated, `line ${l.n}`).toBe(lineDuty(s, l));
+  });
+
+  it('line 2 is List 3 (9903.88.03, 25%) on line 1, whose origin is Vietnam; line 4 is List 4A on a China line', () => {
+    const [l1, l2, l3, l4] = s.lines;
+    expect([l1!.description, l2!.hts, l2!.rateText, l2!.plantedError, l2!.expectedDuty]).toEqual(['Polyester backpacks (origin: Vietnam)', '9903.88.03', '25%', true, '0.00']);
+    expect([l3!.description, l4!.hts, l4!.rateText, l4!.description]).toEqual(['Cotton waffle-weave kitchen towels (origin: China)', '9903.88.15', '7.5%', 'Section 301 duty on line 3']);
+  });
+
+  it('the MPF is right, and the totals are the sums of the printed figures', () => {
+    const mpfStated = s.fees.find((f) => f.kind === 'mpf')!.stated;
+    expect(mpfStated).toBe(mpf(s));
+    const duty = sum(s.lines.map((l) => l.dutyStated!));
+    expect(s.statedTotals.find((t) => t.name === 'Total duty')!.stated).toBe(duty);
+    expect(s.statedTotals.find((t) => t.name === 'Total amount due')!.stated).toBe(sum([duty, mpfStated]));
   });
 });

@@ -9,6 +9,7 @@ export const HTS_PICKS = [
   { hts: '3924.10.20.00', rateText: '6.5%', goods: 'plastic plates, cups, bowls and serving dishes' },
   { hts: '3924.10.40.00', rateText: '3.4%', goods: 'other plastic tableware and kitchenware' },
   { hts: '4202.32.10.00', rateText: '12.1¢/kg + 4.6%', goods: 'pocket or handbag articles, outer surface of reinforced or laminated plastic sheeting' },
+  { hts: '4202.92.31', rateText: '17.6%', goods: 'backpacks with an outer surface of man-made fibers' },
   { hts: '6302.60.00', rateText: '9.1%', goods: 'toilet and kitchen linen of cotton terry toweling' },
   { hts: '6302.91.00', rateText: '9.2%', goods: 'other toilet and kitchen linen of cotton' },
   { hts: '6307.10.20', rateText: '5.3%', goods: 'other dishcloths, dusters and cleaning cloths' },
@@ -254,4 +255,53 @@ const specimen4: Specimen = {
   ],
 };
 
-export const SPECIMENS: Specimen[] = [specimen1, specimen2, specimen3, specimen4];
+/**
+ * A Form 29 rate advance that adds Section 301 duty to goods that are not of China. Line 1, polyester backpacks of
+ * Vietnamese origin, carries a 25% Section 301 line under heading 9903.88.03 (List 3, chapter 99 U.S. note 20(f) of
+ * the 2026 HTS Revision 23). Heading 9903.88.03 applies only to products of China, so the 301 duty on line 2 should
+ * be 0.00. Line 4 is a correct 301 charge: cotton kitchen towels of Chinese origin, on List 4A (9903.88.15) at 7.5%.
+ * Each line's arithmetic is right at its printed rate. The MPF is right.
+ */
+const specimen5: Specimen = {
+  specimenId: 'specimen-5-form29-301',
+  kind: 'cbp_form_29',
+  noticeType: 'Notice of Action',
+  actionType: 'rate_advance',
+  entryNumber: 'ZZ9-0429318-6',
+  dates: { entry: '2026-10-12', notice: '2026-10-30', responseDeadline: '2026-11-19' },
+  importer: { name: 'Brackenfold Outfitters LLC', address: '77 Tannery Row, Richmond, VA 23219' },
+  port: 'Savannah, GA',
+  courier: null,
+  informationRequested: [],
+  lines: [
+    { n: 1, description: 'Polyester backpacks (origin: Vietnam)', hts: '4202.92.31', value: '96400.00', quantity: '8200', unit: 'No.', rateText: '17.6%', dutyStated: '16966.40' },
+    {
+      n: 2,
+      description: 'Section 301 duty on line 1',
+      hts: '9903.88.03',
+      value: '96400.00',
+      quantity: null,
+      unit: null,
+      // Planted: List 3 duty on a product of Vietnam. Heading 9903.88.03 applies only to products of China.
+      rateText: '25%',
+      dutyStated: '24100.00',
+      plantedError: true,
+      expectedDuty: '0.00',
+    },
+    { n: 3, description: 'Cotton waffle-weave kitchen towels (origin: China)', hts: '6302.91.00', value: '52300.00', quantity: '3480', unit: 'doz.', rateText: '9.2%', dutyStated: '4811.60' },
+    { n: 4, description: 'Section 301 duty on line 3', hts: '9903.88.15', value: '52300.00', quantity: null, unit: null, rateText: '7.5%', dutyStated: '3922.50' },
+  ],
+  fees: [{ name: 'Merchandise Processing Fee', kind: 'mpf', stated: '515.10' }],
+  statedTotals: [
+    { name: 'Total entered value', stated: '148700.00' },
+    { name: 'Total duty', stated: '49800.50' },
+    { name: 'Total amount due', stated: '50315.60' },
+  ],
+  notes: [
+    'Line 2 is a planted error: Section 301 List 3 duty (9903.88.03, 25%) charged on line 1, whose origin is Vietnam. The heading applies only to products of China, so its duty should be 0.00.',
+    'Line 4 is a correct Section 301 charge: line 3 is of China and 6302.91.00 is on List 4A (9903.88.15, 7.5%).',
+    'Lines 2 and 4 repeat the value of the line they cover; the total entered value counts lines 1 and 3 only. Total duty and Total amount due carry the planted error.',
+  ],
+};
+
+export const SPECIMENS: Specimen[] = [specimen1, specimen2, specimen3, specimen4, specimen5];

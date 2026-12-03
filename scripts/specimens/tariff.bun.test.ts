@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { parseRateText } from '@notice-exorcist/duty-engine';
 import { lookupHts, openIndex } from '@notice-exorcist/tariff-data';
+import SECTION_301 from '../../packages/tariff-data/data/section301.json';
 import { HTS_PICKS, SPECIMENS } from './data';
 
 // Runs under `bun test`: the tariff index needs bun:sqlite. Build it with `bun run --cwd packages/tariff-data data:build`.
@@ -27,6 +28,11 @@ describe('HTS picks', () => {
 
 describe('specimen lines', () => {
   it.each(lines.map((l) => [`${l.id} line ${l.n}`, l]))('%s uses a picked code with its index rate text', (_, l) => {
+    // a Section 301 line prints a chapter 99 heading, outside the snapshot: it must be a heading of the 301 lists
+    if (l.hts.startsWith('9903.')) {
+      expect(SECTION_301.lists.some((x) => x.heading === l.hts && x.rate === l.rateText)).toBe(true);
+      return;
+    }
     // specimen 4's planted error is a printed rate that is not the code's general rate: it must differ from the index
     if (l.plantedError && l.expectedDuty && l.rateText !== HTS_PICKS.find((p) => p.hts === l.hts)?.rateText) {
       const r = lookupHts(db, l.hts);

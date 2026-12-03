@@ -335,3 +335,96 @@ exports[`committed specimens > specimen-4-form29-rate.fields.json equals seriali
 }
 "
 `;
+
+exports[`committed specimens > specimen-5-form29-301.fields.json equals serialize(specimen) byte for byte 1`] = `
+"{
+  "actionType": "rate_advance",
+  "courier": null,
+  "dates": {
+    "entry": "2026-10-12",
+    "notice": "2026-10-30",
+    "responseDeadline": "2026-11-19"
+  },
+  "entryNumber": "ZZ9-0429318-6",
+  "fees": [
+    {
+      "kind": "mpf",
+      "name": "Merchandise Processing Fee",
+      "stated": "515.10"
+    }
+  ],
+  "importer": {
+    "address": "77 Tannery Row, Richmond, VA 23219",
+    "name": "Brackenfold Outfitters LLC"
+  },
+  "informationRequested": [],
+  "kind": "cbp_form_29",
+  "lines": [
+    {
+      "description": "Polyester backpacks (origin: Vietnam)",
+      "dutyStated": "16966.40",
+      "hts": "4202.92.31",
+      "n": 1,
+      "quantity": "8200",
+      "rateText": "17.6%",
+      "unit": "No.",
+      "value": "96400.00"
+    },
+    {
+      "description": "Section 301 duty on line 1",
+      "dutyStated": "24100.00",
+      "expectedDuty": "0.00",
+      "hts": "9903.88.03",
+      "n": 2,
+      "plantedError": true,
+      "quantity": null,
+      "rateText": "25%",
+      "unit": null,
+      "value": "96400.00"
+    },
+    {
+      "description": "Cotton waffle-weave kitchen towels (origin: China)",
+      "dutyStated": "4811.60",
+      "hts": "6302.91.00",
+      "n": 3,
+      "quantity": "3480",
+      "rateText": "9.2%",
+      "unit": "doz.",
+      "value": "52300.00"
+    },
+    {
+      "description": "Section 301 duty on line 3",
+      "dutyStated": "3922.50",
+      "hts": "9903.88.15",
+      "n": 4,
+      "quantity": null,
+      "rateText": "7.5%",
+      "unit": null,
+      "value": "52300.00"
+    }
+  ],
+  "notes": [
+    "Line 2 is a planted error: Section 301 List 3 duty (9903.88.03, 25%) charged on line 1, whose origin is Vietnam. The heading applies only to products of China, so its duty should be 0.00.",
+    "Line 4 is a correct Section 301 charge: line 3 is of China and 6302.91.00 is on List 4A (9903.88.15, 7.5%).",
+    "Lines 2 and 4 repeat the value of the line they cover; the total entered value counts lines 1 and 3 only. Total duty and Total amount due carry the planted error."
+  ],
+  "noticeType": "Notice of Action",
+  "port": "Savannah, GA",
+  "specimenId": "specimen-5-form29-301",
+  "statedTotals": [
+    {
+      "name": "Total entered value",
+      "stated": "148700.00"
+    },
+    {
+      "name": "Total duty",
+      "stated": "49800.50"
+    },
+    {
+      "name": "Total amount due",
+      "stated": "50315.60"
+    }
+  ]
+}
+"
+`;

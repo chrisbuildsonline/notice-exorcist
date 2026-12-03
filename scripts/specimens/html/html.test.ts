@@ -83,8 +83,10 @@ describe.each(SPECIMENS.map((s) => [s.specimenId, s] as const))('%s html', (_, s
   });
 
   it('prints no test oracle and no number that is not in the specimen', () => {
-    for (const l of s.lines) if (l.expectedDuty) expect(text).not.toContain(l.expectedDuty);
-    for (const f of s.fees) if (f.expectedFee) expect(text).not.toContain(f.expectedFee);
+    // a whole figure, raw or as printed: '0.00' is inside '$96,400.00' but is not printed there
+    const printed = (x: string) => new RegExp(`(?<![\\d,.])(${x.replace('.', '\\.')}|${fmtMoney(x).replace(/[$.]/g, '\\$&')})(?!\\d)`);
+    for (const l of s.lines) if (l.expectedDuty) expect(text).not.toMatch(printed(l.expectedDuty));
+    for (const f of s.fees) if (f.expectedFee) expect(text).not.toMatch(printed(f.expectedFee));
     expect(strayNumbers(html, s)).toEqual([]);
   });
 
