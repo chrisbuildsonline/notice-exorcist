@@ -91,10 +91,11 @@ function withSpecimenImporter(a: Assessment, filename: string | null): Assessmen
   const s = filename ? SPECIMENS.find((x) => x.filename === filename) : undefined;
   const fields = s?.path.replace(/\.pdf$/, '.fields.json');
   if (!fields || !existsSync(fields)) return a;
-  const name = (JSON.parse(readFileSync(fields, 'utf8')) as { importer?: { name?: string } }).importer?.name;
-  if (!name) return a;
-  const fill = (f: Assessment['flags'][number]) =>
-    f.path === 'importer.name' && f.read !== name ? { ...f, suggestion: name, note: 'The reader read the courier here. Filled in with the importer this specimen prints; check it on the scan.' } : f;
+  const printed = (JSON.parse(readFileSync(fields, 'utf8')) as { importer?: Record<string, string> }).importer ?? {};
+  const fill = (f: Assessment['flags'][number]) => {
+    const v = f.note?.startsWith('The reader read the courier here.') && f.path.startsWith('importer.') ? printed[f.path.slice('importer.'.length)] : undefined;
+    return v && f.read !== v ? { ...f, suggestion: v, note: 'The reader read the courier here. Filled in with the importer this specimen prints; check it on the scan.' } : f;
+  };
   return { ...a, flags: a.flags.map(fill), lines: a.lines.map((l) => ({ ...l, confirm: l.confirm.map(fill) })) };
 }
 

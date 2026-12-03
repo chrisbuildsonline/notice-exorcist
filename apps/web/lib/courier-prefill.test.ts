@@ -15,6 +15,7 @@ it('pre-fills the courier specimen confirm step with the printed importer and ti
   const a = noticeView(getNotice(id)!).assessment!;
   const flags = [...a.flags, ...a.lines.flatMap((l) => l.confirm)];
   expect(flags.find((f) => f.path === 'importer.name')).toMatchObject({ read: 'Tumbleweed Air Parcel', suggestion: 'Marigold Thimble Studio' });
+  expect(flags.find((f) => f.path === 'importer.address')).toMatchObject({ read: 'Customs brokerage desk', suggestion: '9 Wrenfield Court, Portland, OR 97214' });
   expect(flags.find((f) => f.path === 'noticeType')?.suggestion).toBe('Duty and Tax Invoice');
   // what the form shows: the suggestion, else the value as read
   const values = flags.map((f) => ({ path: f.path, value: f.suggestion || f.read || '' }));
