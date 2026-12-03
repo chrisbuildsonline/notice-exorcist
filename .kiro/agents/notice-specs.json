@@ -25,8 +25,11 @@
     },
     "write": {
       "allowedPaths": [
-        "apps/web/lib/section301.test.ts",
-        "apps/web/lib/rate-check.test.ts"
+        ".kiro/specs/origin-dispute/requirements.md",
+        ".kiro/specs/origin-dispute/design.md",
+        ".kiro/specs/origin-dispute/tasks.md",
+        "apps/web/lib/origin-dispute.test.tsx",
+        "apps/web/lib/section301.test.ts"
       ],
       "deniedPaths": [
         "test/**",
@@ -53,8 +56,8 @@
     },
     "shell": {
       "allowedCommands": [
+        "^bunx vitest run origin-dispute\\.test$",
         "^bunx vitest run section301\\.test$",
-        "^bunx vitest run rate-check\\.test$",
         "^bun run typecheck$"
       ],
       "deniedCommands": [],
@@ -77,8 +80,11 @@
       {
         "capability": "fs_write",
         "match": [
-          "apps/web/lib/section301.test.ts",
-          "apps/web/lib/rate-check.test.ts"
+          ".kiro/specs/origin-dispute/requirements.md",
+          ".kiro/specs/origin-dispute/design.md",
+          ".kiro/specs/origin-dispute/tasks.md",
+          "apps/web/lib/origin-dispute.test.tsx",
+          "apps/web/lib/section301.test.ts"
         ],
         "effect": "allow"
       },
@@ -111,8 +117,8 @@
       {
         "capability": "shell",
         "match": [
+          "bunx vitest run origin-dispute.test",
           "bunx vitest run section301.test",
-          "bunx vitest run rate-check.test",
           "bun run typecheck"
         ],
         "effect": "allow"

@@ -28,11 +28,7 @@
         ".kiro/specs/origin-dispute/tasks.md",
         "apps/web/lib/assess.ts",
         "apps/web/lib/explain.ts",
-        "apps/web/components/LinePanel.tsx",
-        "apps/web/lib/draft-builder.ts",
-        "apps/web/components/DraftEditor.tsx",
-        "apps/web/lib/pdf.ts",
-        "apps/web/lib/calc.ts"
+        "apps/web/components/LinePanel.tsx"
       ],
       "deniedPaths": [
         "test/**",
@@ -63,7 +59,7 @@
     "shell": {
       "allowedCommands": [
         "^bunx vitest run origin-dispute\\.test$",
-        "^bunx vitest run apps/web$",
+        "^bunx vitest run section301\\.test$",
         "^bun run typecheck$"
       ],
       "deniedCommands": [],
@@ -89,11 +85,7 @@
           ".kiro/specs/origin-dispute/tasks.md",
           "apps/web/lib/assess.ts",
           "apps/web/lib/explain.ts",
-          "apps/web/components/LinePanel.tsx",
-          "apps/web/lib/draft-builder.ts",
-          "apps/web/components/DraftEditor.tsx",
-          "apps/web/lib/pdf.ts",
-          "apps/web/lib/calc.ts"
+          "apps/web/components/LinePanel.tsx"
         ],
         "effect": "allow"
       },
@@ -130,7 +122,7 @@
         "capability": "shell",
         "match": [
           "bunx vitest run origin-dispute.test",
-          "bunx vitest run apps/web",
+          "bunx vitest run section301.test",
           "bun run typecheck"
         ],
         "effect": "allow"
