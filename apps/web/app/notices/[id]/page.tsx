@@ -272,7 +272,7 @@ export default async function NoticePage(props: { params: Promise<{ id: string }
                 </div>
                 <div>
                   <dt className="inline font-semibold text-text-secondary">tariff</dt>{' '}
-                  <dd className="inline">the USITC HTS snapshot (2026 Revision 23) or the CBP fee table (CBP Dec. 26-14)</dd>
+                  <dd className="inline">the USITC HTS snapshot (2026 Revision 23), its Section 301 lists (chapter 99, U.S. note 20) or the CBP fee table (CBP Dec. 26-14)</dd>
                 </div>
                 <div>
                   <dt className="inline font-semibold text-text-secondary">candidates and rulings</dt> <dd className="inline">looked up through tariff-mcp, the MCP server Kiro also calls</dd>
