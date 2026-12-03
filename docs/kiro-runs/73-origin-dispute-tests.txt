@@ -1,0 +1,48 @@
+[tool] Reading requirements.md:1, tasks.md:1, dispute-route.test.ts:1
+[tool] status: Completed
+[tool] Searching for 'export (default )?function DraftEditor|^type .*Props|^int...' in DraftEditor.tsx
+[tool] Searching for 'export (async )?function pdfHtml' in pdf.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading DraftEditor.tsx:2-51, pdf.ts:2-121
+[tool] status: Completed
+[tool] Creating origin-dispute.test.tsx
+[tool] status: Completed
+[tool] Editing origin-dispute.test.tsx
+[tool] Editing origin-dispute.test.tsx
+[tool] Editing origin-dispute.test.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing origin-dispute.test.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing origin-dispute.test.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing origin-dispute.test.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing origin-dispute.test.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing origin-dispute.test.tsx
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+I wrote `apps/web/lib/origin-dispute.test.tsx` and ran `bunx vitest run origin-dispute.test`. All 9 tests fail, each because the feature is missing:
+
+1. Task 1: the courier lines `7117.19.90.00` and `6307.10.20` have no `section301` at all (`undefined`), so they are not marked `origin_unknown`.
+2. Task 2: `checkedSentence` on the MPF line returns the old "Section 301 is checked against Lists 1, 2, 3 and 4A…" sentence instead of `''`. On line 2 of `specimen-5-form29-301` (heading `9903.88.03`) it does not start with the R2.4 sentence.
+3. Task 3: no paragraph holds the R3.1 sentences, and the draft still ends with "We ask that you correct the notice…". There is no sign-off, importer, date or Enclosures paragraph.
+4. Task 4: the editor still shows a visible `stated`/`computed` tag button and has no `title` on the token. The PDF letter body still prints `$24,100.00 (stated)`.
+5. Task 5: line `9403.60.80` and line 2 (`9903.88.03`) both have the formula `duty = entered value × rate (Free)`, not the R5.3 and R5.4 text.
+
+I made some guesses that this run did not test, because you limited what I could read:
+- **`LinePanel` props:** I render it as `{ line }`. The R2.6 check never ran, because the test fails at the earlier `checkedSentence` assertion. If `LinePanel` takes other props, change that call.
+- **The draft passed to `DraftEditor`:** I built the `DraftView` from `buildDraft` output plus `id`, `state` and `hash`, using a cast.
+- **The exclusions sentence:** I didn't check its exact wording. The test only checks that it comes once after the 301 sentence and reads the same on every line.
