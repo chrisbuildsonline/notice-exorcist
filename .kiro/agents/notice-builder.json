@@ -26,7 +26,7 @@
     "write": {
       "allowedPaths": [
         ".kiro/specs/section-301/tasks.md",
-        "apps/web/lib/assess.ts"
+        "apps/web/lib/explain.ts"
       ],
       "deniedPaths": [
         "test/**",
@@ -82,7 +82,7 @@
         "capability": "fs_write",
         "match": [
           ".kiro/specs/section-301/tasks.md",
-          "apps/web/lib/assess.ts"
+          "apps/web/lib/explain.ts"
         ],
         "effect": "allow"
       },
