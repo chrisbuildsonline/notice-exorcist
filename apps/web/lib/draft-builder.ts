@@ -146,6 +146,16 @@ function letterHead(v: NoticeView): string[] {
  * The draft for a notice. `tariff[i]` is the HTS candidates and CROSS rulings found for line i, or null when
  * the tariff index is not built. Throws when there is nothing to dispute, or when `phrasing` is rejected.
  */
+// F36 R3.2 to R3.4: the sign-off, the build date and the enclosures. Bracketed placeholders are plain text for the user to edit.
+function signOff(importer: string | null | undefined, notChina: number[]): string[] {
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const evidence = notChina.map(
+    (n) =>
+      `; for line ${n}, evidence of origin: the supplier's certificate of origin; production records from the factory (bills of materials, purchase records for the materials, work orders); the commercial invoice and packing list; the bill of lading or air waybill showing the port of loading`,
+  );
+  return ['Sincerely,', '[Your name]', '[Your title]', ...(importer ? [importer] : []), date, `Enclosures: the calculation trail${notChina.length ? `${evidence.join('')}.` : ''}`];
+}
+
 export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unknown): DraftContent {
   const a = v.assessment;
   if (!a || !canDraft(v)) throw new Error('nothing to dispute: no line disagrees with duty-engine, or a value still needs confirming');
@@ -171,6 +181,7 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
 
   // The figure ids a slot may quote are the ones the code places below, so collect the paragraphs first.
   const body: string[] = [];
+  const notChina: number[] = [];
   a.lines.forEach((l, i) => {
     if (l.state !== 'disagrees' || !l.stated || !l.computed || !l.difference || !l.calc) return;
     const key = `line${i + 1}`;
@@ -185,12 +196,14 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
       const diff = `${gap(l.direction)} ${fig(`${key}.difference`, l.difference)}`;
       parts.push(
         s.state === 'not_china'
-          ? `Heading ${s.heading} (Section 301 ${s.list}, ${src}) applies only to products of China, and the notice prints the origin of the goods it covers as ${s.origin}, so no Section 301 duty is due: ${computed}, an overcharge of ${fig(`${key}.difference`, l.difference)}${c}.`
+          ? `Heading ${s.heading} (Section 301 ${s.list}, ${src}) applies only to products of China, and the notice prints the origin of the goods it covers as ${s.origin}, so no Section 301 duty is due: ${computed}, an overcharge of ${fig(`${key}.difference`, l.difference)}${c}. If CBP has found that these goods are of Chinese origin, for example after a review of where they were last substantially transformed or whether they were transshipped, we ask for the basis of that finding. We enclose evidence of their ${s.origin} origin, listed below.`
           : s.state === 'not_listed'
             ? `HTS ${s.covered} is not among the subheadings of Section 301 ${s.list} (heading ${s.heading}, ${src}), so no Section 301 duty is due: ${computed}, ${diff}${c}.`
             : `Heading ${s.heading} (Section 301 ${s.list}, ${src}) is ${s.rate}; applying it${entered ? ` to the entered value of ${fig(`${key}.enteredValue`, entered)}` : ''} gives ${computed}, ${diff}${c}.`,
       );
       body.push(parts.join(' '));
+      // F36 R3.4: the line number of a not_china 301 line, for the enclosures paragraph
+      if (s.state === 'not_china') notChina.push(i + 1);
       return;
     }
     const fee = feeBasis(l.calc);
@@ -276,7 +289,7 @@ export function buildDraft(v: NoticeView, tariff: LineTariff[], phrasing?: unkno
     body.push(`If the entry is liquidated as proposed, we will protest the liquidation on CBP Form 19 under 19 CFR Part 174, within 180 days of liquidation${cite(PROTEST)}.`);
 
   // The opening cites the notice first, so number the citations in order of first use.
-  const paragraphs = [...letterHead(v), v.kind === 'courier_duty_invoice' ? 'Hello,' : 'Dear Officer,', opening, ...body, p.closing];
+  const paragraphs = [...letterHead(v), v.kind === 'courier_duty_invoice' ? 'Hello,' : 'Dear Officer,', opening, ...body, p.closing, ...signOff(a.parties?.importerName, notChina)];
   const order = [...new Set(paragraphs.flatMap((x) => segments(x).flatMap((s) => (s.t === 'cite' ? [s.id] : []))))];
   const rename = new Map(order.map((id, n) => [id, `c${n + 1}`]));
   return {

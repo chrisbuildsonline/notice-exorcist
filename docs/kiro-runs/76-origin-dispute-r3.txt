@@ -1,0 +1,45 @@
+[tool] Reading requirements.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Searching for 'R3|^## 3|buildDraft' in notice-exorcist
+[tool] status: Completed
+[tool] Reading origin-dispute.test.tsx:116-165, design.md:19-28
+[tool] status: Completed
+[tool] Searching for 'BASIS =|ORIGIN_EVIDENCE =' in origin-dispute.test.tsx
+[tool] Searching for 'not_china|paragraphs.push|closing|return \{|origin|import...' in draft-builder.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading origin-dispute.test.tsx:47-52
+[tool] Searching for 'not_china|push\(|\.closing|importer|section301|export fun...' in draft-builder.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading draft-builder.ts:150-269
+[tool] status: Completed
+[tool] Reading draft-builder.ts:270-309
+[tool] status: Completed
+[tool] Editing draft-builder.ts
+[tool] Editing draft-builder.ts
+[tool] Editing draft-builder.ts
+[tool] Editing draft-builder.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing draft-builder.ts
+[tool] status: Completed
+[tool] Editing draft-builder.ts
+[tool] Running: bunx vitest run origin-dispute.test
+[tool] status: Completed
+[tool] status: Completed
+Both R3 cases pass. The remaining failures belong to tasks 2, 4 and 5. Now the typecheck:
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] Editing draft-builder.ts
+[tool] Running: bun run typecheck
+[tool] status: Completed
+[tool] status: Completed
+I haven't ticked task 3: the R3 code is done and both R3 test cases pass, but `bun run typecheck` still fails with four errors in the test file, which I can't change.
+1. `draft-builder.ts` now adds the R3.1 sentences, with the origin (Vietnam), to the `not_china` paragraph, and the letter ends with the sign-off, the importer's name, the date (like `3 December 2026`) and the enclosures paragraph. The R3.4 evidence text names the line, `line 2` on the Section 301 specimen.
+2. `bunx vitest run origin-dispute.test` gives 4 passed and 5 failed. The failures are the task 2, 4 and 5 cases, which are outside this request.
+3. Two errors are at `origin-dispute.test.tsx` lines 127 and 128 (TS2532): `withBasis[0]` may be undefined under strict indexing. The test needs `withBasis[0]!`.
+4. The other two are at line 134 (TS2532): `v.assessment!.parties` is optional in the assessment type. Either the test adds `?.`, or `parties` becomes required in `assess.ts`, which is outside my one file.
+5. The task can be ticked once someone fixes those test lines and the typecheck passes.
